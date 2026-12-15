@@ -6,6 +6,7 @@ import SwiftUI
 enum SectionPage: String, CaseIterable {
     case setup = "Bắt đầu"
     case general = "Cài đặt chung"
+    case productivity = "Tiện ích nhanh"
     case rescue = "Cứu văn bản"
     case smartTyping = "Smart Typing"
     case apps = "Ứng dụng"
@@ -18,6 +19,7 @@ enum SectionPage: String, CaseIterable {
 
     var style: (String, Color) {
         switch self {
+        case .productivity: return ("square.grid.2x2", .pink)
         case .rescue: return ("text.badge.checkmark", .teal)
         case .smartTyping: return ("wand.and.stars", .blue)
         case .setup: return ("sparkles", .teal)
@@ -62,6 +64,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(model.page.rawValue).font(.system(size: 25, weight: .bold))
                 switch model.page {
+                case .productivity: ProductivityView(studio: model, tools: model.productivity)
                 case .rescue: RescueView(model: model.rescue)
                 case .smartTyping: smartTyping
                 case .setup: SetupView(model: model)
@@ -116,7 +119,7 @@ struct SettingsView: View {
                         Text(page.rawValue).fontWeight(model.page == page ? .semibold : .regular)
                         Spacer()
                     }
-                    .padding(.horizontal, 10).frame(height: 36)
+                    .padding(.horizontal, 10).frame(height: 33)
                     .background(model.page == page ? Color.primary.opacity(0.095) : .clear,
                                 in: RoundedRectangle(cornerRadius: 9))
                     .contentShape(Rectangle())

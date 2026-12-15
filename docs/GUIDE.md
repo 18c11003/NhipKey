@@ -2,6 +2,17 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
+## Smart Productivity
+
+[Mở Online Playground](https://18c11003.github.io/NhipKey/) trên máy tính hoặc điện thoại. Chọn ABC hoặc EN khi nhập phím gốc. Chọn Telex, VNI, kiểu dấu và một câu mẫu. Nút **Sao chép** đưa kết quả vào clipboard nếu bạn cho phép. JavaScript chạy trong trình duyệt, không ghi lịch sử và không gửi nội dung gõ lên mạng. Bản web dùng từ điển rút gọn, không đọc cấu hình từ máy Mac và có thể khác bộ gõ Swift.
+
+Mở **Studio → Tiện ích nhanh** hoặc nhấn **⇧⌘P** khi Studio là ứng dụng hiện tại. Dùng **⌘V** để dán mục vừa chọn vào ứng dụng đích.
+
+- **Emoji & ký hiệu** hỗ trợ tìm có dấu và không dấu. Thử `cười`, `trai tim`, `viet nam` hoặc `phim command`. Chọn một ký hiệu để sao chép.
+- **Đoạn mẫu** có 6 mẫu ban đầu. Bấm **Thêm mẫu** để lưu văn bản hoặc mã tối đa 8192 byte với tên tối đa 80 ký tự. `{{date}}`, `{{time}}` và `{{newline}}` được thay khi sao chép. Dùng bút chì để sửa, thùng rác để xoá. Mẫu lưu cục bộ, không mã hoá riêng. Tránh lưu bí mật. Đoạn mẫu không tự chạy lệnh hay mở rộng khi gõ.
+- **Clipboard** mặc định tắt mỗi lần mở Studio. Khi bật, Studio kiểm tra clipboard hệ thống mỗi giây, kể cả khi cửa sổ ở nền. Chỉ giữ mục mới có văn bản thuần tối đa 4096 byte. Có thể bỏ lỡ các lần sao chép liên tiếp. Giới hạn 20 mục trong RAM, loại bản trùng và xoá mục đã đủ 15 phút ở lượt kiểm tra tiếp theo. Tắt hoặc thoát Studio để xoá lịch sử. Xoá lịch sử không xoá clipboard của macOS. Các mục đánh dấu bí mật hoặc tạm thời được bỏ qua nhưng ứng dụng nguồn có thể không đánh dấu mật khẩu. Tắt trước khi sao chép nội dung riêng tư.
+- **Smart Context** cần bật **Ghi nhớ theo ứng dụng**. Bật tính năng trong tab tương ứng, chọn chế độ cho trình duyệt (Chrome, Safari, Firefox, Edge, Brave, Arc…) và IDE (Xcode, VS Code, JetBrains, Zed, Cursor…). Ngoài Terminal, iTerm2 và Ghostty, tính năng nhận diện cả Warp, kitty, Alacritty, WezTerm và Hyper, mặc định EN và không mở rộng macro. Ứng dụng có chế độ riêng sẽ ưu tiên chế độ đó. Chọn **Tự động** trong cấu hình ứng dụng để dùng lại chế độ của nhóm. Việc nhận diện dựa vào mã ứng dụng, không phân tích tab, URL hoặc nội dung đang gõ. Terminal tích hợp VS Code dùng tuỳ chọn riêng trong [Smart Typing](#smart-typing).
+
 ## Cứu văn bản
 
 Trong Studio, nhấn **⇧⌘R** hoặc mở **Cứu văn bản**. Nhấn **Thử ví dụ** khi ô trống, hoặc dán đoạn đã gõ nhầm vào **Bản gốc**. Bạn có thể dùng tính năng này trước khi cài bộ gõ.
@@ -144,7 +155,7 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 ## Dữ liệu và giới hạn
 
 - [Bộ gõ](../Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn, mã định danh ứng dụng có thiết lập riêng cùng từ điển và macro do bạn tự nhập. Không lưu mật khẩu hoặc dữ liệu nhạy cảm trong mẫu.
-- [Studio](../Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép. Trình cập nhật kết nối GitHub để lấy danh sách phát hành, chữ ký và gói cài. Có thể tắt kiểm tra tự động. Studio không gửi văn bản, macro hay danh sách ứng dụng trong yêu cầu cập nhật.
+- [Studio](../Sources/Studio) xử lý nội dung ngay trong cửa sổ. Studio ghi clipboard khi bạn chủ động sao chép kết quả hoặc chọn một mục trong Tiện ích nhanh. Đọc lịch sử clipboard là tuỳ chọn riêng, tắt mặc định. Trình cập nhật kết nối GitHub để lấy danh sách phát hành, chữ ký và gói cài. Có thể tắt kiểm tra tự động. Studio không gửi văn bản, macro hay danh sách ứng dụng trong yêu cầu cập nhật.
 - Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ song ngữ dùng [từ vựng chọn lọc và quy tắc cục bộ](../Sources/Core/Bilingual.swift). Bộ gõ dùng tín hiệu ngôn ngữ ngắn và trạng thái đường dẫn trong phiên nhập. Khôi phục sau Space có thể giữ một từ trong bộ nhớ tối đa 4 giây. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có chuyển mã văn bản cũ.
 
 ## Build tại máy

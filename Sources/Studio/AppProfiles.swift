@@ -117,12 +117,12 @@ struct ProfileEditor: View {
                     ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag(Optional($0)) }
                 }
                 Picker("Chế độ", selection: $profile.mode) {
-                    Text("Tự động · " + TypingMode.suggested(for: profile.id).title).tag(TypingMode?.none)
+                    Text("Tự động · " + TypingPreferences(defaults: model.keyboard).automaticMode(in: profile.id).title).tag(TypingMode?.none)
                     ForEach(TypingMode.allCases) { Text($0.title).tag(Optional($0)) }
                 }
             }.padding(.vertical, 6)
             Toggle("Cho phép gõ tắt khi bật VI", isOn: $profile.macros)
-                .disabled(TypingMode.terminals.contains(profile.id) || profile.id == KeyboardOptions.studioID)
+                .disabled(TypingPreferences(defaults: model.keyboard).isTerminal(profile.id) || profile.id == KeyboardOptions.studioID)
             Toggle("Kiểm tra con trỏ khi đang gõ", isOn: $profile.guarded)
             Text("Bật nếu ứng dụng hay tự chốt từ hoặc đổi vùng chọn. Tắt nếu thấy trễ khi gõ nhanh.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

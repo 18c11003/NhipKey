@@ -1,10 +1,18 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.11.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.11.0/NhipKey-0.11.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.12.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.12.0/NhipKey-0.12.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Text Rescue · 0.11.0 preview
+## Smart Productivity · 0.12.0 preview
+
+[Try NhipKey in your browser](https://18c11003.github.io/NhipKey/). Switch between Telex and VNI, test bilingual examples or compare tone placement. JavaScript runs locally without sending your input to a server. The preview uses a smaller vocabulary and can differ from the native Swift engine.
+
+In Studio, press **Shift + Command + P** for **Tiện ích nhanh**. Search 79 emoji and symbols in Vietnamese, save custom text or code snippets, and click a result to copy it. Smart Context lets you set browser and IDE defaults while keeping app-specific overrides. It identifies apps by bundle ID. The separate VS Code focus feature still needs Accessibility.
+
+**Clipboard history is off by default.** If you enable it for the current Studio session, it polls the system clipboard once a second, including while in the background, and keeps up to 20 new plain-text entries of at most 4 KiB each in memory for 15 minutes. Turn it off or quit Studio to clear history. Unmarked secrets can be captured, so disable it before copying sensitive data.
+
+## Text Rescue
 
 Forgot to switch to Vietnamese? Open **Cứu văn bản** in Studio with **Shift + Command + R**. Try `Minhf ddax fix bug` → **Mình đã fix bug**. Choose Telex or VNI, review individual changes with **Duyệt từng từ…**, then copy the result. **Bỏ dấu** strips Vietnamese accents and **Tạo slug** creates a lowercase ASCII slug.
 
@@ -41,7 +49,7 @@ In **Gõ thử**, choose a word below the result. **Luôn giữ nguyên** keeps 
 
 ## Try it first
 
-Open the DMG or extract the ZIP, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard only when you explicitly copy a result or report.
+Open the DMG or extract the ZIP, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard when you explicitly copy an item, result or report.
 
 The preview is ad hoc signed and has not been notarized by Apple. macOS may block downloaded apps. To build from inspected source with Xcode Command Line Tools and Swift 5.9+, run `./scripts/build.sh` from the repository root. The two Universal apps appear in `dist/`.
 

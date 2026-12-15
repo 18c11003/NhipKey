@@ -16,7 +16,7 @@ enum TypingMode: String, CaseIterable, Identifiable {
 
     static let terminals: Set<String> = ["com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty"]
 
-    private static let editors: Set<String> = [
+    static let editors: Set<String> = [
         "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92",
         "com.apple.dt.Xcode", "dev.zed.Zed", "com.sublimetext.4"
     ]

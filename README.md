@@ -2,13 +2,30 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**↓ Tải NhipKey 0.11.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.11.0/NhipKey-0.11.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.11.0/NhipKey-0.11.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.11.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.12.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.12.0/NhipKey-0.12.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.12.0/NhipKey-0.12.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.12.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
-## Cứu văn bản · mới trong 0.11.0
+## Smart Productivity · 0.12.0
+
+**[Mở Playground](https://18c11003.github.io/NhipKey/)** rồi chọn **Viết code**. Thử `user_id // chaof banj` → **user_id // chào bạn**. Bạn có thể đổi sang VNI hoặc thử kiểu dấu **hòa / hoà** ngay trên điện thoại. Nội dung được xử lý tại trình duyệt.
+
+Trong **NhipKey Studio**, nhấn **⇧⌘P** để mở **Tiện ích nhanh**.
+
+- **Emoji & ký hiệu** — tìm `trai tim`, `mui ten` hoặc `phim command` để sao chép ❤️, → hoặc ⌘.
+- **Đoạn mẫu** — lưu lời nhắn, đoạn mã và ghi chú có ngày giờ. Chọn một mẫu để sao chép rồi dán bằng ⌘V.
+- **Clipboard** — khi bạn bật, Studio giữ tối đa 20 mục văn bản trong bộ nhớ trong 15 phút. Mặc định tắt. Hãy tắt trước khi sao chép thông tin nhạy cảm.
+- **Smart Context** — đặt chế độ riêng cho nhóm trình duyệt và IDE, mở rộng nhận diện terminal. Cấu hình từng ứng dụng được ưu tiên.
+
+<p align="center">
+  <img width="740" src="https://github.com/18c11003/NhipKey/releases/download/v0.12.0/symbols.png" alt="Bảng emoji và ký hiệu trong Tiện ích nhanh, có ô tìm kiếm tiếng Việt">
+</p>
+
+[Hướng dẫn và giới hạn của 5 tính năng](docs/GUIDE.md#smart-productivity) · [Kết quả kiểm tra](docs/COMPATIBILITY.md)
+
+## Cứu văn bản
 
 | Bản gốc | Công cụ | Kết quả |
 | --- | --- | --- |

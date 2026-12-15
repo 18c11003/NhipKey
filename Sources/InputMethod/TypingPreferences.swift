@@ -19,6 +19,30 @@ enum TextClient {
     }
 }
 
+// App-level rules only. Never inspect page URLs, document names or command text.
+enum AppContext: String, CaseIterable {
+    case browser = "Trình duyệt"
+    case editor = "IDE và trình soạn mã"
+    case terminal = "Terminal"
+
+    static func identify(_ id: String) -> Self? {
+        switch id {
+        case "com.apple.Safari", "com.apple.SafariTechnologyPreview", "org.mozilla.firefox",
+             "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.edgemac",
+             "com.brave.Browser", "company.thebrowser.Browser", "org.chromium.Chromium",
+             "com.vivaldi.Vivaldi", "com.operasoftware.Opera": return .browser
+        case "dev.warp.Warp-Stable", "net.kovidgoyal.kitty", "org.alacritty", "com.github.wez.wezterm",
+             "co.zeit.hyper", "com.termius-dmg.mac": return .terminal
+        case "com.google.android.studio", "com.apple.dt.Xcode-beta", "com.microsoft.VSCodeExploration",
+             "com.exafunction.windsurf", "com.panic.Nova", "com.github.atom": return .editor
+        default:
+            if TypingMode.terminals.contains(id) { return .terminal }
+            if id.hasPrefix("com.jetbrains.") || TypingMode.editors.contains(id) { return .editor }
+            return nil
+        }
+    }
+}
+
 final class TypingPreferences {
     private let defaults: UserDefaults
     static let codeApps: Set<String> = ["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
@@ -26,6 +50,9 @@ final class TypingPreferences {
         if #available(macOS 27.0, *) { return "com.apple.campo" }
         return "com.apple.Spotlight"
     }
+    let smartContext: Bool
+    private let browserMode: TypingMode
+    private let editorMode: TypingMode
     let autoTerminal: Bool
     let showIndicator: Bool
     let quickRecovery: Bool
@@ -61,6 +88,9 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        smartContext = defaults.bool(forKey: "smartContext")
+        browserMode = TypingMode(rawValue: defaults.string(forKey: "browserMode") ?? "") ?? .smart
+        editorMode = TypingMode(rawValue: defaults.string(forKey: "editorMode") ?? "") ?? .developer
         autoTerminal = defaults.bool(forKey: "autoTerminal")
         showIndicator = !defaults.bool(forKey: "hideModeIndicator")
         quickRecovery = !defaults.bool(forKey: "disableQuickRecovery")
@@ -99,7 +129,20 @@ final class TypingPreferences {
 
     func mode(in id: String?) -> TypingMode {
         guard remember, let id else { return sharedMode }
-        return modes[id].flatMap(TypingMode.init(rawValue:)) ?? .suggested(for: id)
+        return modes[id].flatMap(TypingMode.init(rawValue:)) ?? automaticMode(in: id)
+    }
+
+    func automaticMode(in id: String) -> TypingMode {
+        guard smartContext, let context = AppContext.identify(id) else { return .suggested(for: id) }
+        switch context {
+        case .browser: return browserMode
+        case .editor: return editorMode
+        case .terminal: return .developer
+        }
+    }
+
+    func isTerminal(_ id: String) -> Bool {
+        TypingMode.terminals.contains(id) || (remember && smartContext && AppContext.identify(id) == .terminal)
     }
 
     func setMode(_ mode: TypingMode, in id: String?) {
@@ -149,7 +192,7 @@ final class TypingPreferences {
 
     func baseEnglish(in id: String?) -> Bool {
         guard remember, let id else { return globalEnglish }
-        if TypingMode.terminals.contains(id), modes[id] == nil, layouts[id] == nil { return true }
+        if isTerminal(id), modes[id] == nil, layouts[id] == nil { return true }
         return englishApps.contains(id)
     }
 
@@ -175,7 +218,7 @@ final class TypingPreferences {
     }
 
     func allowsMacros(in id: String) -> Bool {
-        id != KeyboardOptions.studioID && !TypingMode.terminals.contains(id) && !macroExclusions.contains(id)
+        id != KeyboardOptions.studioID && !isTerminal(id) && !macroExclusions.contains(id)
     }
 
     func saveProfile(_ id: String, english: Bool, layout: Layout?, mode: TypingMode?,
@@ -183,7 +226,7 @@ final class TypingPreferences {
         layouts[id] = layout?.rawValue
         modes[id] = mode?.rawValue
         if english { englishApps.insert(id) } else { englishApps.remove(id) }
-        if !english && TypingMode.terminals.contains(id) && layout == nil && mode == nil {
+        if !english && isTerminal(id) && layout == nil && mode == nil {
             modes[id] = TypingMode.developer.rawValue
         }
         if macros { macroExclusions.remove(id) } else { macroExclusions.insert(id) }
@@ -227,7 +270,7 @@ final class TypingPreferences {
         }
         if let id, id == detectedTerminal { detectedEnglish = value; return }
         if remember, let id {
-            if !value, TypingMode.terminals.contains(id), modes[id] == nil {
+            if !value, isTerminal(id), modes[id] == nil {
                 modes[id] = TypingMode.developer.rawValue
                 defaults.set(modes, forKey: "modesByApp")
             }

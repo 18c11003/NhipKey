@@ -18,6 +18,10 @@ struct NhipKeyStudio: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {
+                Button("Tiện ích nhanh…") {
+                    model.page = .productivity
+                    openWindow(id: "studio")
+                }.keyboardShortcut("p", modifiers: [.command, .shift])
                 Button("Cứu văn bản…") {
                     model.page = .rescue
                     openWindow(id: "studio")
@@ -44,6 +48,7 @@ struct NhipKeyStudio: App {
     @Published var mode = TypingMode.smart
     let updater = StudioUpdater()
     let rescue = RescueModel()
+    let productivity = ProductivityModel()
     @Published var profile: AppProfile?
     @Published var feedback = ""
     @Published var page = SectionPage.general

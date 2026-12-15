@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.12.0 · Smart Productivity
+
+- Online Playground đã khớp 306 ca đối chiếu với Swift trong tập mẫu Telex, VNI và hai cách đặt dấu ở chế độ song ngữ. Thử trang công khai bằng Chrome với chiều rộng 320, 390, 768 và 1280 px. Đã thử câu mẫu, nhập phím, đổi chế độ, giữ nguyên văn bản HTML và kiểm tra không phát sinh yêu cầu mạng khi gõ. Chưa thử trực tiếp trên thiết bị di động.
+- Trên macOS Apple Silicon, 66 kiểm tra cho 4 tiện ích trong Studio đạt. Đã dùng bảng dán AppKit riêng và dữ liệu mẫu để thử đọc theo chu kỳ, bỏ qua nhãn bí mật, chống trùng và giới hạn số mục. Kiểm tra hết hạn bằng thời điểm mô phỏng. Kiểm tra Smart Context theo mã ứng dụng, chế độ riêng và đặt lại. Chưa chạy từng IDE hoặc terminal trong danh sách.
+- Kiểm tra hồi quy đạt 48 tổ hợp đặt dấu, 60 ca khôi phục và 7 ca NSTextView. Chưa thử trực tiếp trên Mac Intel.
+
 ### v0.11.0 · Cứu văn bản
 
 Trên macOS 27.3, Apple Silicon, 66 ca đối chiếu văn bản đạt, gồm Telex, VNI, bỏ dấu, slug, giữ nguyên từng lần xuất hiện của từ lặp, phím xuống dòng, địa chỉ, emoji và Unicode tổ hợp. Đã chạy cả bốn công cụ với đầu vào 16 KiB.

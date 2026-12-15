@@ -61,7 +61,7 @@ final class NhipKeyController: IMKInputController {
                                   deferredRanges: surface == .chromium, checkSelection: surface != .chromium,
                                   mixedNormalization: surface == .word,
                                   quickRecovery: prefs.quickRecovery && surface != .spotlight &&
-                                      !TypingMode.terminals.contains(appID ?? "") &&
+                                      !prefs.isTerminal(appID ?? "") &&
                                       !TypingPreferences.codeApps.contains(appID ?? ""))
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
