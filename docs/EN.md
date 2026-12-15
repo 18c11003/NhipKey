@@ -12,11 +12,15 @@ The preview is ad hoc signed and has not been notarized by Apple. macOS may bloc
 
 ## Add the input source
 
-1. In Finder press **⌘⇧G**, go to `~/Library/Input Methods/`, and copy **NhipKey.app** there. Keep Studio elsewhere.
-2. Save your work, sign out and sign back in. In **System Settings → Keyboard → Text Input → Edit → +**, look for **Vietnamese → NhipKey** and add it.
-3. Select NhipKey in the macOS input menu. Use that menu to switch layouts, enable modern tone placement or pass through the active app. Delete undoes one key. Escape inserts the original spelling.
+1. Open **NhipKey Studio.app** and click **Cài bộ gõ**. Studio verifies the bundled input method and copies it to `~/Library/Input Methods/` for the current user.
+2. If Studio shows **Cần thêm nguồn nhập**, click **Mở Bàn phím…**. In **System Settings → Keyboard → Text Input → Edit → +**, search for **NhipKey** under Vietnamese and click **Add**. If it is missing, save your work and sign out and back in.
+3. Select NhipKey in the macOS input menu. Use that menu for Telex or VNI, tone placement and per-app pass-through. Delete undoes one key. Escape inserts the original spelling. If an app still shows raw keys, reselect NhipKey or reopen the app.
 
-To remove it, switch to ABC, remove NhipKey from Input Sources, move the input method bundle to Trash and sign out and back in.
+To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, click **Gỡ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
+
+## Compatibility in 0.2.0
+
+On Apple Silicon, 162-key Telex and VNI runs produced the expected text in Chrome 159, VS Code 1.142 and Word 16.115.3 Search. VS Code and Word initially showed raw keys after setup. The runs succeeded after reopening VS Code and refocusing Word. The saved UTF-8 file matched exactly. Word was in View Only mode, so editing the document body remains unverified. Intel builds have not been run on hardware.
 
 ## Privacy and limitations
 

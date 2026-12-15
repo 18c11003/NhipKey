@@ -19,13 +19,15 @@
 2. Chọn **ABC** trên thanh menu macOS. Tạm dừng bộ gõ khác để tránh xử lý hai lần.
 3. Chọn Telex hoặc VNI trong Studio rồi bấm **Ví dụ**. Sửa ô trên và xem kết quả ở ô dưới. **Sao chép** sẽ ghi kết quả vào clipboard.
 
-Bản 0.1.0 ký ad hoc, chưa có chữ ký Developer ID hoặc công chứng của Apple. macOS có thể chặn app tải từ mạng. Nếu gặp tình huống này, hãy [build tại máy](#build-tại-máy) sau khi kiểm tra mã nguồn. Giữ nguyên các cơ chế bảo vệ của macOS.
+Bản 0.2.0 ký ad hoc, chưa có chữ ký Developer ID hoặc công chứng của Apple. macOS có thể chặn app tải từ mạng. Nếu gặp tình huống này, hãy [build tại máy](#build-tại-máy) sau khi kiểm tra mã nguồn. Giữ nguyên các cơ chế bảo vệ của macOS.
 
 ## Dùng trong ứng dụng khác
 
-1. Trong Finder, nhấn **⌘⇧G**, nhập `~/Library/Input Methods/` và chép **NhipKey.app** vào thư mục này. Chỉ chép bộ gõ, giữ Studio ở ngoài.
-2. Đăng xuất rồi đăng nhập lại sau khi lưu công việc. Vào **Cài đặt hệ thống → Bàn phím → Nhập văn bản → Sửa → +**. Tìm **NhipKey** trong nhóm **Tiếng Việt** và thêm vào danh sách.
-3. Chọn **NhipKey** trên menu nguồn nhập. Thử `tieengs Vieetj` trong TextEdit. Chọn **Telex** hoặc **VNI** từ menu này. Tuỳ chọn của Studio chỉ ảnh hưởng tới cửa sổ gõ thử.
+1. Mở **NhipKey Studio.app** và nhấn **Cài bộ gõ**. Studio kiểm tra gói đi kèm, chép vào `~/Library/Input Methods/` và đăng ký cho tài khoản hiện tại. Không cần mật khẩu quản trị.
+2. Nếu thấy **Cần thêm nguồn nhập**, chọn **Mở Bàn phím… → Nhập văn bản → Sửa → +**. Tìm **NhipKey** trong nhóm **Tiếng Việt**, rồi chọn **Thêm**. Nếu NhipKey chưa xuất hiện, hãy lưu công việc và đăng xuất rồi đăng nhập lại.
+3. Chọn **NhipKey** trên menu nguồn nhập và chọn **Telex** hoặc **VNI**. Nếu ứng dụng đang mở vẫn hiện phím gốc, chọn lại NhipKey và mở lại ứng dụng sau khi lưu. Các tuỳ chọn gõ thử trong Studio chỉ ảnh hưởng đến cửa sổ đó.
+
+Để **cập nhật**, thoát Studio cũ, mở Studio trong bản tải mới rồi bấm **Cập nhật bộ gõ**. Đăng xuất và đăng nhập lại nếu macOS vẫn giữ phiên bản cũ.
 
 ### Khi đang viết
 
@@ -39,13 +41,25 @@ Bản 0.1.0 ký ad hoc, chưa có chữ ký Developer ID hoặc công chứng c�
 | Telex | `s f r x j` | `z` | `aa aw dd ee oo ow uw` |
 | VNI | `1 2 3 4 5` | `0` | `a6 a8 d9 e6 o6 o7 u7` |
 
-**Gỡ bộ gõ** bằng cách chọn ABC, loại NhipKey khỏi danh sách nguồn nhập, đưa `NhipKey.app` trong thư mục trên vào Thùng rác và đăng xuất, đăng nhập lại.
+**Gỡ bộ gõ** bằng cách chọn ABC rồi bấm **Gỡ…** trong Studio. Xác nhận đưa bộ gõ vào Thùng rác. Nếu macOS vẫn đang dùng NhipKey, hãy bỏ nó khỏi danh sách nguồn nhập trước khi thử lại. Studio và tuỳ chọn cá nhân được giữ lại.
+
+## Đã thử trên Mac
+
+Bản 0.2.0 xử lý từng phím mới dựa trên phần từ đã gõ. Ví dụ, cả `ruouwj` và `ruou75` đều cho **rượu** khi phím dấu móc đến sau cả cụm nguyên âm.
+
+| Ứng dụng | Kết quả trên Apple Silicon |
+| --- | --- |
+| Chrome 159 | Đúng câu mẫu Telex và VNI trong ô văn bản. Đã thử Delete, Esc và dấu câu trong vùng soạn thảo định dạng. |
+| VS Code 1.142 | Sau khi mở lại, cả hai kiểu gõ cho tệp UTF-8 khớp từng ký tự, kể cả xuống dòng và sửa dấu. |
+| Word 16.115.3 | Đúng câu mẫu Telex và VNI trong ô Search. Word ở chế độ chỉ xem nên chưa xác minh phần thân tài liệu. |
+
+Mỗi lượt gõ liên tục 162 phím, tương ứng ba lần câu “đường phố cứu lưu hươu rượu tiếng việt”. Lần đầu sau khi thêm nguồn nhập, VS Code và Word vẫn hiện phím gốc. Kết quả trên ghi nhận sau khi mở lại VS Code và lấy lại tiêu điểm trong Word. Các lượt này chưa bao phủ mọi trình soạn thảo hoặc máy Intel.
 
 ## Dữ liệu và giới hạn
 
 - [Bộ gõ](Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. Các tuỳ chọn và mã định danh ứng dụng gõ nguyên văn lưu trong UserDefaults.
 - [Studio](Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép.
-- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Việc nhận dạng tiếng Anh dựa trên quy tắc, có thể sai với từ ngắn. Bản đầu chỉ xuất Unicode, chưa có macro hay chuyển mã văn bản cũ.
+- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Việc nhận dạng tiếng Anh dựa trên quy tắc, có thể sai với từ ngắn. Hiện chỉ xuất Unicode, chưa có macro hay chuyển mã văn bản cũ.
 
 ## Build tại máy
 
@@ -58,7 +72,7 @@ cd NhipKey
 open "dist/NhipKey Studio.app"
 ```
 
-Script build hai app Universal trong `dist/`, ký ad hoc và kiểm tra chữ ký. Bạn tự thêm nguồn nhập theo hướng dẫn ở trên.
+Script build hai app Universal trong `dist/`, ký ad hoc và kiểm tra chữ ký. Chọn **Cài bộ gõ** trong Studio. Để tạo ZIP từ một commit sạch, chạy `./scripts/package.sh`.
 
 ## Cùng cải thiện NhipKey
 

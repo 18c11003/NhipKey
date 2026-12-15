@@ -30,6 +30,29 @@ private final class StudioModel: ObservableObject {
     @Published var modern = false
     @Published var restore = true
     @Published var copied = false
+    @Published var installed = InputInstaller().installed
+    @Published var enabled = InputInstaller.enabled
+    @Published var confirmingRemoval = false
+    @Published var message = ""
+    @Published var showingResult = false
+
+    func refresh() {
+        installed = InputInstaller().installed
+        enabled = InputInstaller.enabled
+    }
+
+    func keyboardSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func perform(_ task: () throws -> String) {
+        do { message = try task() }
+        catch { message = error.localizedDescription }
+        refresh()
+        showingResult = true
+    }
 }
 
 struct StudioView: View {
@@ -118,15 +141,39 @@ struct StudioView: View {
             }
             Divider()
             HStack {
-                Text("Tuỳ chọn ở đây chỉ áp dụng cho Studio.").foregroundColor(.secondary)
-                Spacer()
-                Button("Cài đặt bàn phím…") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
-                        NSWorkspace.shared.open(url)
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(model.installed ? (model.enabled ? "Đã bật nguồn nhập" : "Cần thêm nguồn nhập") : "Bộ gõ cho macOS").font(.headline)
+                    Text("Tuỳ chọn gõ thử chỉ áp dụng cho Studio.").font(.caption).foregroundColor(.secondary)
                 }
+                Spacer()
+                if model.installed {
+                    Button("Gỡ…") { model.confirmingRemoval = true }
+                        .confirmationDialog("Gỡ NhipKey khỏi tài khoản này?", isPresented: $model.confirmingRemoval) {
+                            Button("Đưa bộ gõ vào Thùng rác", role: .destructive) {
+                                model.perform {
+                                    try InputInstaller().uninstall()
+                                    return "Đã gỡ bộ gõ. Studio vẫn dùng được."
+                                }
+                            }
+                        }
+                }
+                Button("Bàn phím…") { model.keyboardSettings() }
+                Button(model.installed ? "Cập nhật bộ gõ" : "Cài bộ gõ") {
+                    model.perform { try InputInstaller().install() }
+                }
+                .buttonStyle(.borderedProminent)
+                .help("Chép NhipKey vào ~/Library/Input Methods cho tài khoản này.")
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refresh()
+        }
+        .alert("NhipKey", isPresented: $model.showingResult) {
+            if model.installed {
+                Button("Mở Bàn phím…") { model.keyboardSettings() }
+            }
+            Button("Đóng", role: .cancel) {}
+        } message: { Text(model.message) }
         .padding(.horizontal, 30).padding(.top, 36).padding(.bottom, 24)
         .frame(width: 680).foregroundColor(ink).tint(ink).background(paper)
         .preferredColorScheme(.light)

@@ -20,6 +20,9 @@ bundle() {
     cp "$work/NhipKey.icns" "$app/Contents/Resources/"
     if [[ "$target" == InputMethod ]]; then
         cp "$work/Menu.tiff" "$app/Contents/Resources/"
+    else
+        mkdir -p "$app/Contents/Helpers"
+        ditto --norsrc --noextattr dist/NhipKey.app "$app/Contents/Helpers/NhipKey.app"
     fi
     for arch in arm64 x86_64; do
         xcrun swiftc -O -whole-module-optimization -target "$arch-apple-macos13.0" \

@@ -13,11 +13,14 @@ version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resourc
 name="NhipKey-$version-macOS"
 work=$(mktemp -d)
 mkdir "$work/$name"
-for app in "NhipKey" "NhipKey Studio"; do
-    bundle="dist/$app.app"
-    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$bundle/Contents/Info.plist")" == "$version" ]]
-    ditto --norsrc --noextattr "$bundle" "$work/$name/$app.app"
-    codesign --verify --strict --all-architectures "$work/$name/$app.app"
+bundle="NhipKey Studio.app"
+studio="$work/$name/$bundle"
+ditto --norsrc --noextattr "dist/$bundle" "$studio"
+codesign --verify --deep --strict --all-architectures "$studio"
+for app in "$studio" "$studio/Contents/Helpers/NhipKey.app"; do
+    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" == "$version" ]]
+    archs=$(lipo -archs "$app"/Contents/MacOS/*)
+    [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
 done
 cp README.md LICENSE NOTICE.txt "$work/$name/"
 git archive --prefix=Source/ HEAD | tar -x -C "$work/$name"
