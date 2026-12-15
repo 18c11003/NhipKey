@@ -94,6 +94,7 @@ function setupReview() {
         else if (node) node.textContent=key+" · "+state.review.book[key][2]+" × "+state.review.book[key][0]+" · "+state.review.book[key][1]+"/2";
       }
     }
+    progressTask("review");
     markDay();award(good?6:1);save();
     $("reviewForm").hidden=true;
     const next=button("Tiếp tục →",()=>{

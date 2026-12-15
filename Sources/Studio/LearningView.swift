@@ -17,6 +17,7 @@ struct LearningView: NSViewRepresentable {
 
     static func dismantleNSView(_ view: WKWebView, coordinator: Bridge) {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "nhipLearn")
+        coordinator.voice.discard()
         coordinator.speech.stopSpeaking(at: .immediate)
     }
 
@@ -38,6 +39,7 @@ struct LearningView: NSViewRepresentable {
         static let key = "learnProgress.v1"
         let page = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Learn/index.html")
         let speech = AVSpeechSynthesizer()
+        let voice = VoicePractice()
 
         private weak var player: WKWebView?
         private var active: AVSpeechUtterance?
@@ -48,6 +50,15 @@ struct LearningView: NSViewRepresentable {
                 guard let self, let current = self.active, ObjectIdentifier(current) == id else { return }
                 self.active = nil
                 _ = try? await self.player?.evaluateJavaScript("speechEnded()")
+            }
+        }
+
+        nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+            willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
+            let id = ObjectIdentifier(utterance)
+            Task { @MainActor [weak self] in
+                guard let self, let current = self.active, ObjectIdentifier(current) == id else { return }
+                _ = try? await self.player?.evaluateJavaScript("highlightSpeech(\(characterRange.location))")
             }
         }
 
@@ -80,6 +91,10 @@ struct LearningView: NSViewRepresentable {
             }
         }
 
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            voice.discard()
+        }
+
         private func save(_ data: Data, type: UTType, name: String, window: NSWindow) {
             let panel = NSSavePanel()
             panel.allowedContentTypes = [type]
@@ -96,8 +111,22 @@ struct LearningView: NSViewRepresentable {
                   web.url?.standardizedFileURL == page.standardizedFileURL,
                   let body = message.body as? [String: String], let value = body["value"] else { return }
             switch body["action"] {
+            case "microphone":
+                voice.web = web
+                switch value {
+                case "test": voice.start(seconds: 4, test: true)
+                case "record": voice.start(seconds: Int(body["seconds"] ?? "") ?? 0)
+                case "finish": voice.finish()
+                case "discard": voice.discard()
+                case "recognize": voice.transcribe(body["lang"] ?? "")
+                default: break
+                }
+            case "audio":
+                guard let window = web.window, window.attachedSheet == nil,
+                      value.utf8.count < 1_000_000, let data = Data(base64Encoded: value) else { return }
+                save(data, type: .mpeg4Audio, name: "NhipKey.m4a", window: window)
             case "progress":
-                guard value.utf8.count <= 2_097_152 else { return }
+                guard value.utf8.count <= 3_145_728 else { return }
                 UserDefaults.standard.set(value, forKey: Self.key)
                 injectProgress(into: controller)
             case "copy":
@@ -116,10 +145,10 @@ struct LearningView: NSViewRepresentable {
                 speech.stopSpeaking(at: .immediate)
             case "speak":
                 guard let lang = body["lang"], ["en-GB", "en-US"].contains(lang),
-                      let rate = Float(body["rate"] ?? ""), [0.5, 0.75, 0.84, 1, 1.25].contains(rate),
+                      let rate = Float(body["rate"] ?? ""), [0.5, 0.75, 0.84, 1, 1.25, 1.5].contains(rate),
                       value.range(of: "^[A-Za-z .,?!']{1,240}$", options: .regularExpression) != nil else { return }
                 guard let voice = AVSpeechSynthesisVoice(language: lang) else {
-                    web.evaluateJavaScript("haltPlayback();document.getElementById('notice').textContent='Thiếu giọng tiếng Anh trên máy.'")
+                    web.evaluateJavaScript("speechFailed();haltPlayback();document.getElementById('notice').textContent='Thiếu giọng tiếng Anh trên máy.'")
                     return
                 }
                 let utterance = AVSpeechUtterance(string: value)
@@ -134,7 +163,7 @@ struct LearningView: NSViewRepresentable {
                 guard let window = web.window, window.attachedSheet == nil, value.utf8.count < 2_000_000,
                       let data = Data(base64Encoded: value), data.starts(with: [137,80,78,71,13,10,26,10]),
                       let image = NSBitmapImageRep(data: data), image.pixelsWide == 1200, image.pixelsHigh == 630 else { return }
-                save(data, type: .png, name: "NhipKey-English-Immersion.png", window: window)
+                save(data, type: .png, name: "NhipKey-Speak-Listen.png", window: window)
             default: break
             }
         }

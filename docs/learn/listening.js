@@ -97,6 +97,7 @@ function checkPrompt(reveal=false) {
     }
     queue=[];
     const c=state.coach;
+    progressTask("listen");
     c.listens++;
     c.correct+=Number(score===100);
     award(score===100?12:3);

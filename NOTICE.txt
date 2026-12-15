@@ -16,11 +16,11 @@ code or artwork is included. NhipKey is unaffiliated with OpenKey.
 https://github.com/tuyenvm/OpenKey
 https://open-key.org/
 
-NhipKey English Immersion • 2026 • code GPL-3.0-only
+NhipKey Speak & Listen • 2026 • code GPL-3.0-only
 https://github.com/18c11003/NhipKey
 The original 300 entries, lessons and additional edits are by NhipKey contributors.
 
-English Immersion vocabulary • 2026-12-16
+Speak & Listen vocabulary • 2026-12-16
 Selected meanings and usage examples from the English-Vietnamese database
 of the Free Vietnamese Dictionary Project, compiled by Ho Ngoc Duc and
 contributors, including technical terms from the VACETS Dictionary Project.
@@ -34,8 +34,8 @@ SHA-256 b030f464e3b451e410fbde74f354fead17ca19bf8ac6dda05a224f025cfe5dcc
 NhipKey selected headwords, extracted plain text, shortened meanings,
 grouped by the selected sense, and added or revised translations, examples
 and pronunciations. The editable source is words.js, lexicon.js, extended.js,
-immersion-words.js and usage.js. The original conversation patterns in
-dialogues.js and their estimated levels are by NhipKey contributors.
+immersion-words.js, vocabulary.js and usage.js. The original conversation patterns in
+dialogues.js and conversation.js and their estimated levels are by NhipKey contributors.
 They are separate from the word-level profiles below.
 
 Separate vocabulary level data • 2026-12-16
@@ -73,6 +73,7 @@ revision 972cd67dd5f96bc5660e28070cde26e3928abcd7, 2026-12-16.
 https://github.com/open-dict-data/ipa-dict
 NhipKey selected one pronunciation per accent, normalized symbols and stress,
 corrected pronunciations for the chosen senses and filled missing entries.
+The pronunciation drills in shadow.js include adapted IPA pairs.
 The US data derives from Lingliang Zhang's cmudict-ipa and CMUdict.
 https://github.com/lingz/cmudict-ipa
 https://github.com/cmusphinx/cmudict

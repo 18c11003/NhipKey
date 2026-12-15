@@ -100,6 +100,7 @@ function startRound(text,label,seconds=0) {
   $("keyboard").hidden = false;
   $("hint").hidden = false;
   entry.value = "";
+  initPace(round);
   drawKeys();
   metrics();
 }
@@ -110,6 +111,7 @@ function elapsed() {
 
 function metrics() {
   const r = round;
+  showGhost(r);
   const t = r.seconds ? Math.min(r.seconds,elapsed()) : elapsed();
   const accuracy = r.tries ? Math.round(100*r.hits/r.tries) : 100;
   const wpm = Math.round(12*r.hits/Math.max(t,1));
@@ -135,6 +137,7 @@ function press(char) {
   r.tries++;
   const expected = r.text[r.pos];
   const correct = char === expected;
+  paceKey(r,expected,correct);
   trackTransition(r,expected,correct);
   countKey(expected,correct);
   if (correct) {

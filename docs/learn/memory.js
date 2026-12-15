@@ -16,7 +16,7 @@ function restoreMemory(data) {
   const m=data.mission;
   if (m && Number.isInteger(m.day) && Array.isArray(m.done)) {
     // Keep today's v0.14 set until the next local midnight.
-    const size=m.size===5000 || !data.schema ? 5000 : data.schema===15 || m.size===10000 ? 10000 : words.length;
+    const size=m.size===5000 || !data.schema ? 5000 : data.schema===15 || m.size===10000 ? 10000 : data.schema===16 || m.size===20000 ? 20000 : words.length;
     state.mission={day:m.day,size,done:dailyWords(m.day,size).map(w=>w[0]).filter(w=>m.done.includes(w))};
   }
   if (!Array.isArray(data.reviews)) return;
@@ -85,6 +85,7 @@ function rate(w,grade) {
   else due.setDate(due.getDate()+days);
   schedule.set(w[0],[due.getTime(),days]);
   if (!grade) miss(w[0],"Thẻ");
+  progressTask("vocab");
   award(3);
   markDay();
   save();
@@ -100,7 +101,9 @@ function openCard(w) {
 }
 function showCards() {
   const due=dueWords(), pack=$("pack").value;
-  const pool=pack==="due"?due:group("pack");
+  const style=$("side").value;
+  const pool=(pack==="due"?due:group("pack")).filter(w=>
+    style==="picture"?Boolean(w[1]):style==="gap"?Boolean(w[5]&&new RegExp("\\b"+w[0]+"\\b","i").test(w[5])):true);
   const fresh=pool.filter(w=>!schedule.has(w[0]));
   const members=new Set(pool);
   const firstDue=due.find(w=>members.has(w));
@@ -140,10 +143,11 @@ function renderCard(revealed) {
     }));
   const card=$("flip");
   card.replaceChildren(tools,element("h2",reverse?w[2]:w[0]));
+  if (specialCard(card,w,revealed)) return;
   if (!reverse || revealed) {
     const voices=element("div","","controls");
-    voices.append(button("▶ UK /"+w[3]+"/",()=>say(w[0],"en-GB")),
-      button("▶ US /"+w[4]+"/",()=>say(w[0],"en-US")));
+    voices.append(button("▶ UK"+(w[3]?" /"+w[3]+"/":""),()=>say(w[0],"en-GB")),
+      button("▶ US"+(w[4]?" /"+w[4]+"/":""),()=>say(w[0],"en-US")));
     card.append(voices);
   }
   if (!revealed) {
@@ -207,7 +211,7 @@ function setupMemory() {
   displayedDay=dayNumber();
   $("pack").value="";
   $("pack").onchange=()=>{$("pack").blur(); showCards();};
-  $("side").onchange=()=>{$("side").blur(); if (currentCard) { $("rating").replaceChildren(); renderCard(false); }};
+  $("side").onchange=()=>{$("side").blur(); showCards();};
   $("streak").onclick=()=>go("today");
   document.addEventListener("keydown",event=>{
     if (page!=="cards" || !currentCard || event.ctrlKey || event.metaKey ||

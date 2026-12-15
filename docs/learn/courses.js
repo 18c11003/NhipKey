@@ -2,7 +2,7 @@
 "use strict";
 // Append to preserve the first 100 lesson identifiers and v0.15 progress.
 for (const [level,pace] of Object.entries({A1:25,A2:35,B1:45,B2:55,C1:65,C2:75})) {
-  const pool=dialogues.filter(d=>d.level===level);
+  const pool=dialogues.slice(0,200).filter(d=>d.level===level);
   const first=lessons.length;
   for (let i=0;i<20;i++) {
     const scene=pool[i%pool.length], n=i<10?i%5:i%4;

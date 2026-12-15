@@ -109,6 +109,7 @@ function mediaError() {
   $("localStatus").textContent="Không phát được đoạn này. Kiểm tra tệp và thời gian phụ đề.";
 }
 function speechEnded() {
+  if (boothFinished()) return;
   if (!playing) return;
   haltPlayback();
   if (checked) return;

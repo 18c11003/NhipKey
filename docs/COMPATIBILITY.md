@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.17.0 · Speak & Listen
+
+- Chrome trên Mac hoàn thành 500 bài bằng phím tự động. Đã kiểm tra Ghost, lặp A–B, đóng vai B, xếp câu, chuyển sang chính tả, thẻ, lưu lộ trình và tải lại tiến bộ.
+- Tín hiệu âm thanh tạo trong trình duyệt dùng để kiểm tra thu, phát lại, so sánh và xoá. Đã thử trường hợp từ chối micrô. Điểm khớp dùng bản chép mẫu để kiểm tra phép tính. Chưa đo độ chính xác nhận diện giọng người thật.
+- WebKit trên Mac đã khôi phục bộ dữ liệu thử 30.000 thẻ, kiểm tra bài nói, chuyển lượt thoại, nghe chép và xuất CSV. Kiểm tra dữ liệu xác nhận số lượng và cấu trúc, chưa thẩm định từng bản dịch, bản phiên âm hay mức độ khó.
+
 ### v0.16.0 · English Immersion
 
 - Chrome trên Mac đã hoàn thành 300 bài bằng phím tự động. Đã kiểm tra bài đo trình độ, chuyển phím, nhập CSV, xuất JSON, lịch thẻ, chuỗi ngày và giữ nguyên 5 từ trong ngày khi nâng từ v0.15.0.

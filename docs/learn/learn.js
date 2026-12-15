@@ -5,12 +5,12 @@ const native = window.webkit?.messageHandlers?.nhipLearn;
 const key = "nhipkey.learn.v1";
 const index = new Map(words.map(w=>[w[0],w]));
 const topics = [...new Set(words.map(w=>w[7]))];
-const pages = ["master","dict","study","race","stats","cards","today","listen","review"];
+const pages = ["master","dict","study","race","stats","cards","today","listen","review","speak","shadow","journey"];
 const pageSize = 60;
 const searchTerms = new Map(words.map(w=>[w[0],norm(w[2])]));
 let offset = 0;
 let page, activeWord = words[0], studying = words[0], queue = [], lastResult;
-const emptyState = () => ({schema:16,review:freshReview(),coach:newCoach(),history:[],saved:[],learned:[],lessons:[],reviews:[],days:[],mission:null});
+const emptyState = () => ({schema:17,training:newTraining(),review:freshReview(),coach:newCoach(),history:[],saved:[],learned:[],lessons:[],reviews:[],days:[],mission:null});
 let state = emptyState();
 const warnStorage = () => $("storage").textContent = "Không lưu được tiến bộ lâu dài.";
 try {
@@ -22,6 +22,7 @@ try {
     }
     state.coach=restoreCoach(data.coach);
     state.review=restoreReview(data.review);
+    state.training=restoreTraining(data.training);
     if (!data.schema || data.schema<15) data.lessons=data.lessons.map(i=>oldLessonPositions[i]);
     state.lessons = [...new Set(data.lessons.filter(i=>Number.isInteger(i) && !!lessons[i]))];
     restoreMemory(data);
@@ -60,10 +61,11 @@ function norm(s) {
 function say(word,lang,rate=0.84) {
   $("notice").textContent="";
   if (native) return native.postMessage({action:"speak",value:word,lang,rate:String(rate)});
-  const unavailable = () => { haltPlayback(); $("notice").textContent="Không có giọng đọc. Hãy kiểm tra giọng tiếng Anh trên thiết bị."; };
+  const unavailable = () => { speechFailed(); haltPlayback(); $("notice").textContent="Không có giọng đọc. Hãy kiểm tra giọng tiếng Anh trên thiết bị."; };
   if (!window.speechSynthesis) return unavailable();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(word);
+  u.onboundary=e=>highlightSpeech(e.charIndex);
   u.onend=()=>{if (u===activeVoice) speechEnded();};
   activeVoice=u;
   u.lang=lang; u.rate=rate;
@@ -93,7 +95,7 @@ function showWord(w) {
   const card=$("definition");
   const sound=element("div","","controls audio");
   for (const [accent,ipa] of [["GB",w[3]],["US",w[4]]]) {
-    sound.append(button("▶ "+(accent==="GB"?"UK":"US")+" /"+ipa+"/",()=>say(w[0],"en-"+accent)));
+    sound.append(button("▶ "+(accent==="GB"?"UK":"US")+(ipa?" /"+ipa+"/":""),()=>say(w[0],"en-"+accent)));
   }
   const example=usage(w);
   const controls=element("div","","controls");
@@ -107,6 +109,7 @@ function showWord(w) {
     else state.saved.unshift(w[0]);
     queue=[]; save(); lookup(w);
   }));
+  controls.append(button("Phát âm",()=>practiceWord(w)));
   controls.append(button("Nghe chép",()=>{
     $("kind").value="word";go("listen");newPrompt(w);playPrompt();
   }));
@@ -125,8 +128,8 @@ function lookup(prefer,requested=0) {
   const q=norm($("search").value.trim());
   const rank=w=>w[0]===q?0:w[0].startsWith(q)?1:searchTerms.get(w[0])===q?2:3;
   const matches=group("topic").filter(w=>w[0].includes(q)||searchTerms.get(w[0]).includes(q));
-  if (q) matches.sort((a,b)=>rank(a)-rank(b)||a[0].localeCompare(b[0]));
-  $("total").textContent = matches.length.toLocaleString("vi-VN") + " / 20.000 từ";
+  if (q) matches.sort((a,b)=>rank(a)-rank(b)||Number(!!b[1])-Number(!!a[1])||a[0].localeCompare(b[0]));
+  $("total").textContent = matches.length.toLocaleString("vi-VN") + " / 30.000 từ";
   const at=matches.indexOf(prefer);
   offset=at>=0 ? Math.floor(at/pageSize)*pageSize : requested;
   $("pager").hidden=matches.length<=pageSize;
@@ -201,6 +204,8 @@ function begin() {
 function record(result) {
   lastResult=result;
   finishCourse(result);
+  finishPace(result);
+  if (result.hits) progressTask("type");
   const normal = result.label!=="Luyện phím hay sai";
   if (result.hits) {markDay();award(Math.min(30,Math.ceil(result.hits/5)));}
   $("copyScore").hidden=page!=="race" || !normal;
@@ -259,7 +264,7 @@ function share(dailyScore=false) {
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#064643";ctx.fillRect(0,0,1200,630);
   ctx.fillStyle="#d3f4ac";ctx.font="bold 43px sans-serif";
-  ctx.fillText("NhipKey   /   English Immersion",70,95);
+  ctx.fillText("NhipKey   /   Speak & Listen",70,95);
   ctx.fillStyle="white";ctx.font="bold 124px sans-serif";
   ctx.fillText(r.wpm+" WPM",65,265);
   ctx.font="bold 46px sans-serif";
@@ -278,12 +283,12 @@ function share(dailyScore=false) {
   canvas.toBlob(blob=>{
     if (!blob) { $("notice").textContent="Không tạo được ảnh."; return; }
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(blob); link.download="NhipKey-English-Immersion.png"; link.click();
+    link.href=URL.createObjectURL(blob); link.download="NhipKey-Speak-Listen.png"; link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   });
 }
 function go(id) {
-  if (page) stopVoice();
+  if (page) {stopVoice();leaveBooth();}
   leaveSession(id);
   clearInterval(tick);
   round=null;
@@ -300,7 +305,10 @@ function go(id) {
   updateStreak();
   if (page==="race") showCup();
   $("typingTools").hidden=page!=="master";
-  if (page==="dict") {showRecent();lookup(activeWord);}
+  if (page==="speak") showSound();
+  else if (page==="shadow") showShadow();
+  else if (page==="journey") drawJourney();
+  else if (page==="dict") {showRecent();lookup(activeWord);}
   else if (page==="listen") openListening();
   else if (page==="review") showReview();
   else if (page==="cards") showCards();
@@ -324,10 +332,13 @@ setupAcademy();
 setupListening();
 setupStudio();
 setupReview();
+setupBattle();
 setupCup();
 setupCourses();
+setupTraining();
+setupBooth();
+setupShadow();
 setupCoach();
-setupBattle();
 markLessons();
 makeKeyboard();
 for (const b of document.querySelectorAll("[data-page]")) b.onclick=()=>go(b.dataset.page);
@@ -354,7 +365,7 @@ $("erase").onclick=()=>{
     return;
   }
   state=emptyState(); opponentDay=null; schedule.clear(); currentCard=null;
-  $("saveLookups").checked=false;showRecent();$("remindBanner").hidden=true;
+  $("saveLookups").checked=false;chosenWord=null;$("material").value="pairs";showRecent();$("remindBanner").hidden=true;
   queue=[];save();markLessons();stats();el.dataset.confirm="";
   el.textContent="Xoá tiến bộ và từ đã lưu…";
 };

@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+nav button:last-child{grid-column:auto}
+nav button{padding:8px 3px}
+#speak,#shadow,#journey,#booth{min-width:0}
+#speak .row,#shadow .row,#journey .row,.lessonPicker,#tasks{margin-bottom:14px}
+.lessonPicker select{flex:1;min-width:0}
+#wait{flex:0 0 145px}
+.pronounce{text-align:center;padding:22px;background:linear-gradient(115deg,var(--card),var(--mint))}
+#soundOptions{display:flex;gap:14px;justify-content:center}
+#soundOptions button{flex:1;min-width:0;display:grid;gap:7px;border-radius:18px;padding:18px 10px}
+#soundOptions strong{font-size:clamp(24px,4vw,42px);letter-spacing:-.035em;overflow-wrap:anywhere}
+#soundOptions span{font:22px Georgia,serif}
+#soundOptions small{font:15px system-ui;opacity:.9}
+#soundOptions [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:transparent;box-shadow:0 6px 15px #06282314}
+#soundTip,#scriptLine p,#abState,#privacy{color:var(--muted);margin-top:12px}
+#scriptLine{padding:12px 0 22px}
+.spoken{background:#d5f5a7;color:#143d33;border-radius:4px}
+#shadow .controls:not(.lessonPicker),#booth .controls{justify-content:center}
+#shadow details{text-align:left;margin-top:10px}
+#tiles:not(:empty){margin-bottom:12px}
+#booth{margin:16px 0}
+.mic{background:radial-gradient(ellipse at top,#165e55,#063c38);color:#fff;padding:20px}
+.mic button,.mic select{background:#ffffff12;border-color:#ffffff3d;color:#fff}
+.mic option{color:var(--ink);background:var(--paper)}
+.mic button:hover:not(:disabled){color:#d6f8bb;border-color:#d6f8bb}
+#micButton{background:#d6f8ae;color:#0d453b;border-color:transparent}
+#micButton:hover{color:#083632}
+#micButton.hot{background:#ffbeaa;color:#661905}
+#wave{display:block;width:100%;height:78px;margin:12px 0}
+#voiceStatus,#speechResult{text-align:center;margin-top:10px;color:#d8ede7}
+#audioTools{margin-top:14px}
+#myVoice{width:100%;margin-bottom:8px}
+#journey .card{margin-bottom:14px}
+#tasks{display:grid;gap:8px;margin-top:12px}
+#tasks button{display:flex;justify-content:space-between;align-items:center;padding:14px}
+#path{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}
+#path span,.earned{border-radius:8px;background:var(--paper);text-align:center;padding:6px}
+.earned,#path .earned{background:#d3f4ac;color:#0d453b}
+#ghostBar{accent-color:#e88855;margin-bottom:0}
+#analysis{margin:10px 0;text-align:left}
+.rhythm{display:flex;gap:2px;overflow:auto;align-items:end;margin-block:10px}
+.rhythm progress{flex:1 0 5px;max-width:35px;height:44px;writing-mode:vertical-lr;direction:rtl;margin:0}
+@media(max-width:680px){
+ nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #path{grid-template-columns:repeat(6,1fr)}
+ #soundOptions{gap:6px}
+ #soundOptions button{padding:10px 4px}
+ .mic,.pronounce{padding:12px}
+ #booth .controls{gap:5px;flex-wrap:wrap}
+ .mic button,.mic select{font-size:13px;padding:9px}
+ #dialogue,#wait{flex:1 1 180px}
+}

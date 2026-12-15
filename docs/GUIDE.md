@@ -2,17 +2,35 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
-## English Immersion
+## Speak & Listen
 
-Mở **English Immersion** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+Mở **Speak & Listen** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+### Luyện nói
+
+Chọn **Luyện nói → Cặp âm** rồi bấm từng từ để nghe. Có 100 cặp luyện phân biệt âm, 500 từ và 200 câu. Trong từ điển, bạn cũng có thể chọn một từ riêng để tập đọc. Dấu ˈ đứng trước âm tiết mang trọng âm chính. Một số từ chỉ có phiên âm cho một giọng.
+
+- Chọn **Ghi âm** để thu trong tối đa 4, 15 hoặc 30 giây. Bấm **Dừng ghi** nếu đã xong. **So sánh** phát giọng mẫu rồi phát bản thu. Các vạch biểu thị mức âm lượng theo thời gian.
+- Bấm **Xoá bản thu** để bỏ ngay. Đổi bài, bắt đầu lượt mới hoặc rời thẻ luyện cũng bỏ bản thu. Studio dùng tệp tạm, trình duyệt dùng bộ nhớ. Nếu bạn chủ động xuất bản thu, bản sao đã xuất do bạn quản lý. Nút **Thử mic 4 giây** riêng trên Mac tự xoá tệp thử khi dừng.
+- **Khớp lời** trong Studio dùng bản thu hiện tại. Trên web, nút này mở mic cho lượt nói mới. Cần quyền tương ứng và nhận diện tiếng Anh trên thiết bị. NhipKey không chuyển sang nhận diện trên máy chủ. Nếu thiếu hỗ trợ, bạn vẫn có thể tự nghe và đối chiếu. Điểm phản ánh từ bị thiếu, thừa hoặc khác so với mẫu. Nhận diện sai cũng ảnh hưởng đến điểm. Tiến bộ chỉ lưu tối đa 20 điểm khớp gần đây, không kèm âm thanh hay bản chép lời.
+
+### Shadowing
+
+Chọn hội thoại, đặt thời gian nghỉ và bấm **Luyện cả đoạn**. Thử nghe và nhắc lại, nói đuổi, đóng vai B, nghe không phụ đề, đọc thành tiếng hoặc xếp câu. Để tập riêng một đoạn, đến câu đầu và bấm **Đặt A**, đến câu cuối và bấm **Đặt B** rồi phát lại. Chọn **Gõ chính tả** để luyện câu hiện tại trong thẻ nghe. Khi ghi âm ở chế độ nói đuổi, hãy dùng tai nghe để tránh thu cả giọng mẫu.
+
+### Lộ trình và Ghost
+
+Chọn một trong sáu mục tiêu và thời lượng luyện mỗi ngày. Trong **English for Developers**, hoàn thành đủ năm nhóm nhiệm vụ trong ngày để tiến một bước trên lộ trình 30 ngày. Mỗi ngày chỉ tính một lần. Chọn thẻ **Flashcard** để luyện hai chiều Anh–Việt, nghe, nhận biết hình, điền từ hoặc đọc thành tiếng. Chỉ 300 mục ban đầu có minh hoạ emoji.
+
+Trong **10 ngón**, hoàn thành một bài rồi bấm **Luyện lại** khi bật **Ghost**. Thanh kỷ lục dựa trên thời điểm từng phím đúng của lượt nhanh nhất trong bài đó. Các mốc này chỉ phục vụ bài luyện, độc lập với bộ gõ hệ thống. Biểu đồ đếm phím đúng theo giây. Mục theo ngón so sánh số lần đúng và tổng số lần thử theo vị trí chuẩn trên QWERTY.
 
 ### Nghe và gõ
 
-Mở **Luyện nghe → Hội thoại**. Có 200 đoạn, mỗi đoạn 5 câu. Bộ bài dùng 20 mẫu với 10 biến thể từ vựng cho mỗi mẫu. Sáu chủ đề gồm giao tiếp, công sở, lập trình, du lịch, phỏng vấn và học thuật. Mức A1–C2 là ước tính theo cấu trúc, không phải bài thi chứng nhận. Chọn chủ đề để xem các mức sẵn có. **CC Song ngữ** hiển thị phụ đề theo câu hoặc cụm. Chạm vào từ có trong từ điển để tra. Bật **Lặp** để lặp lại đơn vị đang nghe. Trong chế độ cả đoạn, bắt đầu gõ để dừng chuyển câu tự động.
+Mở **Luyện nghe → Hội thoại**. Có 400 đoạn gồm 200 đoạn 5 câu và 200 đoạn 10 câu. Bộ bài dùng 30 mẫu với các biến thể từ vựng. Sáu chủ đề gồm giao tiếp, công sở, lập trình, du lịch, phỏng vấn và học thuật. Mức A1–C2 là ước tính theo cấu trúc, không phải bài thi chứng nhận. Chọn chủ đề để xem các mức sẵn có. **CC Song ngữ** hiển thị phụ đề theo câu hoặc cụm. Chạm vào từ có trong từ điển để tra. Bật **Lặp** để lặp lại đơn vị đang nghe. Trong chế độ cả đoạn, bắt đầu gõ để dừng chuyển câu tự động.
 
 Với **Tệp cá nhân**, chọn MP3 hoặc WAV và phụ đề SRT hoặc VTT dạng UTF-8 tối đa 2 MB. Mỗi đoạn cần dòng thời gian, lời tiếng Anh tối đa 350 ký tự và có thể thêm dòng tiếng Việt bên dưới. Dùng ▶ trong bảng xanh để phát theo mốc phụ đề. Không tự nhận dạng lời nói. Tệp ở trên thiết bị trong phiên học, từ sai của tệp cá nhân không vào sổ lỗi.
 
-Có thể chọn nghe câu mẫu, nghe từ đơn trong 20.000 từ hoặc nghe từ đã lưu. Chọn giọng UK hoặc US và tốc độ 0,5×, 0,75×, 1× hoặc 1,25×. Bấm ▶ để nghe, **Shift + Enter** để phát lại và **Enter** để chấm. Cần giọng tiếng Anh cục bộ tương ứng. Nếu trình duyệt thiếu giọng, thử Studio trên Mac.
+Có thể chọn nghe câu mẫu, nghe từ đơn trong 30.000 từ hoặc nghe từ đã lưu. Chọn giọng UK hoặc US và tốc độ 0,5×, 0,75×, 1× hoặc 1,25×. Bấm ▶ để nghe, **Shift + Enter** để phát lại và **Enter** để chấm. Cần giọng tiếng Anh cục bộ tương ứng. Nếu trình duyệt thiếu giọng, thử Studio trên Mac.
 
 **Gợi ý** hiện chữ cái đầu. **Xem đáp án** bỏ qua lượt chấm. Điểm tính theo số từ cần thêm, xoá hoặc thay thế, bỏ qua chữ hoa và hầu hết dấu câu. Từ còn thiếu hoặc gõ sai có trong từ điển sẽ được lưu và đưa về lịch ôn ngay. Bấm **Ôn lỗi nghe** để mở bộ thẻ đến hạn. Nội dung câu trả lời không được lưu.
 
@@ -26,15 +44,15 @@ Trong **10 ngón**, chọn **Đo trình độ** để nhận đề xuất sau m�
 
 Trong **Thử thách → Daily Challenge**, chọn gõ tiếng Anh hoặc code 60 giây, nghe 5 câu hay đoán 10 từ. Đề theo ngày địa phương. Khi có điểm, chép liên kết cho bạn bè, xuất PNG hoặc lấy Markdown để dán vào README. Huy hiệu dùng dịch vụ ảnh Shields.io khi người khác xem README, chỉ chứa điểm. Liên kết chứa ngày và điểm tự báo cáo. Mở liên kết trong trình duyệt hoặc dán vào ô mã mời. Khi xem đề ngày cũ, điểm thi lại chỉ tồn tại trong phiên.
 
-Trong **Tiến bộ**, đặt mục tiêu 5, 10, 15 hoặc 30 phút. Xem độ chính xác theo phím, bài luyện riêng và tốc độ trong 7 hoặc 30 ngày. Nhắc học chỉ hoạt động khi trang học đang mở. Trong **10 ngón**, chọn một trong 21 nhóm với tổng cộng 300 bài. Bật **Ẩn bàn phím** để tập nhớ vị trí phím.
+Trong **Tiến bộ**, đặt mục tiêu 5, 10, 15 hoặc 30 phút. Xem độ chính xác theo phím, bài luyện riêng và tốc độ trong 7 hoặc 30 ngày. Nhắc học chỉ hoạt động khi trang học đang mở. Trong **10 ngón**, chọn một trong 31 nhóm với tổng cộng 500 bài. Bật **Ẩn bàn phím** để tập nhớ vị trí phím.
 
 Trong **Thử thách**, gửi liên kết trước khi thi để chia sẻ đề hoặc sau khi kết thúc để kèm điểm. Mở liên kết trên web hoặc dán vào ô nhập mã trong Studio. Mã chứa đề, chế độ, thời lượng và có thể kèm số phím đúng cùng độ chính xác. Điểm do người chơi chia sẻ, không qua xác minh máy chủ.
 
 ### Từ điển và Flashcard
 
-Lọc theo chủ đề hoặc trình độ. Có 10.000 câu hoặc cụm từ mẫu trên 5.719 mục và 6.732 mục khớp nhãn từ A1 đến C2 theo từ loại. Nhãn gắn với từ tiếng Anh, có thể khác nghĩa đang hiển thị. Mở phần **Từ đã lưu** để bật lịch sử 12 từ gần nhất hoặc chuyển danh sách từ bằng CSV một cột không tiêu đề hoặc mảng JSON, tối đa 500 KB. Khi nhập, ứng dụng gộp các từ đã biết vào danh sách, bỏ qua từ ngoài bộ và bản trùng. Tệp chỉ chứa từ tiếng Anh, lịch ôn vẫn ở thiết bị cũ.
+Lọc theo chủ đề hoặc trình độ. Có 15.000 câu hoặc cụm từ mẫu riêng biệt trên 6.389 mục và 7.198 mục khớp nhãn từ A1 đến C2 theo từ loại. Nhãn gắn với từ tiếng Anh, có thể khác nghĩa đang hiển thị. Mở phần **Từ đã lưu** để bật lịch sử 12 từ gần nhất hoặc chuyển danh sách từ bằng CSV một cột không tiêu đề hoặc mảng JSON, tối đa 500 KB. Khi nhập, ứng dụng gộp các từ đã biết vào danh sách, bỏ qua từ ngoài bộ và bản trùng. Tệp chỉ chứa từ tiếng Anh, lịch ôn vẫn ở thiết bị cũ.
 
-Tra 20.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
+Tra 30.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
 
 | Sau khi lật thẻ | Lần đầu | Lần sau |
 | --- | --- | --- |
@@ -53,7 +71,7 @@ Trong **Hôm nay**, gõ lần lượt năm từ theo mẫu. Tiến độ lưu sa
 
 - **10 ngón**. Chọn ABC hoặc EN, đặt tay ở hàng ASDF và JKL kèm phím chấm phẩy. Bấm vào ô nhập, gõ lần lượt các ký tự. Dùng ngón cái cho dấu cách ␣ và giữ Shift ở tay đối diện cho chữ hoa. Phím sai không làm con trỏ tiến lên. Cuối bài có thể luyện riêng tối đa 5 phím hay sai. Bài Telex và VNI chấm đúng chuỗi phím mẫu, kể cả vị trí đặt dấu. Các cách gõ tương đương có thể bị tính sai.
 - **Từ điển**. Tìm `keyboard`, `bàn phím` hoặc `ban phim`. Bấm UK hoặc US để nghe giọng có sẵn trên thiết bị. Một số trình duyệt thiếu giọng cục bộ. Giọng tổng hợp có thể đọc khác phiên âm, đặc biệt khi một từ có nhiều cách đọc.
-- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ từ gồm 300 mục minh hoạ bằng emoji và 19.700 mục mở rộng. Nút gõ cả câu chỉ xuất hiện khi có ví dụ. Một số ví dụ là cụm từ ngắn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
+- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ từ gồm 300 mục minh hoạ bằng emoji và 29.700 mục mở rộng. Nút gõ cả câu chỉ xuất hiện khi có ví dụ. Một số ví dụ là cụm từ ngắn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
 - **Thử thách**. Đồng hồ chạy từ phím đầu tiên. Gõ cả dấu cách cuối mỗi cụm để sang cụm kế tiếp. WPM bằng số phím đúng chia 5 rồi chia số phút, với thời gian tối thiểu một giây. Độ chính xác là tỷ lệ phím đúng trên số lần thử. Có thể dùng bàn phím ảo nên kết quả chỉ dùng để tự so sánh.
 - **Tiến bộ**. Trình duyệt và Studio lưu riêng danh sách từ, lịch ôn, ngày học, thử thách hiện tại, mã bài đã học và tối đa 100 kết quả. Không đồng bộ tài khoản, không lưu chuỗi phím gõ. Xoá dữ liệu trang web hoặc đóng cửa sổ riêng tư có thể làm mất tiến bộ. Dùng **Xoá tiến bộ và từ đã lưu** hai lần trong 5 giây để đặt lại trên thiết bị hiện tại. Ảnh PNG chỉ được xuất khi bạn yêu cầu.
 

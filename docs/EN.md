@@ -1,21 +1,24 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.16.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.16.0/NhipKey-0.16.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.17.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.17.0/NhipKey-0.17.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## English Immersion · 0.16.0 preview
+## Speak & Listen · 0.17.0 preview
 
 [Try touch typing](https://18c11003.github.io/NhipKey/learn/) or [look up a word](https://18c11003.github.io/NhipKey/learn/#dict). In Studio, press **⇧⌘L** for the same lessons offline. Switch to ABC or EN for raw keystrokes. The interface is in Vietnamese.
 
-- [Listen and type](https://18c11003.github.io/NhipKey/learn/#listen) using 1,000 lines in 200 dialogues based on 20 patterns, local MP3/WAV with SRT/VTT captions, individual words or saved vocabulary. Replay with Shift + Enter and check with Enter. Missed words go into your review queue.
-- Filter by level where available (6,732 headwords). Import or export saved words as CSV or JSON.
+- [Practise pronunciation](https://18c11003.github.io/NhipKey/learn/#speak) with 100 word pairs, 500 words and 200 sentences. Record and compare with a local voice. Recordings are temporary unless you export them. Word matching requires on-device recognition. Studio uses the recording and the browser asks you to speak again. Scores measure word overlap after alignment, not pronunciation quality.
+- [Shadow a dialogue](https://18c11003.github.io/NhipKey/learn/#shadow), loop lines A–B, take the second role or rebuild a sentence.
+- [Pick a goal](https://18c11003.github.io/NhipKey/learn/#journey) or try the 30-day English for Developers track.
+- [Listen and type](https://18c11003.github.io/NhipKey/learn/#listen) using 3,000 lines in 400 dialogues based on 30 patterns, local MP3/WAV with SRT/VTT captions, individual words or saved vocabulary. Replay with Shift + Enter and check with Enter. Missed words go into your review queue.
+- Filter by level where available (7,198 headwords). Import or export saved words as CSV or JSON.
 - Set a daily goal, practise weak keys and compare 7 or 30 days of typing speed. Reminders work while the learning page is open.
-- Practise with 300 QWERTY lessons, finger prompts and drills for missed keys.
-- Search 20,000 entries by English or Vietnamese, with UK and US IPA, local speech where available, 10,000 distinct bilingual examples or phrases across 5,719 entries and 300 emoji illustrations.
+- Practise with 500 QWERTY lessons, personal best replays, per-second rhythm charts, finger prompts and drills for missed keys.
+- Search 30,000 entries by English or Vietnamese, with IPA for one or both accents, local speech where available, 15,000 distinct bilingual examples or phrases across 6,389 entries and 300 emoji illustrations.
 - [Review missed words](https://18c11003.github.io/NhipKey/learn/#review) in four modes. Two consecutive correct answers retire a word from the notebook.
 - [Play the daily challenge](https://18c11003.github.io/NhipKey/learn/#race) with English, code, dictation and vocabulary. Share self-reported results via a URL, PNG or README badge.
-- [Flip a flashcard](https://18c11003.github.io/NhipKey/learn/#cards) with Space, then rate recall with 1–4 to schedule the next review. Choose English or Vietnamese prompts.
+- [Flip a flashcard](https://18c11003.github.io/NhipKey/learn/#cards) with Space, then rate recall with 1–4 to schedule the next review. Choose English, Vietnamese, listening, picture, cloze or read-aloud prompts.
 - Type [five words a day](https://18c11003.github.io/NhipKey/learn/#today), track your streak and check the last seven days.
 - Save a word, type it and practise its example where available.
 - Race for 15–120 seconds in English, code, Telex or VNI. Share a challenge link to compare self-reported scores on the same prompts.
