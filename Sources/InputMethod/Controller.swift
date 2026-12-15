@@ -9,7 +9,12 @@ final class NhipKeyController: IMKInputController {
     private let session = InputSession()
     private var chord = ControlShift()
     private var bar: ModeBar { .shared }
-    private(set) var appID: String?
+    private var deferredRanges = false
+    private(set) var appID: String? {
+        didSet {
+            deferredRanges = appID == "com.microsoft.VSCode" || appID == "com.microsoft.VSCodeInsiders"
+        }
+    }
 
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
@@ -54,7 +59,8 @@ final class NhipKeyController: IMKInputController {
             let temporaryEnglish = prefs.holdFn && event.modifierFlags.contains(.function)
             return session.handle(event, client: input, settings: prefs.composer(in: appID),
                                   direct: temporaryEnglish || prefs.english(in: appID),
-                                  macros: prefs.macros(in: appID))
+                                  macros: prefs.macros(in: appID), guarded: prefs.guardComposition(in: appID),
+                                  deferredRanges: deferredRanges)
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()

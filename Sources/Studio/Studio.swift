@@ -11,6 +11,7 @@ struct NhipKeyStudio: App {
     var body: some Scene {
         Window("NhipKey Studio", id: "studio") {
             SettingsView(model: model)
+                .onAppear { model.updater.schedule() }
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
@@ -33,8 +34,11 @@ struct NhipKeyStudio: App {
     }
 }
 
-final class StudioModel: ObservableObject {
+@MainActor final class StudioModel: ObservableObject {
     @Published var mode = TypingMode.smart
+    let updater = StudioUpdater()
+    @Published var profile: AppProfile?
+    @Published var feedback = ""
     @Published var page = SectionPage.general
     @Published var shortcut = SwitchShortcut()
     @Published var macros = [TextMacro]()

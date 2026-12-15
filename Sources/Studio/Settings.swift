@@ -5,13 +5,17 @@ import SwiftUI
 
 enum SectionPage: String, CaseIterable {
     case general = "Cài đặt chung"
+    case apps = "Ứng dụng"
     case shortcut = "Phím tắt"
     case macros = "Gõ tắt & macro"
     case dictionary = "Từ điển cá nhân"
     case preview = "Gõ thử"
+    case updates = "Cập nhật"
 
     var style: (String, Color) {
         switch self {
+        case .apps: return ("square.grid.2x2.fill", .indigo)
+        case .updates: return ("arrow.triangle.2.circlepath", .green)
         case .general: return ("gearshape.fill", .gray)
         case .shortcut: return ("command", .blue)
         case .macros: return ("text.badge.plus", .orange)
@@ -51,6 +55,8 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(model.page.rawValue).font(.system(size: 25, weight: .bold))
                 switch model.page {
+                case .apps: AppProfiles(model: model)
+                case .updates: UpdatesView(updater: model.updater)
                 case .general: general
                 case .shortcut: shortcuts
                 case .macros: MacroList(model: model)
@@ -69,8 +75,12 @@ struct SettingsView: View {
             model.refresh()
         }
         .onReceive(DistributedNotificationCenter.default().publisher(for: KeyboardOptions.showSettings)) { _ in
-            if model.editingMacro == nil { model.page = .general }
+            if model.editingMacro == nil && model.profile == nil { model.page = .general }
         }
+        .alert("NhipKey Studio", isPresented: Binding(get: { !model.feedback.isEmpty },
+                set: { if !$0 { model.feedback = "" } })) {
+            Button("Đóng", role: .cancel) { model.feedback = "" }
+        } message: { Text(model.feedback) }
         .alert("NhipKey", isPresented: $model.showingResult) {
             if model.installed { Button("Mở Bàn phím…") { model.keyboardSettings() } }
             Button("Đóng", role: .cancel) {}

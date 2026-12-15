@@ -19,12 +19,18 @@ final class TypingPreferences {
     private var layouts: [String: String]
     private(set) var remember: Bool
     private(set) var shortcutEnabled: Bool
+    static let guardedApps: Set<String> = ["com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.Word",
+                                           "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
+    private var guardedOverrides: [String: Bool]
+    private var macroExclusions: Set<String>
     private var globalEnglish: Bool
     private let defaultLayout: Layout
     private var globalLayout: Layout
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        guardedOverrides = defaults.dictionary(forKey: "guardedApps") as? [String: Bool] ?? [:]
+        macroExclusions = Set(defaults.stringArray(forKey: "macroExclusions") ?? [])
         shortcut = SwitchShortcut.read(defaults)
         macros = TextMacro.enabledMap(defaults)
         modern = defaults.bool(forKey: "modern")
@@ -79,8 +85,54 @@ final class TypingPreferences {
 
     func macros(in id: String?) -> [String: TextMacro] {
         guard !macros.isEmpty, let id, id != KeyboardOptions.studioID,
-              !TypingMode.terminals.contains(id) else { return [:] }
+              !TypingMode.terminals.contains(id), !macroExclusions.contains(id) else { return [:] }
         return macros
+    }
+
+    var configuredApps: Set<String> {
+        englishApps.union(modes.keys).union(layouts.keys).union(guardedOverrides.keys).union(macroExclusions)
+    }
+
+    func guardComposition(in id: String?) -> Bool {
+        guard let id else { return false }
+        return guardedOverrides[id] ?? Self.guardedApps.contains(id)
+    }
+
+    func allowsMacros(in id: String) -> Bool {
+        id != KeyboardOptions.studioID && !TypingMode.terminals.contains(id) && !macroExclusions.contains(id)
+    }
+
+    func saveProfile(_ id: String, english: Bool, layout: Layout?, mode: TypingMode?,
+                     macros: Bool, guarded: Bool) {
+        layouts[id] = layout?.rawValue
+        modes[id] = mode?.rawValue
+        if english { englishApps.insert(id) } else { englishApps.remove(id) }
+        if !english && TypingMode.terminals.contains(id) && layout == nil && mode == nil {
+            modes[id] = TypingMode.developer.rawValue
+        }
+        if macros { macroExclusions.remove(id) } else { macroExclusions.insert(id) }
+        guardedOverrides[id] = guarded
+        persistProfiles()
+    }
+
+    func resetProfile(_ id: String) {
+        englishApps.remove(id)
+        modes.removeValue(forKey: id)
+        layouts.removeValue(forKey: id)
+        guardedOverrides.removeValue(forKey: id)
+        macroExclusions.remove(id)
+        persistProfiles()
+    }
+
+    func layoutOverride(_ id: String) -> Layout? { layouts[id].flatMap(Layout.init(rawValue:)) }
+    func modeOverride(_ id: String) -> TypingMode? { modes[id].flatMap(TypingMode.init(rawValue:)) }
+
+    private func persistProfiles() {
+        defaults.set(modes, forKey: "modesByApp")
+        defaults.set(layouts, forKey: "layoutsByApp")
+        defaults.set(englishApps.sorted(), forKey: "directApps")
+        defaults.set(guardedOverrides, forKey: "guardedApps")
+        defaults.set(macroExclusions.sorted(), forKey: "macroExclusions")
     }
 
     func composer(in id: String?) -> Composer {

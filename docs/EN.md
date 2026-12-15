@@ -18,7 +18,17 @@ The preview is ad hoc signed and has not been notarized by Apple. macOS may bloc
 
 To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, choose **Cài đặt chung → ⋯ → Gỡ bộ gõ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
 
-## Settings and macros in 0.6.0
+## New in 0.7.0
+
+Open **Ứng dụng** in Studio to manage per-app language, layout, typing mode, macro permission and cursor checks. Add another .app with **Thêm ứng dụng…**. Turning off app memory shares language, layout and mode while retaining app-specific macro and cursor rules.
+
+Use **Gõ tắt & macro → Xuất… / Nhập…** to move all templates through [plain JSON](../README.md#mới-trong-v070). Keep existing entries or replace matching triggers. Invalid data and duplicate triggers within a file are rejected before saving. The file and merged list must fit within 4 MiB. Treat exported files as private.
+
+Keep Studio at `~/Applications/NhipKey Studio.app`. **Cập nhật** checks GitHub for updates daily while Studio is running. Checks include preview releases by default. Automatic installation requires opting in. Studio verifies an Ed25519 signature before extracting the ZIP and backs up installed applications in `~/Library/Application Support/NhipKey/Backups/`. Reopen Studio and sign out and back in for the updated input source. The project signature is separate from Apple notarization.
+
+On Apple Silicon, automated keystrokes through the installed input source produced the expected Telex, VNI and macro results in Chrome 159, VS Code 1.150 and Word 16.115.3 Search. Word was in View Only mode. VS Code previously dropped letters during continuous range checks. It now checks at edits, pauses and boundaries. Saved text matched the test at both 12 and 38 ms requested intervals.
+
+## Settings and macros
 
 Open **VI/EN → Cài đặt NhipKey…** or press **⌘,** in Studio. Choose a default layout under **Cài đặt chung**. Per-app layout overrides take precedence when enabled.
 
@@ -64,7 +74,7 @@ On Apple Silicon, 162-key Telex and VNI runs produced the expected text in Chrom
 
 ## Privacy and limitations
 
-The input source keeps up to 32 keys in the active composition. Preferences store settings, custom words and text templates you explicitly enter and app IDs for per-app choices. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
+The input source keeps up to 32 keys in the active composition. Preferences store settings, custom words and text templates you explicitly enter and app IDs for per-app choices. The input source runs offline. Studio checks GitHub for releases and downloads updates. Neither app logs typed text or sends templates or typing data to GitHub. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
 
 Please [report a reproducible case](https://github.com/18c11003/NhipKey/issues/new/choose) using synthetic examples without personal information.
 

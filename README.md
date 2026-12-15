@@ -14,7 +14,25 @@
 | `Nguyeexn` | `Nguye64n` | Nguyễn |
 | `buooir sangs` | `buo63i sa1ng` | buổi sáng |
 
-## Cài đặt và gõ tắt trong v0.6.0
+## Mới trong v0.7.0
+
+- **Ứng dụng** cho phép đặt VI/EN, Telex/VNI, chế độ gõ, gõ tắt và kiểm tra con trỏ riêng cho mỗi app. Chọn ứng dụng có sẵn hoặc bấm **Thêm ứng dụng…** để chọn tệp .app. **Đặt lại ứng dụng** chỉ xoá cấu hình của ứng dụng đó. Khi tắt ghi nhớ, ngôn ngữ, kiểu gõ và chế độ dùng chung. Quy tắc macro và con trỏ vẫn áp dụng theo ứng dụng.
+- **Gõ tắt & macro → Xuất…** lưu tất cả mẫu, gồm mẫu đang tắt, vào một tệp JSON không mã hoá. **Nhập…** kiểm tra tệp trước khi lưu. Khi trùng từ tắt, chọn giữ mẫu cũ hoặc thay mẫu trùng. Tệp có hai từ tắt giống nhau, kể cả khác hoa thường, sẽ bị từ chối. Giới hạn 4 MiB cho tệp và danh sách sau khi gộp.
+- **Cập nhật** kiểm tra GitHub mỗi ngày khi Studio đang chạy. Có thể kiểm tra ngay, tắt nhận bản thử nghiệm hoặc bật tự tải và cài. Xem [cách cập nhật](#cập-nhật-tự-động).
+
+Ví dụ tệp JSON có thể nhập vào Studio
+
+```json
+{
+  "version": 1,
+  "macros": [
+    {"trigger": "xch", "body": "Xin chào bạn!", "enabled": true, "trailingSpace": true},
+    {"trigger": "ghc", "body": "Ghi chú {{date}} · {{time}}{{newline}}", "enabled": true, "trailingSpace": false}
+  ]
+}
+```
+
+## Cài đặt và gõ tắt
 
 Mở **VI/EN → Cài đặt NhipKey…** hoặc nhấn **⌘,** trong NhipKey Studio. **Cài đặt chung** cho phép chọn Telex hoặc VNI mặc định. Kiểu gõ riêng đã chọn trong từng ứng dụng vẫn được ưu tiên khi bật **Ghi nhớ theo ứng dụng**.
 
@@ -60,7 +78,13 @@ Bản thử nghiệm ký ad hoc, chưa có chữ ký Developer ID hoặc công c
 2. Nếu thấy **Cần thêm nguồn nhập**, chọn **Mở Bàn phím… → Nhập văn bản → Sửa → +**. Tìm **NhipKey** trong nhóm **Tiếng Việt**, rồi chọn **Thêm**. Nếu NhipKey chưa xuất hiện, hãy lưu công việc và đăng xuất rồi đăng nhập lại.
 3. Chọn **NhipKey** trên menu nguồn nhập và chọn **Telex** hoặc **VNI**. Nếu ứng dụng đang mở vẫn hiện phím gốc, chọn lại NhipKey và mở lại ứng dụng sau khi lưu. Tuỳ chọn trong mục **Gõ thử** chỉ áp dụng cho phần xem trước.
 
-Để **cập nhật**, thoát Studio cũ, mở Studio trong bản tải mới rồi bấm **Cập nhật bộ gõ**. Đăng xuất và đăng nhập lại nếu macOS vẫn giữ phiên bản cũ.
+### Cập nhật tự động
+
+1. Đặt ứng dụng tại `~/Applications/NhipKey Studio.app`. Nếu dùng bản trước 0.7.0, thoát Studio cũ, mở Studio mới và chọn **Cập nhật bộ gõ** một lần.
+2. Mở **Studio → Cập nhật**. Mặc định Studio tự kiểm tra khi đến hạn, có nhận bản thử nghiệm và chỉ cài khi bấm **Tải và cài**. Bật **Tự tải và cài bản cập nhật đã ký** để tự cài. Không có dịch vụ cập nhật chạy riêng khi đã thoát Studio.
+3. Studio chọn phiên bản mới hơn từ các bản phát hành có ZIP và chữ ký `.sig`. Ứng dụng kiểm tra chữ ký Ed25519 của ZIP trước khi giải nén, đối chiếu phiên bản và định danh, rồi sao lưu tại `~/Library/Application Support/NhipKey/Backups/`. Nếu đã cài bộ gõ, Studio cập nhật cả hai ứng dụng. Đóng và mở lại Studio. Lưu công việc và đăng xuất rồi đăng nhập lại để khởi động bộ gõ mới.
+
+Chữ ký cập nhật thuộc dự án. Gói vẫn ký ad hoc trên macOS và chưa được Apple công chứng. Nếu cần khôi phục, chọn ABC, thoát Studio, lấy lại Studio từ thư mục sao lưu và dùng **Cập nhật bộ gõ** trong phiên bản đó. Cấu hình cá nhân được lưu riêng.
 
 ### Chuyển nhanh giữa tiếng Việt và tiếng Anh
 
@@ -84,6 +108,18 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 **Gỡ bộ gõ** bằng cách chọn ABC rồi mở **Cài đặt chung → ⋯ → Gỡ bộ gõ…** trong Studio. Xác nhận đưa bộ gõ vào Thùng rác. Nếu macOS vẫn đang dùng NhipKey, hãy bỏ nó khỏi danh sách nguồn nhập trước khi thử lại. Studio và tuỳ chọn cá nhân được giữ lại.
 
 ## Đã thử trên Mac
+
+### v0.7.0 · Apple Silicon
+
+Đã gửi phím tự động qua bộ gõ đang cài trên máy, trong các cửa sổ thử riêng. Trên cả ba ứng dụng, VNI `tie61ng Vie65t cha2o ba5n` cho **tiếng Việt chào bạn**. Một mẫu lời chào xuất và nhập lại bằng mã xử lý JSON đã mở rộng đúng trên cả ba.
+
+| Ứng dụng | Phạm vi đã thử |
+| --- | --- |
+| Chrome 159 | Telex, VNI, chuyển ô bằng Tab, sửa dấu, xuống dòng trong vùng soạn thảo có định dạng và ba lần câu song ngữ với khoảng nghỉ đặt ở 12 ms mỗi phím. |
+| Word 16.115.3 | Telex, VNI và macro trong Search. Word chỉ cho xem nên chưa kiểm tra được phần thân tài liệu. |
+| VS Code 1.150 | Khắc phục mất chữ đầu khi kiểm tra vùng soạn trên từng phím. Đã so khớp nội dung tệp hai dòng gồm tên biến, chú thích và tiếng Việt ở 12 và 38 ms mỗi phím. |
+
+Chrome và Word kiểm tra vị trí con trỏ khi gõ tiếp. VS Code kiểm tra khi sửa, chốt hoặc sau khoảng nghỉ để tránh dùng thông tin vị trí chưa kịp cập nhật. Có thể tắt kiểm tra bổ sung trong **Ứng dụng** nếu cần. Chưa thử trên máy Intel. Các khoảng nghỉ là cấu hình của công cụ thử, không phải số đo độ trễ bộ gõ.
 
 ### v0.6.0 · Apple Silicon
 
@@ -123,7 +159,7 @@ Mỗi lượt gõ liên tục 162 phím, tương ứng ba lần câu “đườn
 ## Dữ liệu và giới hạn
 
 - [Bộ gõ](Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn, mã định danh ứng dụng có thiết lập riêng cùng từ điển và macro do bạn tự nhập. Không lưu mật khẩu hoặc dữ liệu nhạy cảm trong mẫu.
-- [Studio](Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép.
+- [Studio](Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép. Trình cập nhật kết nối GitHub để lấy danh sách phát hành, chữ ký và gói cài. Có thể tắt kiểm tra tự động. Studio không gửi văn bản, macro hay danh sách ứng dụng trong yêu cầu cập nhật.
 - Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ mới dùng [từ vựng chọn lọc và quy tắc cục bộ](Sources/Core/Bilingual.swift). Bộ gõ chỉ ghi nhớ loại ngôn ngữ của từ trước và trạng thái đường dẫn trong phiên nhập. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có chuyển mã văn bản cũ.
 
 ## Build tại máy
@@ -138,6 +174,12 @@ open "dist/NhipKey Studio.app"
 ```
 
 Script build hai app Universal trong `dist/`, ký ad hoc và kiểm tra chữ ký. Chọn **Cài bộ gõ** trong Studio. Để tạo ZIP từ một commit sạch, chạy `./scripts/package.sh`.
+
+### Ký bản phát hành
+
+Bước này dành cho người phát hành. Bản build thông thường không cần khoá riêng. Trên máy phát hành, `swift scripts/SignUpdate.swift --init` tạo hoặc đọc khoá riêng trong thư mục Application Support của tài khoản và in khoá công khai. Bảo quản bản sao khoá riêng an toàn. Khi phát hành bản phân nhánh, thay `Resources/UpdateKey.txt` bằng khoá công khai của mình và đổi địa chỉ kho phát hành trong `UpdatePackage.swift` trước khi build.
+
+Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.7.0-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.
 
 ## Cùng cải thiện NhipKey
 

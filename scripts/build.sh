@@ -12,6 +12,8 @@ xcrun swift scripts/Icon.swift "$work"
 
 bundle() {
     local target="$1" name="$2" executable="$3"
+    local sources=(Sources/Core/*.swift Sources/"$target"/*.swift)
+    if [[ "$target" == Studio ]]; then sources+=(Sources/InputMethod/TypingPreferences.swift); fi
     local app="$work/$name.app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     cp "Resources/$target.plist" "$app/Contents/Info.plist"
@@ -23,11 +25,12 @@ bundle() {
         cp "$work/Menu.tiff" "$app/Contents/Resources/"
     else
         mkdir -p "$app/Contents/Helpers"
+        cp Resources/UpdateKey.txt "$app/Contents/Resources/"
         ditto --norsrc --noextattr dist/NhipKey.app "$app/Contents/Helpers/NhipKey.app"
     fi
     for arch in arm64 x86_64; do
         xcrun swiftc -O -whole-module-optimization -target "$arch-apple-macos13.0" \
-            -module-name "$executable" Sources/Core/*.swift Sources/"$target"/*.swift \
+            -module-name "$executable" "${sources[@]}" \
             -o "$work/$executable-$arch"
     done
     lipo -create "$work/$executable-arm64" "$work/$executable-x86_64" \

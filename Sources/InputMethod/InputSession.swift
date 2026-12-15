@@ -11,6 +11,9 @@ final class InputSession {
     private var macroBoundary = true
     private var longToken = false
     private var context = WritingContext()
+    private var guarded = false
+    private var markedStart: Int?
+    private var decomposedLength = 0
     private var markedLength = 0
     private var lastKeyTime: TimeInterval = 0
     private var updatingClient = false
@@ -24,13 +27,30 @@ final class InputSession {
         if range.location == NSNotFound { return false }
         // Some clients only expose a zero range. Avoid treating this as an
         // absolute offset or writing to a cached location in the document.
-        return range.length == markedLength || (range.location == 0 && range.length == 0)
+        if range.location == 0 && range.length == 0 { return true }
+        guard range.length == markedLength || (guarded && range.length == decomposedLength) else { return false }
+        if guarded {
+            // Word may report decomposed Vietnamese. Chromium clients can
+            // move a mark of equal length to a different field during focus changes.
+            if let start = markedStart, start != range.location { return false }
+            markedStart = range.location
+            let caret = client.selectedRange()
+            if caret.location != NSNotFound && caret.length != NSNotFound &&
+                !(caret.location == 0 && caret.length == 0) {
+                guard caret.location >= range.location,
+                      caret.location - range.location <= range.length,
+                      caret.length <= range.length - (caret.location - range.location) else { return false }
+            }
+        }
+        return true
     }
 
     private func resetWord() {
         raw = ""
         prefix = .init()
         markedLength = 0
+        markedStart = nil
+        decomposedLength = 0
         lastKeyTime = 0
     }
 
@@ -42,7 +62,7 @@ final class InputSession {
     }
 
     func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool,
-                macros: [String: TextMacro] = [:]) -> Bool {
+                macros: [String: TextMacro] = [:], guarded: Bool = false, deferredRanges: Bool = false) -> Bool {
         guard !updatingClient else { return false }
         if direct || !event.modifierFlags.isDisjoint(with: [.command, .control, .option]) {
             commit(client)
@@ -67,11 +87,12 @@ final class InputSession {
         updatingClient = true
         defer { updatingClient = false }
         if !raw.isEmpty {
-            // Keep the uninterrupted letter path free of cross-process reads.
+            // VS Code can still report the preceding range after a fast keystroke.
+            // Check on edits, boundaries and pauses there, never on every letter.
             // A pause only triggers validation, never a timed commit.
             let editing = event.keyCode == 51 || event.keyCode == 53
             let continues = key.map { composer.layout.accepts($0, continuing: true) } ?? false
-            if (editing || !continues || event.timestamp - lastKeyTime > 0.25 || raw.utf8.count == Composer.limit),
+            if ((self.guarded && !deferredRanges) || editing || !continues || event.timestamp - lastKeyTime > 0.25 || raw.utf8.count == Composer.limit),
                !stillMarked(in: client) {
                 reset()
                 if editing || !continues { return false }
@@ -101,7 +122,10 @@ final class InputSession {
             finish(value, in: client)
             return false
         default:
-            if raw.isEmpty { composer = settings() }
+            if raw.isEmpty {
+                composer = settings()
+                self.guarded = guarded
+            }
             guard let key, composer.layout.accepts(key, continuing: !raw.isEmpty) else {
                 // Match only typed, standalone shortcuts, never a commit from
                 // focus changes, navigation or the host ending composition.
@@ -129,6 +153,9 @@ final class InputSession {
         }
         let marked = composer.render(prefix, raw: raw, final: false, context: context)
         markedLength = marked.utf16.count
+        if self.guarded {
+            decomposedLength = marked.decomposedStringWithCanonicalMapping.utf16.count
+        }
         lastKeyTime = event.timestamp
         client.setMarkedText(marked, selectionRange: NSRange(location: markedLength, length: 0),
                              replacementRange: current)

@@ -77,6 +77,7 @@ struct MacroList: View {
                     }
                 }.panel()
             }
+            MacroTransfer(model: model)
             Label("Mẫu chỉ lưu trên máy này. Tránh lưu mật khẩu hoặc thông tin nhạy cảm.", systemImage: "lock")
                 .font(.callout).foregroundStyle(.secondary)
         }
