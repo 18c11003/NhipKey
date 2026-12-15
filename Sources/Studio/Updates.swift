@@ -56,7 +56,7 @@ final class StudioUpdater: ObservableObject {
         guard !busy, !installed, let update = available,
               let pin = Bundle.main.url(forResource: "UpdateKey", withExtension: "txt") else { return }
         let studio = Bundle.main.bundleURL
-        let destination = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/NhipKey Studio.app")
+        let destination = InputInstaller.studioURL
         guard studio.standardizedFileURL.path == destination.standardizedFileURL.path else {
             status = "Để cập nhật, đặt NhipKey Studio.app trong thư mục Applications của tài khoản rồi mở lại."
             return

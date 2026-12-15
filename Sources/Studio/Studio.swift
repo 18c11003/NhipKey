@@ -49,8 +49,9 @@ struct NhipKeyStudio: App {
     let keyboard = UserDefaults(suiteName: InputInstaller.identifier)!
 
     init() {
-        draft = UserDefaults.standard.string(forKey: Lexicon.personalKey) ?? ""
+        restoreRules()
         refresh()
+        if !InputInstaller.inPlace || !currentInput || !enabled { page = .setup }
     }
 
     func save<T: Encodable>(_ value: T, key: String) {
@@ -66,6 +67,11 @@ struct NhipKeyStudio: App {
         save(macros, key: KeyboardOptions.macros)
     }
 
+    @Published var currentInput = false
+    @Published var selected = false
+    @Published var showReport = false
+    @Published var picked = ""
+    @Published var vietnameseDraft = ""
     @Published var draft = ""
     @Published var input = Layout.telex.sample
     @Published var layout = Layout.telex
@@ -85,6 +91,8 @@ struct NhipKeyStudio: App {
         revision += 1
         installed = InputInstaller().installed
         enabled = InputInstaller.enabled
+        currentInput = InputInstaller().matchesStudio
+        selected = InputInstaller.selected
     }
 
     func keyboardSettings() {
@@ -103,15 +111,13 @@ struct NhipKeyStudio: App {
 
 struct StudioView: View {
     @ObservedObject var model: StudioModel
-    @AppStorage(Lexicon.personalKey) private var personalWords = ""
     @FocusState private var editing: Bool
     private var output: String {
-        Composer(layout: model.layout, modern: model.modern, restore: model.restore,
-                 mode: model.mode, exceptions: Lexicon.words(personalWords)).text(model.input)
+        model.previewComposer.text(model.input)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 19) {
+        VStack(alignment: .leading, spacing: 13) {
             HStack {
                 Text("Chọn ABC hoặc EN để nhập phím gốc.").foregroundStyle(.secondary)
                 Spacer()
@@ -145,7 +151,7 @@ struct StudioView: View {
                 TextEditor(text: $model.input)
                     .font(.system(size: 17, design: .monospaced))
                     .scrollContentBackground(.hidden)
-                    .focused($editing).padding(10).frame(height: 84)
+                    .focused($editing).padding(10).frame(height: 62)
                     .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.accentColor.opacity(editing ? 0.6 : 0.15)))
                     .onChange(of: model.input) { _ in model.copied = false }
@@ -167,7 +173,7 @@ struct StudioView: View {
                     Text(output.isEmpty ? "…" : output)
                         .font(.system(size: 23, weight: .medium, design: .serif))
                         .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                }.frame(height: 81)
+                }.frame(height: 51)
             }
             .foregroundColor(.white).padding(18)
             .background(Color(red: 0.03, green: 0.25, blue: 0.24), in: RoundedRectangle(cornerRadius: 16))
@@ -188,7 +194,12 @@ struct StudioView: View {
                 Text(model.layout == .telex ? "aa â   aw ă   ow ơ   uw ư   dd đ" : "a6 â   a8 ă   o7 ơ   u7 ư   d9 đ")
                     .font(.system(.body, design: .monospaced)).foregroundColor(.secondary)
             }
-            Text("Tuỳ chọn ở đây chỉ dùng để gõ thử. Hãy thử macro trong TextEdit hoặc trình duyệt.").font(.callout).foregroundStyle(.secondary)
+            RulePicker(model: model)
+            HStack {
+                Text("Gõ thử không mở rộng macro. Quy tắc từ được lưu ngay.").font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Button("Sao chép ca lỗi…") { model.showReport = true }.disabled(model.input.isEmpty)
+            }.sheet(isPresented: $model.showReport) { ReportView(model: model) }
         }
     }
 }

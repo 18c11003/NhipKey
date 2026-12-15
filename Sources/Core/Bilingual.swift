@@ -31,6 +31,7 @@ enum TypingMode: String, CaseIterable, Identifiable {
 
 // Only hand-written vocabulary and local user exceptions. No text history.
 enum Lexicon {
+    static let preferredKey = "vietnameseWords"
     static let personalKey = "literalWords"
     static func words(_ text: String) -> Set<String> {
         Set(text.lowercased().split { $0.isWhitespace || $0 == "," }.map(String.init))
@@ -98,6 +99,9 @@ struct WritingContext {
         if let boundary, "@_/\\".contains(boundary) { return true }
         if composer.mode == .developer {
             if let boundary, "([=+$".contains(boundary) || boundary.isNumber { return true }
+        }
+        if composer.preferred.contains(lower) { return false }
+        if composer.mode == .developer {
             if Lexicon.code.contains(lower) { return true }
             if ["US", "FAQ", "VS"].contains(raw) { return true }
         }

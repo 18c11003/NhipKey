@@ -121,6 +121,10 @@ private struct MacroEditor: View {
                 Text(duplicate ? "Từ tắt này đã có trong danh sách." : "2–32 chữ cái A–Z. Dùng EN để nhập phím gốc.")
                     .font(.callout).foregroundColor(duplicate ? .red : .secondary)
             }
+            let word = draft.value.trigger.lowercased()
+            if model.previewComposer.exceptions.contains(word) || model.previewComposer.preferred.contains(word) {
+                Text("Trùng từ trong từ điển. Macro được ưu tiên khi nhấn Space.").foregroundStyle(.orange)
+            }
             HStack {
                 Text("Nội dung").font(.headline)
                 Spacer()

@@ -4,6 +4,7 @@
 import SwiftUI
 
 enum SectionPage: String, CaseIterable {
+    case setup = "Bắt đầu"
     case general = "Cài đặt chung"
     case apps = "Ứng dụng"
     case shortcut = "Phím tắt"
@@ -14,6 +15,7 @@ enum SectionPage: String, CaseIterable {
 
     var style: (String, Color) {
         switch self {
+        case .setup: return ("sparkles", .teal)
         case .apps: return ("square.grid.2x2.fill", .indigo)
         case .updates: return ("arrow.triangle.2.circlepath", .green)
         case .general: return ("gearshape.fill", .gray)
@@ -45,7 +47,6 @@ extension View {
 
 struct SettingsView: View {
     @ObservedObject var model: StudioModel
-    @AppStorage(Lexicon.personalKey) private var words = ""
     private let brand = Color(red: 0.04, green: 0.48, blue: 0.44)
 
     var body: some View {
@@ -55,12 +56,13 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(model.page.rawValue).font(.system(size: 25, weight: .bold))
                 switch model.page {
+                case .setup: SetupView(model: model)
                 case .apps: AppProfiles(model: model)
                 case .updates: UpdatesView(updater: model.updater)
                 case .general: general
                 case .shortcut: shortcuts
                 case .macros: MacroList(model: model)
-                case .dictionary: dictionary
+                case .dictionary: PersonalRules(model: model)
                 case .preview: StudioView(model: model)
                 }
                 Spacer(minLength: 0)
@@ -251,24 +253,5 @@ struct SettingsView: View {
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             option("Giữ Fn để gõ tiếng Anh", "Thả Fn để trở về chế độ đang dùng nếu ứng dụng hỗ trợ.", key: "disableHoldFn").panel()
         }.onChange(of: model.shortcut) { model.save($0, key: KeyboardOptions.shortcut) }
-    }
-
-    private var dictionary: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Smart Bilingual và Developer Mode giữ nguyên những từ này. Nhập bằng phím gốc, cách nhau bằng dấu phẩy hoặc xuống dòng.")
-                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            TextEditor(text: $model.draft).font(.body.monospaced()).scrollContentBackground(.hidden)
-                .frame(height: 280).padding(.vertical, 10).panel()
-            HStack {
-                Text("\(Lexicon.words(model.draft).count) từ").foregroundStyle(.secondary)
-                Spacer()
-                Button("Hoàn tác") { model.draft = words }.disabled(model.draft == words)
-                Button("Lưu") {
-                    words = model.draft
-                    KeyboardOptions.notify(.standard)
-                }.buttonStyle(.borderedProminent).disabled(model.draft == words)
-            }
-            Text("Dùng ABC hoặc EN để nhập chuỗi Telex gốc. Danh sách chỉ lưu trên máy này.").font(.callout).foregroundStyle(.secondary)
-        }
     }
 }

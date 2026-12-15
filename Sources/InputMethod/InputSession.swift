@@ -12,6 +12,7 @@ final class InputSession {
     private var longToken = false
     private var context = WritingContext()
     private var guarded = false
+    private var checkSelection = true
     private var markedStart: Int?
     private var decomposedLength = 0
     private var markedLength = 0
@@ -34,6 +35,9 @@ final class InputSession {
             // move a mark of equal length to a different field during focus changes.
             if let start = markedStart, start != range.location { return false }
             markedStart = range.location
+            // Chrome can retain the original selection while IMK replaces it.
+            // The marked range remains authoritative in that case.
+            guard checkSelection else { return true }
             let caret = client.selectedRange()
             if caret.location != NSNotFound && caret.length != NSNotFound &&
                 !(caret.location == 0 && caret.length == 0) {
@@ -62,7 +66,8 @@ final class InputSession {
     }
 
     func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool,
-                macros: [String: TextMacro] = [:], guarded: Bool = false, deferredRanges: Bool = false) -> Bool {
+                macros: [String: TextMacro] = [:], guarded: Bool = false, deferredRanges: Bool = false,
+                checkSelection: Bool = true) -> Bool {
         guard !updatingClient else { return false }
         if direct || !event.modifierFlags.isDisjoint(with: [.command, .control, .option]) {
             commit(client)
@@ -70,8 +75,23 @@ final class InputSession {
             return false
         }
 
+        // A new field or caret position invalidates all context, even during a
+        // URL or a long token. Leave navigation and selection to the host.
+        switch event.keyCode {
+        case 36, 48, 76, 115, 116, 119, 121, 123...126:
+            commit(client)
+            reset()
+            return false
+        case 51 where raw.isEmpty, 117 where raw.isEmpty:
+            // Keep passthrough inside a URL or long token until its separator.
+            if !context.literal && !longToken { reset() }
+            macroBoundary = false
+            return false
+        default: break
+        }
+
         let key = event.characters.flatMap { $0.utf8.count == 1 ? $0.first : nil }
-        let startsNextWord = key?.isWhitespace == true || [36, 48, 76].contains(event.keyCode)
+        let startsNextWord = key?.isWhitespace == true
         if context.literal {
             macroBoundary = startsNextWord
             context.end("", rendered: "", before: key, mode: composer.mode)
@@ -87,7 +107,7 @@ final class InputSession {
         updatingClient = true
         defer { updatingClient = false }
         if !raw.isEmpty {
-            // VS Code can still report the preceding range after a fast keystroke.
+            // Chromium editors can still report the preceding range after a fast keystroke.
             // Check on edits, boundaries and pauses there, never on every letter.
             // A pause only triggers validation, never a timed commit.
             let editing = event.keyCode == 51 || event.keyCode == 53
@@ -125,6 +145,7 @@ final class InputSession {
             if raw.isEmpty {
                 composer = settings()
                 self.guarded = guarded
+                self.checkSelection = checkSelection
             }
             guard let key, composer.layout.accepts(key, continuing: !raw.isEmpty) else {
                 // Match only typed, standalone shortcuts, never a commit from

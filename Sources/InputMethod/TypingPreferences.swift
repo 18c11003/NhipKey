@@ -9,6 +9,8 @@ final class TypingPreferences {
     private var modes: [String: String]
     private var sharedMode: TypingMode
     private var exceptions = Set<String>()
+    private var preferred = Set<String>()
+    private var preferredSource = ""
     private var exceptionSource = ""
     private var modern: Bool
     private var restore: Bool
@@ -19,7 +21,8 @@ final class TypingPreferences {
     private var layouts: [String: String]
     private(set) var remember: Bool
     private(set) var shortcutEnabled: Bool
-    static let guardedApps: Set<String> = ["com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.Word",
+    static let guardedApps: Set<String> = ["com.apple.Spotlight", "com.apple.Terminal",
+                                           "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.Word",
                                            "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
     private var guardedOverrides: [String: Bool]
     private var macroExclusions: Set<String>
@@ -51,7 +54,10 @@ final class TypingPreferences {
 
     func reloadExceptions() {
         let source = studio?.string(forKey: Lexicon.personalKey) ?? ""
-        guard source != exceptionSource else { return }
+        let vietnamese = studio?.string(forKey: Lexicon.preferredKey) ?? ""
+        guard source != exceptionSource || vietnamese != preferredSource else { return }
+        preferredSource = vietnamese
+        preferred = Lexicon.words(vietnamese)
         exceptionSource = source
         exceptions = Lexicon.words(source)
     }
@@ -139,7 +145,7 @@ final class TypingPreferences {
         let local = id.flatMap { layouts[$0] }.flatMap(Layout.init(rawValue:))
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
                         modern: modern, restore: restore,
-                        mode: mode(in: id), exceptions: exceptions)
+                        mode: mode(in: id), exceptions: exceptions, preferred: preferred)
     }
 
     func setEnglish(_ value: Bool, in id: String?) {

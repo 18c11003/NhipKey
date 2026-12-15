@@ -86,7 +86,7 @@ struct UpdatePackage {
         }
     }
 
-    private func validate(_ url: URL, id: String, executable: String, target: Bool) throws {
+    func validate(_ url: URL, id: String, executable: String, target: Bool) throws {
         guard try url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true,
               let info = try PropertyListSerialization.propertyList(
                 from: Data(contentsOf: url.appendingPathComponent("Contents/Info.plist")), format: nil) as? [String: Any],

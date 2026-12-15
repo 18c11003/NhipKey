@@ -13,13 +13,13 @@ body:
     id: app
     attributes:
       label: macOS, NhipKey version, app
-      placeholder: macOS 15, NhipKey 0.1.0, TextEdit
+      placeholder: macOS 15, NhipKey 0.8.0, TextEdit
     validations:
       required: true
   - type: textarea
     id: repro
     attributes:
       label: Phím gốc, kết quả thực tế và mong muốn / Keys, actual and expected output
-      description: Ghi rõ có nhấn Space, Delete hay Esc và tuỳ chọn đặt dấu. Chỉ dùng ví dụ giả lập.
+      description: Bạn có thể dán ví dụ từ Gõ thử → Sao chép ca lỗi. Hãy bổ sung kết quả mong muốn. Ghi rõ có nhấn Space, Delete hay Esc và tuỳ chọn đặt dấu. Chỉ dùng ví dụ giả lập.
     validations:
       required: true

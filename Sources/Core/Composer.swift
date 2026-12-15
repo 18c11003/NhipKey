@@ -24,6 +24,7 @@ struct Composer {
     var restore = true
     var mode: TypingMode = .vietnamese
     var exceptions = Set<String>()
+    var preferred = Set<String>()
     static let limit = 32
 
     private func isShapeKey(_ key: Character) -> Bool {
@@ -115,7 +116,7 @@ struct Composer {
             letters[letters.count - 2] = "u"
         }
         let indices = nucleus(letters, state.vowels)
-        if final && restore {
+        if final && restore && (mode == .vietnamese || preferred.isEmpty || !preferred.contains(raw.lowercased())) {
             // Repeated tone keys escape the modifier in "ass". Preserve words
             // such as "class" or "access" when the prefix is not a syllable.
             if state.literal, let last = letters.last, let escapedTone = Self.telexTones[last], layout == .telex {

@@ -10,9 +10,11 @@ final class NhipKeyController: IMKInputController {
     private var chord = ControlShift()
     private var bar: ModeBar { .shared }
     private var deferredRanges = false
+    private var chrome = false
     private(set) var appID: String? {
         didSet {
-            deferredRanges = appID == "com.microsoft.VSCode" || appID == "com.microsoft.VSCodeInsiders"
+            chrome = appID == "com.google.Chrome" || appID == "com.google.Chrome.beta"
+            deferredRanges = chrome || appID == "com.microsoft.VSCode" || appID == "com.microsoft.VSCodeInsiders"
         }
     }
 
@@ -60,10 +62,11 @@ final class NhipKeyController: IMKInputController {
             return session.handle(event, client: input, settings: prefs.composer(in: appID),
                                   direct: temporaryEnglish || prefs.english(in: appID),
                                   macros: prefs.macros(in: appID), guarded: prefs.guardComposition(in: appID),
-                                  deferredRanges: deferredRanges)
+                                  deferredRanges: deferredRanges, checkSelection: !chrome)
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()
+            session.reset()
             return false
         default: return false
         }

@@ -1,12 +1,20 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download the preview](https://github.com/18c11003/NhipKey/releases)
+[Tiếng Việt](../README.md) · [Download 0.8.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/NhipKey-0.8.0-macOS.zip)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. No Accessibility or Input Monitoring permission is requested.
 
+## Ready for Everyone · 0.8.0
+
+Start with **Bắt đầu**. Put Studio in `~/Applications` using **Đặt vào Applications** and reopen that copy. Install the input source with **Cài bộ gõ**, then click **Chọn NhipKey**. Check the TextEdit language and type `tieengs Vieetj` followed by Space in a new document.
+
+In **Gõ thử**, choose a word below the result. **Luôn giữ nguyên** keeps the original keys. **Luôn gõ tiếng Việt** forces conversion in bilingual and developer modes. **Bỏ** removes the rule. These actions save immediately. Enabled macros take precedence on Space. **Sao chép ca lỗi…** previews a report based only on your Studio example and settings. Review the text before copying and sharing it.
+
+[15-second Studio demo](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/demo.gif) · [Compatibility notes](COMPATIBILITY.md)
+
 ## Try it first
 
-Unzip the release, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard only when you click **Sao chép**.
+Unzip the release, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard only when you explicitly copy a result or report.
 
 The preview is ad hoc signed and has not been notarized by Apple. macOS may block downloaded apps. To build from inspected source with Xcode Command Line Tools and Swift 5.9+, run `./scripts/build.sh` from the repository root. The two Universal apps appear in `dist/`.
 
@@ -22,7 +30,7 @@ To update, quit the old Studio and click **Cập nhật bộ gõ** in the new on
 
 Open **Ứng dụng** in Studio to manage per-app language, layout, typing mode, macro permission and cursor checks. Add another .app with **Thêm ứng dụng…**. Turning off app memory shares language, layout and mode while retaining app-specific macro and cursor rules.
 
-Use **Gõ tắt & macro → Xuất… / Nhập…** to move all templates through [plain JSON](../README.md#mới-trong-v070). Keep existing entries or replace matching triggers. Invalid data and duplicate triggers within a file are rejected before saving. The file and merged list must fit within 4 MiB. Treat exported files as private.
+Use **Gõ tắt & macro → Xuất… / Nhập…** to move all templates through [plain JSON](GUIDE.md#cấu-hình-và-trao-đổi-macro). Keep existing entries or replace matching triggers. Invalid data and duplicate triggers within a file are rejected before saving. The file and merged list must fit within 4 MiB. Treat exported files as private.
 
 Keep Studio at `~/Applications/NhipKey Studio.app`. **Cập nhật** checks GitHub for updates daily while Studio is running. Checks include preview releases by default. Automatic installation requires opting in. Studio verifies an Ed25519 signature before extracting the ZIP and backs up installed applications in `~/Library/Application Support/NhipKey/Backups/`. Reopen Studio and sign out and back in for the updated input source. The project signature is separate from Apple notarization.
 
@@ -36,7 +44,7 @@ Under **Phím tắt**, choose Control + Shift, Control + Option or Option + Shif
 
 Open **Gõ tắt & macro → Thử mẫu ghi chú → Lưu**. With VI active in TextEdit, type `ghc` then Space to insert the current local date, time and a line break. Create your own templates with **Thêm mới**. Use 2–32 ASCII letters for a case-insensitive trigger and up to 8,192 UTF-8 bytes for its content. The tokens `{{date}}`, `{{time}}` and `{{newline}}` expand once. You can disable the trailing space. Avoid storing secrets in local preferences.
 
-Type the trigger at the start of a composition session or after whitespace. Press Escape before Space to keep the original keys. Templates take precedence over personal dictionary entries. Expansion is disabled in EN, Studio, Terminal, iTerm2 and Ghostty. Use EN in embedded terminals.
+Type the trigger at the start of a composition session or after whitespace. Press Escape before Space to keep the original keys. Templates take precedence over personal dictionary entries. Expansion is disabled in EN, Studio, Terminal, iTerm2 and Ghostty. Use EN in embedded terminals. In the VS Code integrated terminal on 1.151.0, two automated VI runs lost the initial V in `Vieetj`. EN preserved the sample exactly.
 
 On Apple Silicon, Chrome switched both ways with Control + Shift + V and expanded the date template only in VI. Escape, email and path samples stayed literal. A follow-up check of an edited greeting was interrupted by a window change. Physical input was reported to work in TextEdit while automated keystrokes stayed raw. Word, VS Code and Intel hardware were not retested for 0.6.0.
 
@@ -46,7 +54,7 @@ NhipKey checks marked text at word boundaries, on edits and after pauses. It gua
 
 Chrome 159 matched a 324-key run, editing after an emoji, tone correction and rich-text line breaks. One early field transition dropped a letter. Five consecutive Tab transitions passed on the final build. Physical ⌘A worked during composition. Automated input sometimes committed the word without selecting all. Check for a selection before replacing text. Physical Telex worked in TextEdit. Automated input sometimes stayed raw in TextEdit and Pages. Word and VS Code were not retested on this version.
 
-In three alternating runs per version on the same Apple Silicon Mac, the median of the per-run mean processing times fell from 983 to 554 ns per key. Each run replayed 11 sentences 3,600 times using an in-process mock editor. These measurements exclude interprocess calls and display latency. See the [measurement details](../README.md#đã-thử-trên-mac).
+In three alternating runs per version on the same Apple Silicon Mac, the median of the per-run mean processing times fell from 983 to 554 ns per key. Each run replayed 11 sentences 3,600 times using an in-process mock editor. These measurements exclude interprocess calls and display latency. See the [measurement details](COMPATIBILITY.md).
 
 ## Mixing languages
 
