@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.10.1 · Quyền nhận diện terminal
+
+Trên macOS 27.3, bộ gõ kiểm tra quyền cho đúng ứng dụng đang dùng và cho phép yêu cầu lại từ menu nguồn nhập. Kiểm tra riêng bộ nhận diện trong tiến trình thử được cấp quyền đã nhận ra terminal VS Code. Khi macOS báo bộ gõ chưa có quyền, terminal giữ chế độ của editor. Hãy kiểm tra **> EN** trước khi gõ lệnh.
+
+Trong cửa sổ AppKit thử trên máy, bộ gõ đã cài nhận đúng Telex, ⌥ Esc và hai lần Ctrl + Shift theo thứ tự VI → EN → VI. Chỉ báo hiện rồi tự ẩn cả hai lần. Đã kiểm tra lại 60 ca khôi phục hoặc bỏ qua và 7 ca NSTextView.
+
 ### v0.10.0 · Smart Typing
 
 Thử bằng phím tự động trên macOS 27.3, Apple Silicon. Kết quả chỉ áp dụng cho các trường hợp đã thử.

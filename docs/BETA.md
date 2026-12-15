@@ -1,4 +1,4 @@
-# Thử NhipKey 0.10.0 trong 5 phút
+# Thử NhipKey 0.10.1 trong 5 phút
 
 Bạn dùng Mac Intel, Word có quyền chỉnh sửa hay VS Code hằng ngày? Mời bạn thử một trong các tình huống dưới đây bằng bàn phím thật. Chỉ dùng văn bản mẫu, tài liệu mới và cửa sổ trống.
 

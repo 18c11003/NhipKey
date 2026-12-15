@@ -9,7 +9,7 @@ Mở **NhipKey Studio → Smart Typing** để tuỳ chỉnh. Bạn có thể d�
 ### VS Code tự đổi VI và EN
 
 1. Tắt **Terminal Mode thủ công** trong Tương thích. Bật **Tự nhận diện terminal VS Code** trong Smart Typing nếu muốn tự chuyển.
-2. Trong **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, cho phép **NhipKey** nếu bạn đồng ý. Quyền này của macOS có phạm vi rộng. Tính năng chỉ yêu cầu phần tử đang nhận nhập và danh sách lớp giao diện trong VS Code hoặc Insiders ở phía trước. Bộ nhận diện không lấy nội dung lệnh, tiêu đề hay văn bản đã chọn.
+2. Từ macOS 27.3, NhipKey yêu cầu quyền riêng cho Visual Studio Code. Nếu đồng ý, chọn quyền cho ứng dụng này trong **Quyền riêng tư & Bảo mật → System & App Protection Override**. [Apple giải thích cách giới hạn quyền](https://support.apple.com/en-us/149699). Các bản macOS cũ hơn dùng mục **Trợ năng**, có phạm vi rộng hơn. Trong VS Code hoặc Insiders, mở menu nguồn nhập **NhipKey → Cho phép NhipKey nhận diện terminal…** để yêu cầu lại nếu cần. Quyền áp dụng cho bộ gõ trong `~/Library/Input Methods`. Tính năng chỉ yêu cầu phần tử đang nhận nhập và danh sách lớp giao diện trong VS Code hoặc Insiders ở phía trước. Bộ nhận diện không lấy nội dung lệnh, tiêu đề hay văn bản đã chọn.
 3. Chuyển từ editor sang terminal. Khi nhận diện được ô nhập xterm, menu hiện **> EN** và tắt mở rộng macro. Ctrl + Shift cho phép dùng **> VI** trong phiên đó. Trở về editor sẽ khôi phục ngôn ngữ cũ. Lần vào terminal kế tiếp bắt đầu ở EN.
 4. Kiểm tra chỉ báo trước khi nhập lệnh. Nếu VS Code chưa cung cấp thông tin tiêu điểm hoặc sau cập nhật macOS yêu cầu cấp lại quyền, dùng **Terminal Mode thủ công** hoặc chọn EN. Chế độ thủ công có ưu tiên cao hơn và áp dụng cho toàn bộ ứng dụng.
 
@@ -152,4 +152,4 @@ Chạy `./scripts/dmg.sh` sau khi đóng gói để tạo DMG từ ZIP cùng com
 
 Bước này dành cho người phát hành. Bản build thông thường không cần khoá riêng. Trên máy phát hành, `swift scripts/SignUpdate.swift --init` tạo hoặc đọc khoá riêng trong thư mục Application Support của tài khoản và in khoá công khai. Bảo quản bản sao khoá riêng an toàn. Khi phát hành bản phân nhánh, thay `Resources/UpdateKey.txt` bằng khoá công khai của mình và đổi địa chỉ kho phát hành trong `UpdatePackage.swift` trước khi build.
 
-Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.10.0-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.
+Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.10.1-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.

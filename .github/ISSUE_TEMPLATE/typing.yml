@@ -13,7 +13,7 @@ body:
     id: app
     attributes:
       label: macOS, NhipKey version, app
-      placeholder: macOS 15, NhipKey 0.10.0, TextEdit
+      placeholder: macOS 15, NhipKey 0.10.1, TextEdit
     validations:
       required: true
   - type: dropdown

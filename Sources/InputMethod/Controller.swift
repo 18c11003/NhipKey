@@ -106,6 +106,7 @@ final class NhipKeyController: IMKInputController {
     }
 
     // IMK dispatches menu commands to the active input controller.
+    @objc private func allowTerminal(_ sender: Any?) { bar.requestAccess(in: appID) }
     @objc private func terminal(_ sender: Any?) { bar.perform(.terminal, in: appID) }
     @objc private func smart(_ sender: Any?) { bar.perform(.smart, in: appID) }
     @objc private func developer(_ sender: Any?) { bar.perform(.developer, in: appID) }

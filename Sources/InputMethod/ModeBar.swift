@@ -38,8 +38,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         let wasAutomatic = preferences.autoTerminal
         preferences = TypingPreferences()
         if preferences.autoTerminal && !wasAutomatic {
-            let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-            _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
+            _ = TerminalFocus.authorized(for: "com.microsoft.VSCode", prompt: true)
         }
         detector.follow(nil)
         refresh()
@@ -150,8 +149,11 @@ final class ModeBar: NSObject, NSMenuDelegate {
             add("Terminal Mode thủ công · toàn bộ VS Code", #selector(terminal(_:)),
                 checked: preferences.manualTerminal(in: id))
             if preferences.autoTerminal && !preferences.manualTerminal(in: id) {
-                let info = AXIsProcessTrusted() ? "Tự nhận diện terminal đang bật" : "Tự nhận diện cần quyền Trợ năng"
-                menu.addItem(withTitle: info, action: nil, keyEquivalent: "").isEnabled = false
+                if TerminalFocus.authorized(for: id) {
+                    menu.addItem(withTitle: "Tự nhận diện terminal đang bật", action: nil, keyEquivalent: "").isEnabled = false
+                } else {
+                    add("Cho phép NhipKey nhận diện terminal…", #selector(allowTerminal(_:)))
+                }
             }
             menu.addItem(.separator())
         }
@@ -226,6 +228,13 @@ final class ModeBar: NSObject, NSMenuDelegate {
         if action == .language || action == .terminal { showMode(in: id) }
     }
 
+    func requestAccess(in id: String?) {
+        guard preferences.autoTerminal, let id, TypingPreferences.codeApps.contains(id) else { return }
+        _ = TerminalFocus.authorized(for: id, prompt: true)
+        refresh()
+    }
+
+    @objc private func allowTerminal(_ sender: Any?) { requestAccess(in: menuID) }
     @objc private func terminal(_ sender: Any?) { perform(.terminal, in: menuID) }
     @objc private func smart(_ sender: Any?) { perform(.smart, in: menuID) }
     @objc private func developer(_ sender: Any?) { perform(.developer, in: menuID) }

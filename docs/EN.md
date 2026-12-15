@@ -1,12 +1,12 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.10.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/NhipKey-0.10.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.10.1 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.10.1/NhipKey-0.10.1-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Smart Typing · 0.10.0 preview
+## Smart Typing · 0.10.1 preview
 
-- **Automatic VS Code terminal detection** is off by default. Turn off manual Terminal Mode, enable detection in Studio → Smart Typing and grant **NhipKey** Accessibility access if you choose. The detector checks the focused control’s UI classes in the foreground Code or Insiders process. It never reads terminal commands. Check for `> EN` before entering commands. Switching back to the editor restores its previous mode. Manual mode takes priority if enabled.
+- **Automatic VS Code terminal detection** is off by default. Turn off manual Terminal Mode, enable detection in Studio → Smart Typing and grant **NhipKey** Accessibility access if you choose. On macOS 27.3 and later, NhipKey requests access specifically to VS Code. To request access again or enable Insiders, open the NhipKey input menu in that app and choose **Cho phép NhipKey nhận diện terminal…**. The detector checks the focused control’s UI classes in the foreground Code or Insiders process. It never reads terminal commands. Check for `> EN` before entering commands. Switching back to the editor restores its previous mode. Manual mode takes priority if enabled.
 - **Smart English 2.0** carries language hints across up to two unrecognized words, including names. It uses local rules and can make mistakes.
 - **Option + Escape** immediately after Space restores the original keys in compatible text fields. This feature holds one transformed word and its original keys in memory for up to four seconds. On request it checks the exact range, text and caret before replacing anything. It is disabled in VS Code, Spotlight and known terminals.
 - The **VI/EN indicator** appears near the caret or pointer for 0.65 seconds. Choose independent **oa, oe, uy** tone positions for Telex and VNI.

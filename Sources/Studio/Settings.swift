@@ -188,7 +188,7 @@ struct SettingsView: View {
     private var smartTyping: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(spacing: 0) {
-                option("Tự nhận diện terminal VS Code", "Khi bật, cấp quyền Trợ năng cho NhipKey. Vào terminal để dùng EN, trở về editor để khôi phục. Tắt Terminal Mode thủ công trước.", key: "autoTerminal", inverted: false)
+                option("Tự nhận diện terminal VS Code", "Tắt Terminal Mode thủ công. Cho phép NhipKey truy cập VS Code khi được hỏi. Nếu thiếu quyền, mở menu VI/EN trong VS Code để yêu cầu lại.", key: "autoTerminal", inverted: false)
                 Divider()
                 option("Khôi phục sau Space · ⌥ Esc", "Nhấn ngay sau dấu cách trong vòng 4 giây. Chỉ thay từ khi ứng dụng xác nhận vùng chữ. Tắt trong terminal, VS Code và Spotlight.", key: "disableQuickRecovery")
                 Divider()

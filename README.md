@@ -2,7 +2,7 @@
 
 **Viết “mình fix bug” và “user_id // chào bạn” mà không phải đổi bàn phím giữa câu.** NhipKey dùng Swift và InputMethodKit, hỗ trợ Telex, VNI và ghi nhớ lựa chọn theo từng ứng dụng.
 
-[**↓ Tải NhipKey 0.10.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/NhipKey-0.10.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/NhipKey-0.10.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.10.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**↓ Tải NhipKey 0.10.1 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.10.1/NhipKey-0.10.1-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.10.1/NhipKey-0.10.1-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.10.1) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
@@ -12,11 +12,11 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
   <img width="625" src="https://github.com/18c11003/NhipKey/releases/download/v0.8.0/demo.gif" alt="15 giây trong Gõ thử của Studio, từ minhf fix bug đến chú thích mã nguồn và VNI">
 </p>
 
-## Smart Typing · 0.10.0
+## Smart Typing · 0.10.1
 
 - **Gõ song ngữ** — Smart English 2.0 giữ mạch câu qua tên riêng. Thử `this NhipKey beta is great` và `app laf gif` → **app là gì**.
 - **Khôi phục một từ** — gõ `tieengs`, nhấn Space rồi **⌥ Esc** trong 4 giây để lấy lại phím gốc ở ứng dụng hỗ trợ.
-- **VS Code** — tuỳ chọn tự chuyển sang **> EN** khi nhận diện ô nhập của terminal và khôi phục chế độ editor khi quay lại. Bật trong **Smart Typing** nếu đồng ý cấp Trợ năng. Kiểm tra chỉ báo trước khi gõ lệnh. Có thể dùng Terminal Mode thủ công mà không cấp quyền.
+- **VS Code** — tuỳ chọn tự chuyển sang **> EN** khi nhận diện ô nhập của terminal và khôi phục chế độ editor khi quay lại. Bật trong **Smart Typing** nếu đồng ý cấp quyền. Từ macOS 27.3, yêu cầu quyền được giới hạn theo ứng dụng. Kiểm tra chỉ báo trước khi gõ lệnh. Có thể dùng Terminal Mode thủ công mà không cấp quyền.
 - **Chỉ báo VI/EN** — hiện cạnh dấu nháy trong 0,65 giây khi chuyển ngôn ngữ.
 - **Đặt dấu** — chọn độc lập **hòa / hoà**, **khỏe / khoẻ**, **thủy / thuỷ** cho cả Telex và VNI.
 
@@ -42,7 +42,7 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 | Bắt đầu | Smart Typing | Gõ tắt và macro |
 | :---: | :---: | :---: |
-| ![Kiểm tra cài đặt](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/setup.png) | ![Tuỳ chỉnh Smart Typing](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/smart.png) | ![Mẫu ghi chú và lịch hẹn](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/macros.png) |
+| ![Kiểm tra cài đặt](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/setup.png) | ![Tuỳ chỉnh Smart Typing](https://github.com/18c11003/NhipKey/releases/download/v0.10.1/smart.png) | ![Mẫu ghi chú và lịch hẹn](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/macros.png) |
 
 [Hướng dẫn đầy đủ](docs/GUIDE.md) · [Cập nhật và khôi phục](docs/GUIDE.md#cập-nhật-tự-động) · [Kết quả thử trên Mac](docs/COMPATIBILITY.md) · [Gỡ bộ gõ](docs/GUIDE.md#khi-đang-viết)
 

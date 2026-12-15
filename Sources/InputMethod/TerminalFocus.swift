@@ -16,6 +16,17 @@ final class TerminalFocus {
     private let queue = DispatchQueue(label: "NhipKey.terminalFocus", qos: .userInitiated)
     var changed: ((Bool) -> Void)?
 
+    // Swift builds on older SDKs must also request the narrow scope when
+    // running on 27.3+. The option key is kAXTrustedCheckOptionTargetBundleIdentifier.
+    static func authorized(for target: String, prompt: Bool = false) -> Bool {
+        guard target == "com.microsoft.VSCode" || target == "com.microsoft.VSCodeInsiders" else { return false }
+        var options: [String: Any] = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: prompt]
+        if #available(macOS 27.3, *) {
+            options["AXTrustedCheckOptionTargetBundleIdentifier"] = target
+        }
+        return AXIsProcessTrustedWithOptions(options as CFDictionary)
+    }
+
     func follow(_ pid: pid_t?) {
         guard process != pid else { return }
         generation &+= 1
@@ -29,7 +40,8 @@ final class TerminalFocus {
         pending = false
         requested = false
         changed?(false)
-        guard let pid, AXIsProcessTrusted() else { process = nil; return }
+        guard let pid, let target = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,
+              Self.authorized(for: target) else { process = nil; return }
         var source: AXObserver?
         let status = AXObserverCreate(pid, { _, _, _, context in
             guard let context else { return }
