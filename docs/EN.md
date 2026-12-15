@@ -18,7 +18,15 @@ The preview is ad hoc signed and has not been notarized by Apple. macOS may bloc
 
 To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, click **Gỡ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
 
-## Mixing languages in 0.4.0
+## Typing stability in 0.5.0
+
+NhipKey checks marked text at word boundaries, on edits and after pauses. It guards against nested commits and tries to finish the word when Command is pressed. Smart Bilingual also recognizes final uppercase Telex tone keys and keeps words like `queue`, `busy` and `two` literal.
+
+Chrome 159 matched a 324-key run, editing after an emoji, tone correction and rich-text line breaks. One early field transition dropped a letter. Five consecutive Tab transitions passed on the final build. Physical ⌘A worked during composition. Automated input sometimes committed the word without selecting all. Check for a selection before replacing text. Physical Telex worked in TextEdit. Automated input sometimes stayed raw in TextEdit and Pages. Word and VS Code were not retested on this version.
+
+In three alternating runs per version on the same Apple Silicon Mac, the median of the per-run mean processing times fell from 983 to 554 ns per key. Each run replayed 11 sentences 3,600 times using an in-process mock editor. These measurements exclude interprocess calls and display latency. See the [measurement details](../README.md#đã-thử-trên-mac).
+
+## Mixing languages
 
 Choose a mode from **VI/EN** in the target app. Settings in the Studio preview are independent, except for the personal dictionary.
 

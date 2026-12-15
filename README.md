@@ -14,7 +14,14 @@
 | `Nguyeexn` | `Nguye64n` | Nguyễn |
 | `buooir sangs` | `buo63i sa1ng` | buổi sáng |
 
-## Chọn chế độ gõ trong v0.4.0
+## Có gì mới trong v0.5.0?
+
+- Kiểm tra vùng soạn thảo trước khi chốt từ, sửa dấu và gõ tiếp sau khoảng nghỉ. Nếu ứng dụng đã tự chốt từ, NhipKey tránh chèn lại nội dung cũ lên vùng chọn mới.
+- Chốt từ khi nhận phím ⌘ trước tổ hợp phím tắt, xử lý yêu cầu chốt lặp từ trình soạn thảo và giữ nguyên các phím lặp có chủ đích.
+- Smart Bilingual giữ nguyên `queue`, `boss`, `busy`, `two`, `tips` và nhận phím dấu viết hoa ở cuối từ như `tieengS` → **tiếng**. Developer Mode vẫn ưu tiên tên biến có chữ hoa.
+- Xem [kết quả kiểm tra và giới hạn](#đã-thử-trên-mac).
+
+## Chọn chế độ gõ
 
 Nhấp **VI** hoặc **EN** trên thanh menu khi đang dùng ứng dụng cần chỉnh. Chọn một trong ba chế độ sẽ bật tiếng Việt. NhipKey ghi nhớ lựa chọn theo ứng dụng nếu bạn giữ thiết lập mặc định.
 
@@ -69,9 +76,23 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 
 ## Đã thử trên Mac
 
-Ở **v0.4.0**, đã thử trên Apple Silicon với TextEdit (câu song ngữ, email, Shift + Space, Esc), Chrome (ô văn bản và vùng soạn thảo định dạng), VS Code (tên biến, từ khoá và chú thích) và Studio (Telex, VNI và từ điển cá nhân). Lúc đầu TextEdit và VS Code hiển thị phím gốc trong lượt nhập tự động. Lượt thử sau khi đặt lại tiêu điểm cho kết quả đúng.
+### v0.5.0 · Apple Silicon
+
+- **Chrome 159** khớp câu Telex lặp 6 lần (324 phím), chèn giữa câu có emoji, sửa dấu bằng Delete và xuống dòng trong vùng soạn thảo định dạng. Có một lần thiếu chữ đầu sau Tab trong quá trình thử. Năm lượt liên tiếp trên bản cuối đều đúng. ⌘A khi đang soạn từ hoạt động trên bàn phím thật, còn lượt tự động có lúc chỉ chốt từ. Nếu chưa thấy vùng chọn, nhấn lại ⌘A trước khi gõ tiếp.
+- **TextEdit** cho `tieengs Vieetj` → **tiếng Việt** trên bàn phím thật. Công cụ tự động có lần chỉ hiện phím gốc trong TextEdit và Pages. Chưa xác minh Pages bằng bàn phím thật hoặc thử lại Word và VS Code trên bản này.
+- **Kiểm tra mô phỏng** gồm 13 tình huống thay đổi vùng chọn, sửa từ và chốt lặp, 51.000 tổ hợp chữ, dấu, thứ tự phím và kiểu viết hoa, cùng 189 ca hồi quy. So sánh với v0.4.0 trên 100.000 chuỗi tạo tự động trong chế độ Thuần Việt cho kết quả trùng nhau cả khi đang gõ và sau khi chốt. Phép so sánh này chỉ kiểm tra thay đổi hành vi.
+
+| Xử lý một phím trong mô phỏng | v0.4.0 | v0.5.0 |
+| --- | ---: | ---: |
+| Trung bình | 983 ns | 554 ns |
+| Phân vị 95 | 1.750 ns | 1.125 ns |
+| Phân vị 99 | 2.084 ns | 1.292 ns |
+
+Số liệu là trung vị của ba lượt mỗi bản, chạy xen kẽ trên cùng Mac với Swift `-O -whole-module-optimization`. Mỗi lượt lặp 11 câu Telex/VNI 3.600 lần, luân phiên ba chế độ, tổng cộng 1.083.600 sự kiện và không sai câu nào trong tập mẫu. Đo lời gọi xử lý sự kiện đã tạo sẵn, gồm tra cứu thiết lập và ứng dụng nhận chữ giả lập trong cùng tiến trình. Giao tiếp giữa các tiến trình, thời gian ứng dụng hiển thị chữ và xử lý bàn phím vật lý nằm ngoài phép đo.
 
 ### Kết quả trước đây
+
+Ở **v0.4.0**, đã thử trên Apple Silicon với TextEdit (câu song ngữ, email, Shift + Space, Esc), Chrome (ô văn bản và vùng soạn thảo định dạng), VS Code (tên biến, từ khoá và chú thích) và Studio (Telex, VNI và từ điển cá nhân). Lúc đầu TextEdit và VS Code hiển thị phím gốc trong lượt nhập tự động. Lượt thử sau khi đặt lại tiêu điểm cho kết quả đúng.
 
 Bản 0.2.0 xử lý từng phím mới dựa trên phần từ đã gõ. Ví dụ, cả `ruouwj` và `ruou75` đều cho **rượu** khi phím dấu móc đến sau cả cụm nguyên âm.
 

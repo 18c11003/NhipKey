@@ -14,13 +14,15 @@ final class NhipKeyController: IMKInputController {
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
         chord = ControlShift()
-        appID = client()?.bundleIdentifier() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let nextID = client()?.bundleIdentifier() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        if nextID != appID { session.reset() }
+        appID = nextID
         bar.preferences.reloadExceptions()
         bar.activate(self)
     }
 
     override func recognizedEvents(_ sender: Any!) -> Int {
-        Int(NSEvent.EventTypeMask([.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown]).rawValue)
+        Int(NSEvent.EventTypeMask([.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]).rawValue)
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
@@ -32,6 +34,9 @@ final class NhipKeyController: IMKInputController {
         let prefs = bar.preferences
         switch event.type {
         case .flagsChanged:
+            // Some editors consume the first Command shortcut to close an
+            // inline composition. Finish before the shortcut key arrives.
+            if event.modifierFlags.contains(.command) { session.commit(input) }
             // System shortcuts can consume a key before IMK gets it. Only
             // compare the count of key-downs, without reading other keys.
             let count = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
@@ -44,7 +49,7 @@ final class NhipKeyController: IMKInputController {
             let temporaryEnglish = prefs.holdFn && event.modifierFlags.contains(.function)
             return session.handle(event, client: input, settings: prefs.composer(in: appID),
                                   direct: temporaryEnglish || prefs.english(in: appID))
-        case .leftMouseDown, .rightMouseDown:
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()
             return false
@@ -58,6 +63,8 @@ final class NhipKeyController: IMKInputController {
     }
 
     override func commitComposition(_ sender: Any!) { session.commit(client()) }
+
+    override func cancelComposition() { session.commit(client(), original: true) }
 
     override func deactivateServer(_ sender: Any!) {
         finishWord()

@@ -26,6 +26,11 @@ struct Composer {
     var exceptions = Set<String>()
     static let limit = 32
 
+    private func isShapeKey(_ key: Character) -> Bool {
+        if layout == .vni { return key >= "6" && key <= "9" }
+        return key == "a" || key == "e" || key == "o" || key == "w" || key == "d"
+    }
+
     // Each row is indexed by tone: level, acute, grave, hook, tilde, dot.
     private static let vowels = Dictionary(uniqueKeysWithValues: [
         "aáàảãạ", "ăắằẳẵặ", "âấầẩẫậ", "eéèẻẽẹ", "êếềểễệ", "iíìỉĩị",
@@ -40,17 +45,30 @@ struct Composer {
     // Keep the parsed prefix between events. Delete replays the remaining keys.
     struct Prefix {
         var letters = [Character]()
-        var capitals = [Bool]()
+        var capitals: UInt32 = 0
+        var vowels = [Int]()
+        var hasHorn = false
         var tone = 0
         var modified = false
         var literal = false
+
+        // Shape keys only swap one vowel for another. Record its index once
+        // when a letter is appended, including a stand-alone Telex w.
+        mutating func add(_ letter: Character, uppercase: Bool) {
+            let i = letters.count
+            if uppercase { capitals |= 1 << i }
+            if Composer.isVowel(letter) { vowels.append(i) }
+            if letter == "ư" { hasHorn = true }
+            letters.append(letter)
+        }
     }
 
     func append(_ original: Character, to state: inout Prefix) {
         state.literal = false
-        let key = original.isUppercase ? Character(original.lowercased()) : original
+        let upper = original.isUppercase
+        let key = upper ? Character(original.lowercased()) : original
         let tones = layout == .telex ? Self.telexTones : Self.vniTones
-        if let newTone = tones[key], state.letters.contains(where: Self.isVowel) {
+        if let newTone = tones[key], !state.vowels.isEmpty {
             state.modified = true
             if state.tone != newTone {
                 state.tone = newTone
@@ -61,17 +79,17 @@ struct Composer {
         } else if key == layout.clear && state.tone != 0 {
             state.tone = 0
             return
-        } else if shape(key, &state.letters, &state.literal) {
+        } else if isShapeKey(key),
+                  shape(key, &state.letters, &state.literal) {
+            if key == "w" || key == "7" { state.hasHorn = true }
             state.modified = true
             return
-        } else if layout == .telex && key == "w" && !state.letters.contains(where: Self.isVowel) {
+        } else if layout == .telex && key == "w" && state.vowels.isEmpty {
             state.modified = true
-            state.letters.append("ư")
-            state.capitals.append(original.isUppercase)
+            state.add("ư", uppercase: upper)
             return
         }
-        state.letters.append(key)
-        state.capitals.append(original.isUppercase)
+        state.add(key, uppercase: upper)
     }
 
     func parse(_ raw: String) -> Prefix {
@@ -90,49 +108,56 @@ struct Composer {
         var letters = state.letters
         let tone = state.tone
         // Both "uow" and "uwo" occur in everyday Telex.
-        if let i = letters.indices.first(where: { $0 > 0 && letters[$0-1] == "ư" && letters[$0] == "o" }) {
+        if state.hasHorn, let i = letters.indices.first(where: { $0 > 0 && letters[$0-1] == "ư" && letters[$0] == "o" }) {
             letters[i] = "ơ"
         }
-        if letters == Array("thươ") || letters == Array("hươ") {
+        if state.hasHorn && (letters == Self.thuo || letters == Self.huo) {
             letters[letters.count - 2] = "u"
         }
-        let indices = nucleus(letters)
+        let indices = nucleus(letters, state.vowels)
         if final && restore {
             // Repeated tone keys escape the modifier in "ass". Preserve words
             // such as "class" or "access" when the prefix is not a syllable.
             if state.literal, let last = letters.last, let escapedTone = Self.telexTones[last], layout == .telex {
                 let stem = Array(letters.dropLast())
-                if !plausible(stem, nucleus(stem), escapedTone) { return raw }
+                if !plausible(stem, nucleus(stem, state.vowels), escapedTone) { return raw }
             } else if !state.literal && !plausible(letters, indices, tone) { return raw }
             if layout == .telex && ["test", "user", "use"].contains(raw.lowercased()) { return raw }
         }
         if tone > 0, let target = toneIndex(letters, indices) {
             letters[target] = Self.vowels[letters[target]]![tone]
         }
-        for i in letters.indices where state.capitals[i] {
+        var capitals = state.capitals
+        while capitals != 0 {
+            let i = capitals.trailingZeroBitCount
+            capitals &= capitals - 1
             letters[i] = Character(letters[i].uppercased())
         }
         return String(letters)
     }
 
+    private static let thuo = Array("thươ")
+    private static let huo = Array("hươ")
+
     private static func isVowel(_ c: Character) -> Bool { vowels[c] != nil }
 
-    private func nucleus(_ letters: [Character]) -> [Int] {
-        var positions = letters.indices.filter { Self.isVowel(letters[$0]) }
+    private func nucleus(_ letters: [Character], _ vowels: [Int]) -> ArraySlice<Int> {
+        var positions = vowels[...]
         if positions.count > 1, positions[0] == 1,
-           letters.starts(with: "qu") || letters.starts(with: "gi") {
+           (letters[0] == "q" && letters[1] == "u") || (letters[0] == "g" && letters[1] == "i") {
             positions.removeFirst()
         }
         return positions
     }
 
-    private func toneIndex(_ letters: [Character], _ positions: [Int]) -> Int? {
+    private func toneIndex(_ letters: [Character], _ positions: ArraySlice<Int>) -> Int? {
         guard let first = positions.first, let last = positions.last else { return nil }
         if let strong = positions.last(where: { "êơ".contains(letters[$0]) }) { return strong }
-        if positions.count >= 3 { return positions[1] }
+        if positions.count >= 3 { return positions[positions.startIndex + 1] }
         if last < letters.count - 1 { return last }
-        let pair = String(positions.map { letters[$0] })
-        if modern && ["oa", "oe", "uy"].contains(pair) { return last }
+        if modern && positions.count == 2 &&
+           ((letters[first] == "o" && (letters[last] == "a" || letters[last] == "e")) ||
+            (letters[first] == "u" && letters[last] == "y")) { return last }
         return first
     }
 
@@ -207,7 +232,7 @@ struct Composer {
     ]
 
     // This is a conservative syllable filter, not a dictionary.
-    private func plausible(_ letters: [Character], _ positions: [Int], _ tone: Int) -> Bool {
+    private func plausible(_ letters: [Character], _ positions: ArraySlice<Int>, _ tone: Int) -> Bool {
         guard let first = positions.first, let last = positions.last else { return letters == ["đ"] }
         guard last - first + 1 == positions.count,
               Self.onsets.contains(String(letters[..<first])),

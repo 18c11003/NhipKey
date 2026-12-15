@@ -16,12 +16,14 @@ enum TypingMode: String, CaseIterable, Identifiable {
 
     static let terminals: Set<String> = ["com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty"]
 
+    private static let editors: Set<String> = [
+        "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92",
+        "com.apple.dt.Xcode", "dev.zed.Zed", "com.sublimetext.4"
+    ]
+
     static func suggested(for app: String?) -> Self {
         guard let app else { return .smart }
-        if terminals.contains(app) || app.hasPrefix("com.jetbrains.") || [
-            "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92",
-            "com.apple.dt.Xcode", "dev.zed.Zed", "com.sublimetext.4"
-        ].contains(app) { return .developer }
+        if terminals.contains(app) || app.hasPrefix("com.jetbrains.") || editors.contains(app) { return .developer }
         if ["com.microsoft.Word", "com.apple.iWork.Pages"].contains(app) { return .vietnamese }
         return .smart
     }
@@ -51,6 +53,10 @@ enum Lexicon {
         food book room soon see too look cool green need keep feel hello coffee morning night
         sorry miss less press across full sleep school call small show low flow slow fast high
         save remove install go end cost lost best buy sell payment price total sound soundbox
+        os ios queue queues wow www boss busy goes two tip tips route routes token tokens
+        boots books loop loops cook cookies screens news tests class classes access process processes
+        issues office offers jobs posts tools groups apps bytes size scroll errors
+        choices steps follow choose cross gross meets weeks users requests
         readme export import request response service system project development database
         """)
     // Ambiguous Telex sequences. Prefer the Vietnamese reading after Vietnamese prose.
@@ -63,7 +69,7 @@ enum Lexicon {
         máy tính bàn phím ứng dụng mã nguồn mở đây rất tốt quá đẹp yêu hay còn vui lòng
         """)
     static let code = words("""
-        git npm npx pnpm yarn brew pip swiftc xcodebuild cd ls cat echo bash zsh sudo make curl
+        bar foo baz git npm npx pnpm yarn brew pip swiftc xcodebuild cd ls cat echo bash zsh sudo make curl
         ssh node python kubectl gradle mvn grep tail less diff stash fetch rebase log origin
         switch checkout add tag show rm mv cp zip tar mkdir chmod ps touch kill head pwd env
         json xml yaml sql html css js ts jsx jpg png pdf zip csv dmg txt md README png svg
@@ -96,7 +102,13 @@ struct WritingContext {
             if ["US", "FAQ", "VS"].contains(raw) { return true }
         }
         // A capital after a lowercase letter is a stronger signal than initial capitals.
-        if raw.drop(while: { !$0.isLowercase }).contains(where: { $0.isUppercase }) { return true }
+        if let capital = raw.utf8.drop(while: { !(97...122).contains($0) }).firstIndex(where: { (65...90).contains($0) }) {
+            // Shift may still be down on the last Telex tone key. Interior
+            // capitals (getUserID, fooBar) remain a signal for identifiers.
+            let trailingTone = composer.layout == .telex && raw.utf8.index(after: capital) == raw.utf8.endIndex
+                && "SFRXJ".utf8.contains(raw.utf8[capital])
+            if !trailingTone || composer.mode == .developer { return true }
+        }
         guard composer.layout == .telex else { return false }
         if Lexicon.english.contains(lower) { return true }
         if Lexicon.ambiguous.contains(lower) { return previous != .vietnamese }

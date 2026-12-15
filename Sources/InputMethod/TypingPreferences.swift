@@ -9,6 +9,9 @@ final class TypingPreferences {
     private var modes: [String: String]
     private var sharedMode: TypingMode
     private var exceptions = Set<String>()
+    private var exceptionSource = ""
+    private var modern: Bool
+    private var restore: Bool
     private let studio = UserDefaults(suiteName: "io.github.18c11003.NhipKeyStudio")
     private(set) var holdFn: Bool
     private var layouts: [String: String]
@@ -20,6 +23,8 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        modern = defaults.bool(forKey: "modern")
+        restore = !defaults.bool(forKey: "disableRestore")
         modes = defaults.dictionary(forKey: "modesByApp") as? [String: String] ?? [:]
         sharedMode = TypingMode(rawValue: defaults.string(forKey: "sharedMode") ?? "") ?? .smart
         holdFn = !defaults.bool(forKey: "disableHoldFn")
@@ -35,7 +40,10 @@ final class TypingPreferences {
     }
 
     func reloadExceptions() {
-        exceptions = Lexicon.words(studio?.string(forKey: Lexicon.personalKey) ?? "")
+        let source = studio?.string(forKey: Lexicon.personalKey) ?? ""
+        guard source != exceptionSource else { return }
+        exceptionSource = source
+        exceptions = Lexicon.words(source)
     }
 
     func mode(in id: String?) -> TypingMode {
@@ -68,8 +76,7 @@ final class TypingPreferences {
     func composer(in id: String?) -> Composer {
         let local = id.flatMap { layouts[$0] }.flatMap(Layout.init(rawValue:))
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
-                        modern: defaults.bool(forKey: "modern"),
-                        restore: !defaults.bool(forKey: "disableRestore"),
+                        modern: modern, restore: restore,
                         mode: mode(in: id), exceptions: exceptions)
     }
 
@@ -116,6 +123,6 @@ final class TypingPreferences {
         defaults.set(!shortcutEnabled, forKey: "disableControlShift")
     }
 
-    func toggleModern() { defaults.set(!defaults.bool(forKey: "modern"), forKey: "modern") }
-    func toggleRestore() { defaults.set(!defaults.bool(forKey: "disableRestore"), forKey: "disableRestore") }
+    func toggleModern() { modern.toggle(); defaults.set(modern, forKey: "modern") }
+    func toggleRestore() { restore.toggle(); defaults.set(!restore, forKey: "disableRestore") }
 }
