@@ -16,9 +16,37 @@ code or artwork is included. NhipKey is unaffiliated with OpenKey.
 https://github.com/tuyenvm/OpenKey
 https://open-key.org/
 
-NhipKey Type & Learn • 2026 • GPL-3.0-only
+NhipKey Language Master • 2026 • GPL-3.0-only
 https://github.com/18c11003/NhipKey
-Original lessons, translations, and examples by NhipKey contributors.
+The original 300 entries, lessons and additional edits are by NhipKey contributors.
+
+Language Master vocabulary • 2026-12-16
+Selected meanings and usage examples from the English-Vietnamese database
+of the Free Vietnamese Dictionary Project, compiled by Ho Ngoc Duc and
+contributors, including technical terms from the VACETS Dictionary Project.
+Copyright (C) 1997-2003 The Free Vietnamese Dictionary Project.
+The database record 00-database-info (2004-07-01) grants redistribution
+and modification under the GNU General Public License without warranty.
+http://www.informatik.uni-leipzig.de/~duc/Dict/
+https://github.com/tecxmate/vnme-data/releases/tag/v1.0.0
+Mirror file vn_en_dictionary.db, source FVDP (GPL) only
+SHA-256 b030f464e3b451e410fbde74f354fead17ca19bf8ac6dda05a224f025cfe5dcc
+NhipKey selected headwords, extracted plain text, shortened meanings,
+grouped by the selected sense, and added or revised translations, examples
+and pronunciations. The editable source is words.js and lexicon.js.
+
+Word selection was informed by Robyn Speer's wordfreq, 3.0
+https://doi.org/10.5281/zenodo.7199437
+https://github.com/rspeer/wordfreq/tree/912caf64b657478d1dff1138efdc078947d54bb1
+Its frequency files (CC BY-SA 4.0) and ranking are not bundled.
+https://creativecommons.org/licenses/by-sa/4.0/
+Credits for wordfreq's sources include Google Books Ngrams and Syntactic
+Ngrams (https://books.google.com/ngrams), Leeds Internet Corpus
+(http://corpus.leeds.ac.uk/list.html), Wikipedia (https://www.wikipedia.org),
+ParaCrawl (https://paracrawl.eu), OPUS OpenSubtitles 2018
+(https://www.opensubtitles.org) and the freely available SUBTLEX data by
+Marc Brysbaert and colleagues (http://crr.ugent.be/programs-data/subtitle-frequencies).
+
 Illustrations use the system emoji font. Audio uses the user's speech engine.
 
 Pronunciations adapted from open-dict-data/ipa-dict (English US and UK),

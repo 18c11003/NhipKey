@@ -2,15 +2,34 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
-## Type & Learn
+## Language Master
 
-Mở **Type & Learn** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+Mở **Language Master** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+### Từ điển và Flashcard
+
+Tra 5.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
+
+| Sau khi lật thẻ | Lần đầu | Lần sau |
+| --- | --- | --- |
+| 1 · Học lại | 1 phút | Đặt lại khoảng ôn, thử lại sau 1 phút |
+| 2 · Khó | 1 ngày | Nhân 1,2 và làm tròn lên |
+| 3 · Nhớ | 2 ngày | Nhân 2 |
+| 4 · Dễ | 4 ngày | Nhân 3 |
+
+Khoảng ôn tối đa 180 ngày. Hai chiều học dùng cùng lịch cho một từ. Bộ **Đến hạn ôn** hiện thẻ đến hạn trước tiên theo thời gian hẹn. Không có thông báo nền. Muốn xem sớm một thẻ, tìm từ trong **Từ điển** rồi bấm **Flashcard**.
+
+### Mỗi ngày
+
+Trong **Hôm nay**, gõ lần lượt năm từ theo mẫu. Tiến độ lưu sau từng từ. Bộ từ đổi theo ngày địa phương. Một lượt đánh giá thẻ hoặc một bài gõ hoàn thành có ít nhất một phím đúng sẽ tính cho chuỗi. Một ngày chỉ tính một lần. Nghỉ trọn một ngày sẽ ngắt chuỗi và vẫn giữ kỷ lục. Khi nâng cấp, ứng dụng dùng các lượt gõ còn lưu từ bản cũ để khởi tạo chuỗi.
+
+### Luyện gõ
 
 - **10 ngón**. Chọn ABC hoặc EN, đặt tay ở hàng ASDF và JKL kèm phím chấm phẩy. Bấm vào ô nhập, gõ lần lượt các ký tự. Dùng ngón cái cho dấu cách ␣ và giữ Shift ở tay đối diện cho chữ hoa. Phím sai không làm con trỏ tiến lên. Cuối bài có thể luyện riêng tối đa 5 phím hay sai. Bài Telex và VNI chấm đúng chuỗi phím mẫu, kể cả vị trí đặt dấu. Các cách gõ tương đương có thể bị tính sai.
 - **Từ điển**. Tìm `keyboard`, `bàn phím` hoặc `ban phim`. Bấm UK hoặc US để nghe giọng có sẵn trên thiết bị. Một số trình duyệt thiếu giọng cục bộ. Giọng tổng hợp có thể đọc khác phiên âm, đặc biệt khi một từ có nhiều cách đọc.
-- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ 300 từ minh hoạ bằng emoji có nghĩa và ví dụ do dự án biên soạn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
+- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ từ gồm 300 mục minh hoạ bằng emoji và 4.700 mục mở rộng. Nút gõ cả câu chỉ xuất hiện khi có ví dụ. Một số ví dụ là cụm từ ngắn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
 - **Thử thách**. Đồng hồ chạy từ phím đầu tiên. Gõ cả dấu cách cuối mỗi cụm để sang cụm kế tiếp. WPM bằng số phím đúng chia 5 rồi chia số phút, với thời gian tối thiểu một giây. Độ chính xác là tỷ lệ phím đúng trên số lần thử. Có thể dùng bàn phím ảo nên kết quả chỉ dùng để tự so sánh.
-- **Tiến bộ**. Trình duyệt và Studio lưu riêng danh sách từ, mã bài đã học và tối đa 100 kết quả. Không đồng bộ tài khoản, không lưu chuỗi phím gõ. Xoá dữ liệu trang web hoặc đóng cửa sổ riêng tư có thể làm mất tiến bộ. Dùng **Xoá tiến bộ và từ đã lưu** hai lần trong 5 giây để đặt lại trên thiết bị hiện tại. Ảnh PNG chỉ được xuất khi bạn yêu cầu.
+- **Tiến bộ**. Trình duyệt và Studio lưu riêng danh sách từ, lịch ôn, ngày học, thử thách hiện tại, mã bài đã học và tối đa 100 kết quả. Không đồng bộ tài khoản, không lưu chuỗi phím gõ. Xoá dữ liệu trang web hoặc đóng cửa sổ riêng tư có thể làm mất tiến bộ. Dùng **Xoá tiến bộ và từ đã lưu** hai lần trong 5 giây để đặt lại trên thiết bị hiện tại. Ảnh PNG chỉ được xuất khi bạn yêu cầu.
 
 ## Smart Productivity
 

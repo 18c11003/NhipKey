@@ -59,7 +59,7 @@ struct LearningView: NSViewRepresentable {
                   let body = message.body as? [String: String], let value = body["value"] else { return }
             switch body["action"] {
             case "progress":
-                guard value.utf8.count <= 65536 else { return }
+                guard value.utf8.count <= 1_048_576 else { return }
                 UserDefaults.standard.set(value, forKey: Self.key)
                 injectProgress(into: controller)
             case "speak":
@@ -80,7 +80,7 @@ struct LearningView: NSViewRepresentable {
                       let image = NSBitmapImageRep(data: data), image.pixelsWide == 1200, image.pixelsHigh == 630 else { return }
                 let panel = NSSavePanel()
                 panel.allowedContentTypes = [.png]
-                panel.nameFieldStringValue = "NhipKey-Type-Learn.png"
+                panel.nameFieldStringValue = "NhipKey-Language-Master.png"
                 panel.beginSheetModal(for: window) { result in
                     guard result == .OK, let url = panel.url else { return }
                     do { try data.write(to: url, options: .atomic) }

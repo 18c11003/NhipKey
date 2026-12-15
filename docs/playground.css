@@ -77,3 +77,4 @@ footer a{font-size:13px;color:var(--green)}
 @media(max-width:460px){header{gap:4px}.brand{font-size:17px;gap:4px}nav a{padding:7px 6px;font-size:12px}nav svg{margin-right:3px}.brand img{width:28px;height:28px}}
 @media(max-width:880px){nav span,.brand span{display:none}}
 @media(max-width:355px){nav .star svg{display:none}}
+@media(max-width:950px){nav .learn span{display:none}}

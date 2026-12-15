@@ -1,16 +1,18 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.13.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/NhipKey-0.13.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.14.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.14.0/NhipKey-0.14.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Type & Learn · 0.13.0 preview
+## Language Master · 0.14.0 preview
 
 [Try touch typing](https://18c11003.github.io/NhipKey/learn/) or [look up a word](https://18c11003.github.io/NhipKey/learn/#dict). In Studio, press **⇧⌘L** for the same lessons offline. Switch to ABC or EN for raw keystrokes. The interface is in Vietnamese.
 
 - Practise with 15 QWERTY lessons, finger prompts and drills for missed keys.
-- Search 300 English words in 15 topics by English or Vietnamese, with UK and US IPA, emoji, local speech where available and bilingual examples.
-- Save a word, type it and practise its example sentence.
+- Search 5,000 entries by English or Vietnamese, with UK and US IPA, local speech where available, 2,509 bilingual usage examples and 300 emoji illustrations.
+- [Flip a flashcard](https://18c11003.github.io/NhipKey/learn/#cards) with Space, then rate recall with 1–4 to schedule the next review. Choose English or Vietnamese prompts.
+- Type [five words a day](https://18c11003.github.io/NhipKey/learn/#today), track your streak and check the last seven days.
+- Save a word, type it and practise its example where available.
 - Race for 15–120 seconds in English, code, Telex or VNI.
 - Track the last 100 results locally and export a PNG. Studio and the browser store progress separately.
 

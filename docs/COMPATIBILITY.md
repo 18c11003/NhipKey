@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.14.0 · Language Master
+
+- Đã kiểm tra 5.000 từ khác nhau có nghĩa và hai trường phiên âm, trong đó 2.509 mục có cặp ví dụ. Kiểm tra cấu trúc dữ liệu chưa thay thế việc thẩm định ngôn ngữ.
+- Chrome trên macOS đã thử tìm không dấu, phân trang, lọc ví dụ, thẻ hai chiều, phím Space và 1, bốn mức hẹn ôn, chuyển dữ liệu mẫu từ v0.13.0, tiếp tục bộ năm từ sau khi tải lại và xoá tiến độ. Dùng đồng hồ mô phỏng để kiểm tra thẻ đến hạn, đổi ngày và ngắt chuỗi.
+- WebKit trên Apple Silicon đã đọc lại hồ sơ thử có lịch ôn, từ đã lưu và từ đã học cho cả 5.000 mục. Đã thử phát âm qua API macOS và hộp thoại xuất PNG. Chưa kiểm tra chất lượng âm thanh bằng tai hoặc thử trực tiếp trên thiết bị di động và Mac Intel.
+
 ### v0.13.0 · Type & Learn
 
 - Chrome trên macOS đã chạy đủ 15 bài bằng sự kiện bàn phím tự động, kiểm tra lỗi và bài ôn, tìm từ không dấu, lưu từ, gõ từ và câu ví dụ, thử thách 15 giây, tải lại, xoá tiến bộ và tải ảnh PNG 1200 × 630. Đã kiểm tra chiều rộng 320, 390, 768 và 1280 px trên Chrome.

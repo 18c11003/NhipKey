@@ -2,25 +2,27 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.13.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/NhipKey-0.13.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/NhipKey-0.13.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.13.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.14.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.14.0/NhipKey-0.14.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.14.0/NhipKey-0.14.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.14.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
-## Type & Learn · 0.13.0
+## Language Master · 0.14.0
 
-**[Luyện gõ 10 ngón](https://18c11003.github.io/NhipKey/learn/)** hoặc **[tra từ Anh–Việt](https://18c11003.github.io/NhipKey/learn/#dict)** ngay trên web. Trên Mac, mở **NhipKey Studio → Type & Learn** bằng **⇧⌘L**. Chọn **ABC** hoặc **EN** để gõ phím gốc.
+**[Tra 5.000 từ Anh–Việt](https://18c11003.github.io/NhipKey/learn/#dict)** · **[Học Flashcard](https://18c11003.github.io/NhipKey/learn/#cards)** · **[Thử thách hôm nay](https://18c11003.github.io/NhipKey/learn/#today)** · [Luyện gõ 10 ngón](https://18c11003.github.io/NhipKey/learn/)
 
-1. **10 ngón** có 15 bài từ hàng cơ sở đến Telex, VNI và mã nguồn. Bàn phím sáng theo ngón tay, có bài ôn các phím hay sai.
-2. **Từ điển** gồm 300 từ thuộc 15 chủ đề. Thử tìm `ban phim` để xem *keyboard*, phiên âm Anh–Anh và Anh–Mỹ, nghĩa tiếng Việt, emoji minh hoạ và ví dụ song ngữ.
-3. **Học từ** cho phép lưu từ, nghe, luyện chính tả rồi gõ cả câu ví dụ.
-4. **Thử thách** đo tốc độ và độ chính xác trong 15, 30, 60 hoặc 120 giây.
-5. **Tiến bộ** lưu 100 kết quả gần nhất trên thiết bị. Bạn có thể tải thẻ kết quả PNG để chia sẻ.
+Thử tìm `challenge`, chọn **Flashcard** rồi nhấn **Space** để lật thẻ. Trong **NhipKey Studio**, nhấn **⇧⌘L** để học ngoại tuyến.
 
-[![Bài luyện hàng cơ sở với bàn phím tô màu theo ngón](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/learn.png)](https://18c11003.github.io/NhipKey/learn/)
+1. **Từ điển** gồm 5.000 từ có nghĩa tiếng Việt và phiên âm Anh–Anh, Anh–Mỹ. Lọc **Có ví dụ song ngữ** để luyện 2.509 mục có thêm cụm từ hoặc câu mẫu.
+2. **Flashcard** hỗ trợ cả hai chiều Anh → Việt và Việt → Anh. Có thể ôn riêng những từ đã lưu.
+3. **Ôn ngắt quãng** ưu tiên thẻ đến hạn. Mỗi lần tự đánh giá bằng phím 1–4, ứng dụng hẹn lần ôn kế tiếp.
+4. **Chuỗi ngày học** cho biết số ngày liên tục, kỷ lục cá nhân và hoạt động bảy ngày gần đây.
+5. **5 từ mỗi ngày** đổi bộ từ lúc sang ngày mới. Bạn có thể nghỉ giữa chừng rồi tiếp tục trong ngày.
 
-[Hướng dẫn, cách tính điểm và dữ liệu](docs/GUIDE.md#type--learn) · [Kết quả kiểm tra](docs/COMPATIBILITY.md)
+[![Flashcard của từ challenge với phiên âm, nghĩa, ví dụ và bốn mức tự đánh giá](https://github.com/18c11003/NhipKey/releases/download/v0.14.0/cards.png)](https://18c11003.github.io/NhipKey/learn/#cards)
+
+Chọn **ABC** hoặc **EN** để gõ phím gốc. Trình duyệt và Studio lưu tiến bộ riêng trên thiết bị. [Hướng dẫn](docs/GUIDE.md#language-master) · [Nguồn dữ liệu](docs/learn/credits.txt) · [Kết quả kiểm tra](docs/COMPATIBILITY.md)
 
 ## Smart Productivity · 0.12.0
 
