@@ -18,7 +18,19 @@ The preview is ad hoc signed and has not been notarized by Apple. macOS may bloc
 
 To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, click **Gỡ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
 
-## Switch languages in 0.3.0
+## Mixing languages in 0.4.0
+
+Choose a mode from **VI/EN** in the target app. Settings in the Studio preview are independent, except for the personal dictionary.
+
+- **Smart Bilingual** is the default in Chrome, TextEdit and most apps. Type `Minhf ddax fix bug` to get **Mình đã fix bug**.
+- **Developer Mode** adds common code terms and identifier patterns. VS Code, Xcode and JetBrains IDEs use it by default. Try `os user_id fooBar as POST // chaof banj` to get **os user_id fooBar as POST // chào bạn**.
+- **Thuần Việt** keeps the 0.3.0 behavior. Word and Pages start here. Terminal, iTerm2 and Ghostty start in EN without a prior override.
+
+In either new mode, use **Esc** for the raw spelling and **Shift + Space** to force Vietnamese with a trailing space. Hold **Fn** for temporary pass-through where supported. In Studio, choose **Từ điển cá nhân…** to add case-insensitive words to keep literal. Save with **Lưu** and switch away and back to reload.
+
+The local word lists and heuristics can miss short words or the first part of a domain. There is no IDE syntax parser. Use EN when exact input is critical. The 0.4.0 preview was exercised in TextEdit, Chrome, VS Code and Studio on Apple Silicon. Some initial automated input stayed raw until the app regained focus.
+
+## Switch languages
 
 Keep **NhipKey** selected in macOS. In a text field, press **Control + Shift** and release both keys to switch between **VI** (Vietnamese) and **EN** (pass-through). Pressing another key during the chord cancels the switch.
 
@@ -32,7 +44,7 @@ On Apple Silicon, 162-key Telex and VNI runs produced the expected text in Chrom
 
 ## Privacy and limitations
 
-The input source keeps up to 32 keys in the active composition. Preferences store settings and app IDs for per-app choices. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
+The input source keeps up to 32 keys in the active composition. Preferences store settings, custom words you explicitly enter and app IDs for per-app choices. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
 
 Please [report a reproducible case](https://github.com/18c11003/NhipKey/issues/new/choose) using synthetic examples without personal information.
 

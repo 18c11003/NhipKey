@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .build/cache dist
-work=$(mktemp -d "$PWD/.build/package.XXXXXX")
+# Keep signing outside cloud-synced checkouts where Finder can add bundle metadata.
+work=$(mktemp -d)
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/cache"
 xcrun swift scripts/Icon.swift "$work"
 

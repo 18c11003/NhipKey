@@ -15,6 +15,7 @@ final class NhipKeyController: IMKInputController {
         super.activateServer(sender)
         chord = ControlShift()
         appID = client()?.bundleIdentifier() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        bar.preferences.reloadExceptions()
         bar.activate(self)
     }
 
@@ -40,8 +41,9 @@ final class NhipKeyController: IMKInputController {
             return false
         case .keyDown:
             chord.cancel()
+            let temporaryEnglish = prefs.holdFn && event.modifierFlags.contains(.function)
             return session.handle(event, client: input, settings: prefs.composer(in: appID),
-                                  direct: prefs.english(in: appID))
+                                  direct: temporaryEnglish || prefs.english(in: appID))
         case .leftMouseDown, .rightMouseDown:
             chord.cancel()
             finishWord()
@@ -71,6 +73,10 @@ final class NhipKeyController: IMKInputController {
     }
 
     // IMK dispatches menu commands to the active input controller.
+    @objc private func smart(_ sender: Any?) { bar.perform(.smart, in: appID) }
+    @objc private func developer(_ sender: Any?) { bar.perform(.developer, in: appID) }
+    @objc private func vietnamese(_ sender: Any?) { bar.perform(.vietnamese, in: appID) }
+    @objc private func holdFn(_ sender: Any?) { bar.perform(.holdFn, in: appID) }
     @objc private func language(_ sender: Any?) { bar.perform(.language, in: appID) }
     @objc private func telex(_ sender: Any?) { bar.perform(.telex, in: appID) }
     @objc private func vni(_ sender: Any?) { bar.perform(.vni, in: appID) }

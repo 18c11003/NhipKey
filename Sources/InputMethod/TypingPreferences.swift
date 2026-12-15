@@ -6,6 +6,11 @@ import Foundation
 final class TypingPreferences {
     private let defaults: UserDefaults
     private var englishApps: Set<String>
+    private var modes: [String: String]
+    private var sharedMode: TypingMode
+    private var exceptions = Set<String>()
+    private let studio = UserDefaults(suiteName: "io.github.18c11003.NhipKeyStudio")
+    private(set) var holdFn: Bool
     private var layouts: [String: String]
     private(set) var remember: Bool
     private(set) var shortcutEnabled: Bool
@@ -15,6 +20,9 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        modes = defaults.dictionary(forKey: "modesByApp") as? [String: String] ?? [:]
+        sharedMode = TypingMode(rawValue: defaults.string(forKey: "sharedMode") ?? "") ?? .smart
+        holdFn = !defaults.bool(forKey: "disableHoldFn")
         // Keep the English overrides and default layout from 0.2.
         englishApps = Set(defaults.stringArray(forKey: "directApps") ?? [])
         layouts = defaults.dictionary(forKey: "layoutsByApp") as? [String: String] ?? [:]
@@ -23,10 +31,37 @@ final class TypingPreferences {
         globalEnglish = defaults.bool(forKey: "globalEnglish")
         defaultLayout = Layout(rawValue: defaults.string(forKey: "layout") ?? "") ?? .telex
         globalLayout = Layout(rawValue: defaults.string(forKey: "sharedLayout") ?? "") ?? defaultLayout
+        reloadExceptions()
+    }
+
+    func reloadExceptions() {
+        exceptions = Lexicon.words(studio?.string(forKey: Lexicon.personalKey) ?? "")
+    }
+
+    func mode(in id: String?) -> TypingMode {
+        guard remember, let id else { return sharedMode }
+        return modes[id].flatMap(TypingMode.init(rawValue:)) ?? .suggested(for: id)
+    }
+
+    func setMode(_ mode: TypingMode, in id: String?) {
+        if remember, let id {
+            modes[id] = mode.rawValue
+            defaults.set(modes, forKey: "modesByApp")
+        } else {
+            sharedMode = mode
+            defaults.set(mode.rawValue, forKey: "sharedMode")
+        }
+        setEnglish(false, in: id)
+    }
+
+    func toggleHoldFn() {
+        holdFn.toggle()
+        defaults.set(!holdFn, forKey: "disableHoldFn")
     }
 
     func english(in id: String?) -> Bool {
         guard remember, let id else { return globalEnglish }
+        if TypingMode.terminals.contains(id), modes[id] == nil, layouts[id] == nil { return true }
         return englishApps.contains(id)
     }
 
@@ -34,11 +69,16 @@ final class TypingPreferences {
         let local = id.flatMap { layouts[$0] }.flatMap(Layout.init(rawValue:))
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
                         modern: defaults.bool(forKey: "modern"),
-                        restore: !defaults.bool(forKey: "disableRestore"))
+                        restore: !defaults.bool(forKey: "disableRestore"),
+                        mode: mode(in: id), exceptions: exceptions)
     }
 
     func setEnglish(_ value: Bool, in id: String?) {
         if remember, let id {
+            if !value, TypingMode.terminals.contains(id), modes[id] == nil {
+                modes[id] = TypingMode.developer.rawValue
+                defaults.set(modes, forKey: "modesByApp")
+            }
             if value { englishApps.insert(id) } else { englishApps.remove(id) }
             defaults.set(englishApps.sorted(), forKey: "directApps")
         } else {
@@ -61,9 +101,11 @@ final class TypingPreferences {
     func toggleMemory(in id: String?) {
         let english = english(in: id)
         let layout = composer(in: id).layout
+        let selectedMode = mode(in: id)
         remember.toggle()
         defaults.set(!remember, forKey: "disableAppMemory")
         if !remember {
+            setMode(selectedMode, in: nil)
             setLayout(layout, in: nil)
             setEnglish(english, in: nil)
         }

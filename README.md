@@ -2,16 +2,33 @@
 
 # NhipKey
 
-**Gõ Telex và VNI trên Mac, không cần cấp quyền Trợ năng hay Theo dõi đầu vào.** NhipKey là nguồn nhập viết bằng Swift và InputMethodKit. Bạn có thể thử trước trong NhipKey Studio mà chưa cần đổi bàn phím.
+**Gõ xen tiếng Việt và tiếng Anh trên Mac, giữ nguyên lệnh và tên biến.** Hỗ trợ Telex và VNI, không cần cấp quyền Trợ năng hay Theo dõi đầu vào. NhipKey là nguồn nhập viết bằng Swift và InputMethodKit. Bạn có thể thử trước trong NhipKey Studio mà chưa cần đổi bàn phím.
 
 [**Tải bản thử nghiệm**](https://github.com/18c11003/NhipKey/releases) · [English guide](docs/EN.md) · [Báo lỗi gõ dấu](https://github.com/18c11003/NhipKey/issues/new/choose) · [Build trên macOS](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 | Telex | VNI | Kết quả |
 | --- | --- | --- |
+| `Minhf ddax fix bug` | `Mi2nh d9a4 fix bug` | Mình đã fix bug |
 | `Tooi yeeu tieengs Vieetj!` | `To6i ye6u tie61ng Vie65t!` | Tôi yêu tiếng Việt! |
 | `dduowngf` | `d9uo72ng` | đường |
 | `Nguyeexn` | `Nguye64n` | Nguyễn |
 | `buooir sangs` | `buo63i sa1ng` | buổi sáng |
+
+## Chọn chế độ gõ trong v0.4.0
+
+Nhấp **VI** hoặc **EN** trên thanh menu khi đang dùng ứng dụng cần chỉnh. Chọn một trong ba chế độ sẽ bật tiếng Việt. NhipKey ghi nhớ lựa chọn theo ứng dụng nếu bạn giữ thiết lập mặc định.
+
+| Chế độ | Mặc định khi chưa tuỳ chỉnh | Khi nào nên dùng |
+| --- | --- | --- |
+| **Smart Bilingual** | Chrome, TextEdit và các ứng dụng thông thường | Gõ `Minhf ddax fix bug, banj review giups nhes!` để viết **Mình đã fix bug, bạn review giúp nhé!** |
+| **Developer Mode** | VS Code, Xcode, các IDE JetBrains, Cursor, Sublime Text 4 và Zed | Giữ từ khoá, tên biến và đường dẫn. Ví dụ `os user_id fooBar as POST // chaof banj` thành **os user_id fooBar as POST // chào bạn**. |
+| **Thuần Việt** | Word và Pages | Dùng cách gõ của v0.3.0, bỏ qua từ điển song ngữ. |
+
+Terminal, iTerm2 và Ghostty bắt đầu ở **EN** nếu chưa có thiết lập riêng. Nhấn **Ctrl + Shift** để chuyển sang tiếng Việt với Developer Mode.
+
+- **Esc** giữ nguyên từ đang gõ. Trong hai chế độ mới, nhấn **Shift + Space** trước khi kết thúc từ để ép chuyển dấu tiếng Việt. Ví dụ, gõ `as` rồi nhấn **Shift + Space** để viết **á** và thêm khoảng trắng.
+- Giữ **Fn** khi gõ để tạm dùng tiếng Anh nếu macOS chuyển phím này đến bộ gõ. Có thể tắt trong menu **VI/EN**.
+- Mở **NhipKey Studio → Từ điển cá nhân…**, nhập từ cần giữ nguyên bằng phím gốc rồi chọn **Lưu**. Chuyển sang ứng dụng khác và quay lại để bộ gõ đọc danh sách. Danh sách áp dụng cho cả hai chế độ mới, không phân biệt chữ hoa và chữ thường.
 
 ## Thử trong một phút
 
@@ -25,7 +42,7 @@ Bản thử nghiệm ký ad hoc, chưa có chữ ký Developer ID hoặc công c
 
 1. Mở **NhipKey Studio.app** và nhấn **Cài bộ gõ**. Studio kiểm tra gói đi kèm, chép vào `~/Library/Input Methods/` và đăng ký cho tài khoản hiện tại. Không cần mật khẩu quản trị.
 2. Nếu thấy **Cần thêm nguồn nhập**, chọn **Mở Bàn phím… → Nhập văn bản → Sửa → +**. Tìm **NhipKey** trong nhóm **Tiếng Việt**, rồi chọn **Thêm**. Nếu NhipKey chưa xuất hiện, hãy lưu công việc và đăng xuất rồi đăng nhập lại.
-3. Chọn **NhipKey** trên menu nguồn nhập và chọn **Telex** hoặc **VNI**. Nếu ứng dụng đang mở vẫn hiện phím gốc, chọn lại NhipKey và mở lại ứng dụng sau khi lưu. Các tuỳ chọn gõ thử trong Studio chỉ ảnh hưởng đến cửa sổ đó.
+3. Chọn **NhipKey** trên menu nguồn nhập và chọn **Telex** hoặc **VNI**. Nếu ứng dụng đang mở vẫn hiện phím gốc, chọn lại NhipKey và mở lại ứng dụng sau khi lưu. Bộ chọn chế độ và kiểu gõ trong Studio chỉ điều khiển phần gõ thử.
 
 Để **cập nhật**, thoát Studio cũ, mở Studio trong bản tải mới rồi bấm **Cập nhật bộ gõ**. Đăng xuất và đăng nhập lại nếu macOS vẫn giữ phiên bản cũ.
 
@@ -39,8 +56,7 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 
 ### Khi đang viết
 
-- **Delete** hoàn tác từng phím gốc. Với `as` → **á**, nhấn Delete một lần để trở về **a**.
-- **Esc** chốt nguyên văn từ đang gõ.
+- **Delete** hoàn tác từng phím gốc. Trong chế độ Thuần Việt, với `as` → **á**, nhấn Delete một lần để trở về **a**.
 - **Dấu kiểu mới** chuyển giữa **hòa, thủy** và **hoà, thuỷ**.
 - **Khôi phục từ sai cấu trúc** trả lại chuỗi gốc khi kết thúc một từ không khớp quy tắc âm tiết. Tắt mục này nếu hay viết tên riêng hoặc từ mượn.
 
@@ -52,6 +68,10 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 **Gỡ bộ gõ** bằng cách chọn ABC rồi bấm **Gỡ…** trong Studio. Xác nhận đưa bộ gõ vào Thùng rác. Nếu macOS vẫn đang dùng NhipKey, hãy bỏ nó khỏi danh sách nguồn nhập trước khi thử lại. Studio và tuỳ chọn cá nhân được giữ lại.
 
 ## Đã thử trên Mac
+
+Ở **v0.4.0**, đã thử trên Apple Silicon với TextEdit (câu song ngữ, email, Shift + Space, Esc), Chrome (ô văn bản và vùng soạn thảo định dạng), VS Code (tên biến, từ khoá và chú thích) và Studio (Telex, VNI và từ điển cá nhân). Lúc đầu TextEdit và VS Code hiển thị phím gốc trong lượt nhập tự động. Lượt thử sau khi đặt lại tiêu điểm cho kết quả đúng.
+
+### Kết quả trước đây
 
 Bản 0.2.0 xử lý từng phím mới dựa trên phần từ đã gõ. Ví dụ, cả `ruouwj` và `ruou75` đều cho **rượu** khi phím dấu móc đến sau cả cụm nguyên âm.
 
@@ -65,9 +85,9 @@ Mỗi lượt gõ liên tục 162 phím, tương ứng ba lần câu “đườn
 
 ## Dữ liệu và giới hạn
 
-- [Bộ gõ](Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn và mã định danh ứng dụng có thiết lập riêng.
+- [Bộ gõ](Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn, mã định danh ứng dụng có thiết lập riêng và danh sách ngoại lệ do bạn tự nhập.
 - [Studio](Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép.
-- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Việc nhận dạng tiếng Anh dựa trên quy tắc, có thể sai với từ ngắn. Hiện chỉ xuất Unicode, chưa có macro hay chuyển mã văn bản cũ.
+- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ mới dùng [từ vựng chọn lọc và quy tắc cục bộ](Sources/Core/Bilingual.swift). Bộ gõ chỉ ghi nhớ loại ngôn ngữ của từ trước và trạng thái đường dẫn trong phiên nhập. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có macro hay chuyển mã văn bản cũ.
 
 ## Build tại máy
 

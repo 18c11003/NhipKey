@@ -62,7 +62,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         item.button?.title = label
         item.button?.font = .monospacedSystemFont(ofSize: 13, weight: .semibold)
         item.button?.setAccessibilityLabel("NhipKey " + label)
-        let layout = preferences.composer(in: frontID).layout.rawValue
+        let layout = preferences.composer(in: frontID).layout.rawValue + " · " + preferences.mode(in: frontID).title
         item.button?.toolTip = selected ? (english ? "NhipKey · Tiếng Anh" : "NhipKey · " + layout)
                                         : "Chọn NhipKey để gõ tiếng Việt"
     }
@@ -101,6 +101,11 @@ final class ModeBar: NSObject, NSMenuDelegate {
         add("Telex", #selector(telex(_:)), checked: composer.layout == .telex)
         add("VNI", #selector(vni(_:)), checked: composer.layout == .vni)
         menu.addItem(.separator())
+        add(TypingMode.vietnamese.title, #selector(vietnamese(_:)), checked: composer.mode == .vietnamese)
+        add(TypingMode.smart.title, #selector(smart(_:)), checked: composer.mode == .smart)
+        add(TypingMode.developer.title, #selector(developer(_:)), checked: composer.mode == .developer)
+        menu.addItem(.separator())
+        add("Giữ Fn để gõ tiếng Anh", #selector(holdFn(_:)), checked: preferences.holdFn)
         add("Ghi nhớ theo ứng dụng", #selector(memory(_:)), checked: preferences.remember)
         add("Phím tắt Ctrl + Shift", #selector(shortcut(_:)), checked: preferences.shortcutEnabled)
         add("Đặt dấu kiểu mới · hoà, thuỷ", #selector(modern(_:)), checked: composer.modern)
@@ -117,7 +122,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         sourceChanged()
     }
 
-    enum Action { case language, telex, vni, memory, shortcut, modern, restore, license }
+    enum Action { case vietnamese, smart, developer, holdFn, language, telex, vni, memory, shortcut, modern, restore, license }
 
     func perform(_ action: Action, in id: String?) {
         if action == .license {
@@ -128,6 +133,10 @@ final class ModeBar: NSObject, NSMenuDelegate {
         }
         active?.finishWord()
         switch action {
+        case .smart: preferences.setMode(.smart, in: id)
+        case .developer: preferences.setMode(.developer, in: id)
+        case .vietnamese: preferences.setMode(.vietnamese, in: id)
+        case .holdFn: preferences.toggleHoldFn()
         case .language: preferences.setEnglish(!preferences.english(in: id), in: id)
         case .telex: preferences.setLayout(.telex, in: id)
         case .vni: preferences.setLayout(.vni, in: id)
@@ -140,6 +149,10 @@ final class ModeBar: NSObject, NSMenuDelegate {
         refresh()
     }
 
+    @objc private func smart(_ sender: Any?) { perform(.smart, in: menuID) }
+    @objc private func developer(_ sender: Any?) { perform(.developer, in: menuID) }
+    @objc private func vietnamese(_ sender: Any?) { perform(.vietnamese, in: menuID) }
+    @objc private func holdFn(_ sender: Any?) { perform(.holdFn, in: menuID) }
     @objc private func language(_ sender: Any?) { perform(.language, in: menuID) }
     @objc private func telex(_ sender: Any?) { perform(.telex, in: menuID) }
     @objc private func vni(_ sender: Any?) { perform(.vni, in: menuID) }

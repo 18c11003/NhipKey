@@ -22,6 +22,8 @@ struct Composer {
     var layout: Layout = .telex
     var modern = false
     var restore = true
+    var mode: TypingMode = .vietnamese
+    var exceptions = Set<String>()
     static let limit = 32
 
     // Each row is indexed by tone: level, acute, grave, hook, tilde, dot.
@@ -81,8 +83,10 @@ struct Composer {
         return render(parse(raw), raw: raw, final: final)
     }
 
-    func render(_ state: Prefix, raw: String, final: Bool) -> String {
+    func render(_ state: Prefix, raw: String, final: Bool, context: WritingContext = .init(),
+                before boundary: Character? = nil) -> String {
         guard state.modified else { return raw }
+        if context.preserve(raw, composer: self, before: boundary) { return raw }
         var letters = state.letters
         let tone = state.tone
         // Both "uow" and "uwo" occur in everyday Telex.
@@ -217,15 +221,23 @@ struct Composer {
     func text(_ input: String) -> String {
         var result = ""
         var pending = ""
+        var context = WritingContext()
+        func flush(before boundary: Character?) {
+            let value = pending.isEmpty || pending.utf8.count > Self.limit ? pending :
+                render(parse(pending), raw: pending, final: true, context: context, before: boundary)
+            result += value
+            context.end(pending, rendered: value, before: boundary, mode: mode)
+            pending = ""
+        }
         for c in input {
-            if layout.accepts(c, continuing: !pending.isEmpty) {
+            if !context.literal && layout.accepts(c, continuing: !pending.isEmpty) {
                 pending.append(c)
             } else {
-                result += word(pending)
-                pending = ""
+                flush(before: c)
                 result.append(c)
             }
         }
-        return result + word(pending)
+        flush(before: nil)
+        return result
     }
 }
