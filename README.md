@@ -65,3 +65,7 @@ Script build hai app Universal trong `dist/`, ký ad hoc và kiểm tra chữ k�
 Nếu gặp lỗi, hãy gửi [một ví dụ tối giản](https://github.com/18c11003/NhipKey/issues/new/choose) kèm chuỗi phím, kết quả mong muốn, ứng dụng và phiên bản macOS. Dùng ví dụ giả lập, tránh đưa dữ liệu riêng tư vào issue công khai. Nếu bộ gõ giúp bạn viết tiếng Việt dễ hơn, hãy tặng dự án một ⭐.
 
 Cảm ơn [OpenKey của Mai Vũ Tuyên](https://github.com/tuyenvm/OpenKey) và [open-key.org](https://open-key.org/) đã gợi ý các tình huống sử dụng. NhipKey có bộ xử lý Swift độc lập và dùng [InputMethodKit](https://developer.apple.com/documentation/inputmethodkit) của Apple.
+
+## Giấy phép
+
+NhipKey được phát hành theo [GNU GPL phiên bản 3](LICENSE) (`GPL-3.0-only`), không kèm bảo hành trong phạm vi luật cho phép. Bạn có quyền sửa đổi và phân phối lại theo giấy phép này. Xem [thông báo bản quyền và nguồn tham khảo](NOTICE.txt). Mỗi ZIP do dự án phát hành kèm mã nguồn và script build trong thư mục `Source/`.

@@ -23,3 +23,7 @@ To remove it, switch to ABC, remove NhipKey from Input Sources, move the input m
 The input source keeps up to 32 keys in the active composition. Only settings and pass-through app IDs are stored in preferences. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
 
 Please [report a reproducible case](https://github.com/18c11003/NhipKey/issues/new/choose) using synthetic examples without personal information.
+
+## License
+
+[GNU GPL version 3 only](../LICENSE), without warranty to the extent permitted by law. See [copyright and credits](../NOTICE.txt). Each release ZIP includes the corresponding source and build scripts in `Source/`.

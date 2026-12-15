@@ -12,6 +12,7 @@
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSBackgroundOnly</key><true/>
     <key>CFBundleIconFile</key><string>NhipKey.icns</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 18c11003 and NhipKey contributors. GPL-3.0-only. No warranty.</string>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>InputMethodConnectionName</key><string>io.github.18c11003.inputmethod.NhipKey_Connection</string>
     <key>InputMethodServerControllerClass</key><string>NhipKeyController</string>

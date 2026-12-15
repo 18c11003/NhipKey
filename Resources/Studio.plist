@@ -11,6 +11,7 @@
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>CFBundleIconFile</key><string>NhipKey.icns</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>NSHumanReadableCopyright</key><string>© 2026 18c11003 and NhipKey contributors. GPL-3.0-only. No warranty.</string>
     <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>
 </plist>

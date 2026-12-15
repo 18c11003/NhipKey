@@ -1,3 +1,6 @@
+// Copyright (C) 2026 18c11003 and NhipKey contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
 import Cocoa
 import InputMethodKit
 
@@ -51,7 +54,15 @@ final class NhipKeyController: IMKInputController {
             let label = id.split(separator: ".").last.map(String.init) ?? id
             item("Gõ nguyên văn trong " + label, #selector(toggleDirect(_:)), direct(app))
         }
+        menu.addItem(.separator())
+        item("Bản quyền và giấy phép GPLv3…", #selector(license(_:)), false)
         return menu
+    }
+
+    @objc private func license(_ sender: Any?) {
+        if let url = Bundle.main.url(forResource: "NOTICE", withExtension: "txt") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     @objc private func telex(_ sender: Any?) { preferences.set(Layout.telex.rawValue, forKey: "layout") }

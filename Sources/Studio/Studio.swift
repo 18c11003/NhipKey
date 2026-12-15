@@ -1,3 +1,6 @@
+// Copyright (C) 2026 18c11003 and NhipKey contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
 import SwiftUI
 
 @main
@@ -8,7 +11,16 @@ struct NhipKeyStudio: App {
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
-        .commands { CommandGroup(replacing: .newItem) {} }
+        .commands {
+            CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .appInfo) {
+                Button("Bản quyền và giấy phép GPLv3…") {
+                    if let url = Bundle.main.url(forResource: "NOTICE", withExtension: "txt") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+        }
     }
 }
 

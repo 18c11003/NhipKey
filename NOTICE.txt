@@ -1,0 +1,17 @@
+NhipKey — Vietnamese input for macOS
+Copyright (C) 2026 18c11003 and NhipKey contributors
+
+NhipKey is free software. You may redistribute and modify it under
+version 3 of the GNU General Public License (GPL-3.0-only).
+It comes without warranty, including merchantability or fitness for
+a particular purpose, to the extent permitted by law. See LICENSE.
+
+The release ZIP includes the corresponding source and build scripts in
+Source/. Source for each release is also available under its version tag
+at https://github.com/18c11003/NhipKey/releases.
+
+NhipKey is an independent Swift implementation. The feature descriptions
+of OpenKey by Mai Vũ Tuyên informed the design. No OpenKey application
+code or artwork is included. NhipKey is unaffiliated with OpenKey.
+https://github.com/tuyenvm/OpenKey
+https://open-key.org/

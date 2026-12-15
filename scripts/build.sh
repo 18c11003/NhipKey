@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 18c11003 and NhipKey contributors
+# SPDX-License-Identifier: GPL-3.0-only
+
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .build/cache dist
@@ -12,6 +15,8 @@ bundle() {
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     cp "Resources/$target.plist" "$app/Contents/Info.plist"
     plutil -lint "$app/Contents/Info.plist"
+    cp LICENSE "$app/Contents/Resources/"
+    cat NOTICE.txt LICENSE > "$app/Contents/Resources/NOTICE.txt"
     cp "$work/NhipKey.icns" "$app/Contents/Resources/"
     if [[ "$target" == InputMethod ]]; then
         cp "$work/Menu.tiff" "$app/Contents/Resources/"

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 18c11003 and NhipKey contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
 import InputMethodKit
 
 final class InputSession {
