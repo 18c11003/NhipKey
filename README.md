@@ -19,7 +19,7 @@
 2. Chọn **ABC** trên thanh menu macOS. Tạm dừng bộ gõ khác để tránh xử lý hai lần.
 3. Chọn Telex hoặc VNI trong Studio rồi bấm **Ví dụ**. Sửa ô trên và xem kết quả ở ô dưới. **Sao chép** sẽ ghi kết quả vào clipboard.
 
-Bản 0.2.0 ký ad hoc, chưa có chữ ký Developer ID hoặc công chứng của Apple. macOS có thể chặn app tải từ mạng. Nếu gặp tình huống này, hãy [build tại máy](#build-tại-máy) sau khi kiểm tra mã nguồn. Giữ nguyên các cơ chế bảo vệ của macOS.
+Bản thử nghiệm ký ad hoc, chưa có chữ ký Developer ID hoặc công chứng của Apple. macOS có thể chặn app tải từ mạng. Nếu gặp tình huống này, hãy [build tại máy](#build-tại-máy) sau khi kiểm tra mã nguồn. Giữ nguyên các cơ chế bảo vệ của macOS.
 
 ## Dùng trong ứng dụng khác
 
@@ -29,10 +29,18 @@ Bản 0.2.0 ký ad hoc, chưa có chữ ký Developer ID hoặc công chứng c�
 
 Để **cập nhật**, thoát Studio cũ, mở Studio trong bản tải mới rồi bấm **Cập nhật bộ gõ**. Đăng xuất và đăng nhập lại nếu macOS vẫn giữ phiên bản cũ.
 
+### Chuyển nhanh giữa tiếng Việt và tiếng Anh
+
+Giữ **NhipKey** làm nguồn nhập, đặt con trỏ vào ô đang viết, nhấn **Ctrl + Shift** rồi thả cả hai phím. Nhấn lại để chuyển về. Với Telex, gõ `tieengs` sẽ ra **tiếng** khi thanh menu hiện **VI** và giữ nguyên **tieengs** khi hiện **EN**. Dùng thêm phím khác trong tổ hợp sẽ huỷ thao tác chuyển.
+
+Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiếng Việt hoặc đổi kiểu gõ. Chọn **Telex** hoặc **VNI** sẽ bật lại tiếng Việt. Bạn cũng có thể mở các tuỳ chọn này từ menu nguồn nhập macOS. Nếu thấy **–**, bấm vào đó rồi chọn **Chọn NhipKey**.
+
+**Ghi nhớ theo ứng dụng** mặc định bật. Ví dụ, chọn **EN** trong VS Code và **VI · Telex** trong Chrome. Mỗi lần quay lại, NhipKey dùng chế độ và kiểu gõ đã chọn riêng cho ứng dụng đó. Tắt mục này để dùng chung một thiết lập. Nếu có xung đột phím tắt, bỏ chọn **Phím tắt Ctrl + Shift**.
+
 ### Khi đang viết
 
 - **Delete** hoàn tác từng phím gốc. Với `as` → **á**, nhấn Delete một lần để trở về **a**.
-- **Esc** chốt nguyên văn từ đang gõ. Chọn **Gõ nguyên văn** trong menu để bỏ qua xử lý cho riêng ứng dụng hiện tại, chẳng hạn Terminal.
+- **Esc** chốt nguyên văn từ đang gõ.
 - **Dấu kiểu mới** chuyển giữa **hòa, thủy** và **hoà, thuỷ**.
 - **Khôi phục từ sai cấu trúc** trả lại chuỗi gốc khi kết thúc một từ không khớp quy tắc âm tiết. Tắt mục này nếu hay viết tên riêng hoặc từ mượn.
 
@@ -57,7 +65,7 @@ Mỗi lượt gõ liên tục 162 phím, tương ứng ba lần câu “đườn
 
 ## Dữ liệu và giới hạn
 
-- [Bộ gõ](Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. Các tuỳ chọn và mã định danh ứng dụng gõ nguyên văn lưu trong UserDefaults.
+- [Bộ gõ](Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn và mã định danh ứng dụng có thiết lập riêng.
 - [Studio](Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép.
 - Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Việc nhận dạng tiếng Anh dựa trên quy tắc, có thể sai với từ ngắn. Hiện chỉ xuất Unicode, chưa có macro hay chuyển mã văn bản cũ.
 

@@ -18,13 +18,21 @@ The preview is ad hoc signed and has not been notarized by Apple. macOS may bloc
 
 To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, click **Gỡ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
 
+## Switch languages in 0.3.0
+
+Keep **NhipKey** selected in macOS. In a text field, press **Control + Shift** and release both keys to switch between **VI** (Vietnamese) and **EN** (pass-through). Pressing another key during the chord cancels the switch.
+
+Click **VI** or **EN** in the menu bar to toggle Vietnamese or choose **Telex** or **VNI**. Picking a layout enables Vietnamese. Click **–** and choose **Chọn NhipKey** to return from another input source. The macOS input menu also lists these settings when NhipKey is active.
+
+**Ghi nhớ theo ứng dụng** remembers the language and layout for each app by default. Uncheck it to share one setting across apps. Uncheck **Phím tắt Ctrl + Shift** to disable the shortcut.
+
 ## Compatibility in 0.2.0
 
 On Apple Silicon, 162-key Telex and VNI runs produced the expected text in Chrome 159, VS Code 1.142 and Word 16.115.3 Search. VS Code and Word initially showed raw keys after setup. The runs succeeded after reopening VS Code and refocusing Word. The saved UTF-8 file matched exactly. Word was in View Only mode, so editing the document body remains unverified. Intel builds have not been run on hardware.
 
 ## Privacy and limitations
 
-The input source keeps up to 32 keys in the active composition. Only settings and pass-through app IDs are stored in preferences. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
+The input source keeps up to 32 keys in the active composition. Preferences store settings and app IDs for per-app choices. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
 
 Please [report a reproducible case](https://github.com/18c11003/NhipKey/issues/new/choose) using synthetic examples without personal information.
 

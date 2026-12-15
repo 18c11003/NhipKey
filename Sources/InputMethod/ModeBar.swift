@@ -1,0 +1,151 @@
+// Copyright (C) 2026 18c11003 and NhipKey contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
+import AppKit
+import Carbon
+
+/// The status menu and the macOS input menu use the same preferences and actions.
+final class ModeBar: NSObject, NSMenuDelegate {
+    static let shared = ModeBar()
+    let preferences = TypingPreferences()
+    private weak var active: NhipKeyController?
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private var frontID: String?
+    private var selected = false
+    private var menuID: String?
+
+    private override init() {
+        super.init()
+        let menu = NSMenu()
+        menu.delegate = self
+        item.menu = menu
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(frontChanged(_:)),
+            name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        let changed = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(sourceChanged(_:)),
+                                                            name: changed, object: nil)
+        frontChanged()
+        sourceChanged()
+    }
+
+    @objc private func sourceChanged(_ notification: Notification? = nil) {
+        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+              let value = TISGetInputSourceProperty(source, kTISPropertyBundleID) else {
+            selected = false
+            refresh()
+            return
+        }
+        selected = Unmanaged<CFString>.fromOpaque(value).takeUnretainedValue() as String == Bundle.main.bundleIdentifier
+        refresh()
+    }
+
+    @objc private func frontChanged(_ notification: Notification? = nil) {
+        let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        if id != Bundle.main.bundleIdentifier { frontID = id }
+        refresh()
+    }
+
+    func activate(_ controller: NhipKeyController) {
+        active = controller
+        if let id = controller.appID { frontID = id }
+        selected = true
+        refresh()
+    }
+
+    func deactivate(_ controller: NhipKeyController) {
+        if active === controller { active = nil }
+    }
+
+    private func refresh() {
+        let english = preferences.english(in: frontID)
+        let label = selected ? (english ? "EN" : "VI") : "–"
+        item.button?.title = label
+        item.button?.font = .monospacedSystemFont(ofSize: 13, weight: .semibold)
+        item.button?.setAccessibilityLabel("NhipKey " + label)
+        let layout = preferences.composer(in: frontID).layout.rawValue
+        item.button?.toolTip = selected ? (english ? "NhipKey · Tiếng Anh" : "NhipKey · " + layout)
+                                        : "Chọn NhipKey để gõ tiếng Việt"
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        frontChanged()
+        sourceChanged()
+        menuID = frontID
+        menu.removeAllItems()
+        if !selected {
+            menu.addItem(withTitle: "Chọn NhipKey", action: #selector(selectSource), keyEquivalent: "").target = self
+            return
+        }
+        let app = NSWorkspace.shared.frontmostApplication?.localizedName
+        let name = preferences.remember ? (app ?? "Ứng dụng hiện tại") : "Tất cả ứng dụng"
+        let header = "NhipKey · " + name
+        if #available(macOS 14.0, *) {
+            menu.addItem(.sectionHeader(title: header))
+        } else {
+            menu.addItem(withTitle: header, action: nil, keyEquivalent: "").isEnabled = false
+        }
+        populate(menu, for: menuID, target: self)
+    }
+
+    func populate(_ menu: NSMenu, for id: String?, target: AnyObject) {
+        let english = preferences.english(in: id)
+        let composer = preferences.composer(in: id)
+        func add(_ title: String, _ action: Selector, checked: Bool = false) {
+            let entry = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            entry.target = target
+            entry.state = checked ? .on : .off
+        }
+        let hint = preferences.shortcutEnabled ? "    ⌃⇧" : ""
+        add((english ? "Bật tiếng Việt" : "Tắt tiếng Việt") + hint, #selector(language(_:)))
+        menu.addItem(.separator())
+        add("Telex", #selector(telex(_:)), checked: composer.layout == .telex)
+        add("VNI", #selector(vni(_:)), checked: composer.layout == .vni)
+        menu.addItem(.separator())
+        add("Ghi nhớ theo ứng dụng", #selector(memory(_:)), checked: preferences.remember)
+        add("Phím tắt Ctrl + Shift", #selector(shortcut(_:)), checked: preferences.shortcutEnabled)
+        add("Đặt dấu kiểu mới · hoà, thuỷ", #selector(modern(_:)), checked: composer.modern)
+        add("Khôi phục từ sai cấu trúc", #selector(restore(_:)), checked: composer.restore)
+        menu.addItem(.separator())
+        add("Bản quyền và giấy phép GPLv3…", #selector(license(_:)))
+    }
+
+    @objc private func selectSource() {
+        guard let id = Bundle.main.bundleIdentifier else { return }
+        let filter = [kTISPropertyBundleID as String: id] as CFDictionary
+        let sources = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource]
+        if let source = sources?.first { TISSelectInputSource(source) }
+        sourceChanged()
+    }
+
+    enum Action { case language, telex, vni, memory, shortcut, modern, restore, license }
+
+    func perform(_ action: Action, in id: String?) {
+        if action == .license {
+            if let url = Bundle.main.url(forResource: "NOTICE", withExtension: "txt") {
+                NSWorkspace.shared.open(url)
+            }
+            return
+        }
+        active?.finishWord()
+        switch action {
+        case .language: preferences.setEnglish(!preferences.english(in: id), in: id)
+        case .telex: preferences.setLayout(.telex, in: id)
+        case .vni: preferences.setLayout(.vni, in: id)
+        case .memory: preferences.toggleMemory(in: id)
+        case .shortcut: preferences.toggleShortcut()
+        case .modern: preferences.toggleModern()
+        case .restore: preferences.toggleRestore()
+        case .license: break
+        }
+        refresh()
+    }
+
+    @objc private func language(_ sender: Any?) { perform(.language, in: menuID) }
+    @objc private func telex(_ sender: Any?) { perform(.telex, in: menuID) }
+    @objc private func vni(_ sender: Any?) { perform(.vni, in: menuID) }
+    @objc private func memory(_ sender: Any?) { perform(.memory, in: menuID) }
+    @objc private func shortcut(_ sender: Any?) { perform(.shortcut, in: menuID) }
+    @objc private func modern(_ sender: Any?) { perform(.modern, in: menuID) }
+    @objc private func restore(_ sender: Any?) { perform(.restore, in: menuID) }
+    @objc private func license(_ sender: Any?) { perform(.license, in: menuID) }
+}

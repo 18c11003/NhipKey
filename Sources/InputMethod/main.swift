@@ -11,4 +11,5 @@ guard let identifier = bundle.bundleIdentifier,
       let server = IMKServer(name: name, bundleIdentifier: identifier) else {
     fatalError("NhipKey must run from its input method bundle")
 }
+_ = ModeBar.shared
 withExtendedLifetime(server) { application.run() }

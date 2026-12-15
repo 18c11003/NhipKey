@@ -6,85 +6,77 @@ import InputMethodKit
 
 @objc(NhipKeyController)
 final class NhipKeyController: IMKInputController {
-    private let preferences = UserDefaults.standard
     private let session = InputSession()
-
-    // bundleIdentifier() crosses the IMK client boundary. Resolve it once
-    // per active client, never on the hot path for every keystroke.
-    private var appID: String?
+    private var chord = ControlShift()
+    private var bar: ModeBar { .shared }
+    private(set) var appID: String?
 
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
-        appID = client()?.bundleIdentifier()
+        chord = ControlShift()
+        appID = client()?.bundleIdentifier() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        bar.activate(self)
     }
 
-    private var settings: Composer {
-        Composer(layout: Layout(rawValue: preferences.string(forKey: "layout") ?? "") ?? .telex,
-                 modern: preferences.bool(forKey: "modern"),
-                 restore: !preferences.bool(forKey: "disableRestore"))
-    }
-
-    private var direct: Bool {
-        guard let id = appID else { return false }
-        return (preferences.stringArray(forKey: "directApps") ?? []).contains(id)
+    override func recognizedEvents(_ sender: Any!) -> Int {
+        Int(NSEvent.EventTypeMask([.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown]).rawValue)
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
-        guard let event, event.type == .keyDown, let input = client() else {
-            return false
+        guard let event, let input = client() else { return false }
+        if appID == nil {
+            appID = input.bundleIdentifier() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+            bar.activate(self)
         }
-        if appID == nil { appID = input.bundleIdentifier() }
-        return session.handle(event, client: input, settings: settings, direct: direct)
+        let prefs = bar.preferences
+        switch event.type {
+        case .flagsChanged:
+            // System shortcuts can consume a key before IMK gets it. Only
+            // compare the count of key-downs, without reading other keys.
+            let count = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
+            if chord.changed(event.modifierFlags, keyDownCount: count), prefs.shortcutEnabled {
+                bar.perform(.language, in: appID)
+            }
+            return false
+        case .keyDown:
+            chord.cancel()
+            return session.handle(event, client: input, settings: prefs.composer(in: appID),
+                                  direct: prefs.english(in: appID))
+        case .leftMouseDown, .rightMouseDown:
+            chord.cancel()
+            finishWord()
+            return false
+        default: return false
+        }
     }
 
-    override func commitComposition(_ sender: Any!) {
+    func finishWord() {
+        chord = ControlShift()
         session.commit(client())
     }
 
+    override func commitComposition(_ sender: Any!) { session.commit(client()) }
+
     override func deactivateServer(_ sender: Any!) {
-        commitComposition(sender)
+        finishWord()
+        bar.deactivate(self)
         appID = nil
         super.deactivateServer(sender)
     }
 
     override func menu() -> NSMenu! {
         let menu = NSMenu()
-        let options = settings
-        func item(_ title: String, _ action: Selector, _ selected: Bool) {
-            let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
-            entry.state = selected ? .on : .off
-            entry.target = self
-            menu.addItem(entry)
-        }
-        item("Telex", #selector(telex(_:)), options.layout == .telex)
-        item("VNI", #selector(vni(_:)), options.layout == .vni)
-        menu.addItem(.separator())
-        item("Đặt dấu kiểu mới · hoà, thuỷ", #selector(modern(_:)), options.modern)
-        item("Khôi phục từ sai cấu trúc", #selector(restore(_:)), options.restore)
-        if let id = appID {
-            let label = id.split(separator: ".").last.map(String.init) ?? id
-            item("Gõ nguyên văn trong " + label, #selector(toggleDirect(_:)), direct)
-        }
-        menu.addItem(.separator())
-        item("Bản quyền và giấy phép GPLv3…", #selector(license(_:)), false)
+        bar.populate(menu, for: appID, target: self)
         return menu
     }
 
-    @objc private func license(_ sender: Any?) {
-        if let url = Bundle.main.url(forResource: "NOTICE", withExtension: "txt") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    @objc private func telex(_ sender: Any?) { preferences.set(Layout.telex.rawValue, forKey: "layout") }
-    @objc private func vni(_ sender: Any?) { preferences.set(Layout.vni.rawValue, forKey: "layout") }
-    @objc private func modern(_ sender: Any?) { preferences.set(!settings.modern, forKey: "modern") }
-    @objc private func restore(_ sender: Any?) { preferences.set(settings.restore, forKey: "disableRestore") }
-
-    @objc private func toggleDirect(_ sender: Any?) {
-        guard let id = appID else { return }
-        var apps = Set(preferences.stringArray(forKey: "directApps") ?? [])
-        if !apps.insert(id).inserted { apps.remove(id) }
-        preferences.set(apps.sorted(), forKey: "directApps")
-    }
+    // IMK dispatches menu commands to the active input controller.
+    @objc private func language(_ sender: Any?) { bar.perform(.language, in: appID) }
+    @objc private func telex(_ sender: Any?) { bar.perform(.telex, in: appID) }
+    @objc private func vni(_ sender: Any?) { bar.perform(.vni, in: appID) }
+    @objc private func memory(_ sender: Any?) { bar.perform(.memory, in: appID) }
+    @objc private func shortcut(_ sender: Any?) { bar.perform(.shortcut, in: appID) }
+    @objc private func modern(_ sender: Any?) { bar.perform(.modern, in: appID) }
+    @objc private func restore(_ sender: Any?) { bar.perform(.restore, in: appID) }
+    @objc private func license(_ sender: Any?) { bar.perform(.license, in: appID) }
 }

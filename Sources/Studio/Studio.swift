@@ -88,7 +88,7 @@ struct StudioView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("Phím gốc").font(.headline)
-                    Text("·  Chọn bàn phím ABC để thử").foregroundColor(.secondary)
+                    Text("·  Chọn ABC hoặc EN để thử").foregroundColor(.secondary)
                     Spacer()
                     Button("Ví dụ") { model.input = model.layout.sample }
                     Button("Xoá") { model.input = ""; editing = true }.disabled(model.input.isEmpty)
@@ -143,7 +143,8 @@ struct StudioView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.installed ? (model.enabled ? "Đã bật nguồn nhập" : "Cần thêm nguồn nhập") : "Bộ gõ cho macOS").font(.headline)
-                    Text("Tuỳ chọn gõ thử chỉ áp dụng cho Studio.").font(.caption).foregroundColor(.secondary)
+                    Text(model.enabled ? "NhipKey · Ctrl + Shift để đổi VI / EN" : "Tuỳ chọn gõ thử chỉ áp dụng cho Studio.")
+                        .font(.caption).foregroundColor(.secondary)
                 }
                 Spacer()
                 if model.installed {
