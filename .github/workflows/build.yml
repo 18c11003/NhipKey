@@ -1,14 +1,41 @@
 name: macOS build
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS build host
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-15
+        default: macos-15-intel
+        required: true
+      revision:
+        description: Optional full commit SHA to rebuild with this workflow
+        type: string
+        required: false
+
 permissions:
   contents: read
+
 jobs:
   universal:
-    runs-on: macos-15
+    # Avoid the ARM queue for normal builds. Both hosts cross-compile both slices.
+    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || 'macos-15-intel' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
+      - name: Verify checked-out revision
+        env:
+          EXPECTED_SHA: ${{ inputs.revision || github.sha }}
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "Building $revision on $RUNNER_ARCH"
+          test "$revision" = "$EXPECTED_SHA"
       - name: Build, verify and package the universal installer
         run: ./scripts/package.sh
