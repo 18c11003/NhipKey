@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 "use strict";
 const $ = id => document.getElementById(id);
-const lessons = [
+const lessons = [];
+const intro = [
   ["Hàng cơ sở", "Đặt tay trái trên A S D F, tay phải trên J K L ;. Giữ cổ tay thoải mái.", "asdf jkl; asdf jkl;"],
   ["Đổi tay", "Giữ hai ngón trỏ ở F và J, vươn tới G và H.", "fj dk sl a; fg jh gh"],
   ["Hàng trên", "Vươn lên từ hàng cơ sở, sau đó trở về vị trí cũ.", "qwer uiop ty yt qwerty uiop"],
@@ -27,7 +28,7 @@ const races = {
 };
 const fingers = ["út trái","áp út trái","giữa trái","trỏ trái","cái trái","cái phải","trỏ phải","giữa phải","áp út phải","út phải"];
 const groups = ["1qaz","2wsx","3edc","45rtfgvb","left","right","67yuhjnm","8ik,","9ol.","0p;/=-'[]"];
-const shifted = {"!":"1","?":"/","(":"9",")":"0","{":"[","}":"]","_":"-","+":"=",">":".",":":";"};
+const shifted = {"@":"2","#":"3","$":"4","%":"5","^":"6","&":"7","*":"8",'"':"'","!":"1","?":"/","(":"9",")":"0","{":"[","}":"]","_":"-","+":"=",">":".",":":";"};
 const baseKey = c => shifted[c] || c.toLowerCase();
 const fingerOf = c => groups.findIndex((keys,i) => i !== 4 && i !== 5 && keys.includes(baseKey(c)));
 let round = null, tick = null;
@@ -71,6 +72,7 @@ function drawKeys(error) {
   const c = round.text[round.pos];
   const n = c === " " ? (fingerOf(round.text[round.pos-1] || "f") < 5 ? 5 : 4) : fingerOf(c);
   const shift = c !== baseKey(c);
+  lightHands(n,shift);
   const key = c === " " ? groups[n] : baseKey(c);
   for (const [id,b] of buttons) {
     b.classList.toggle("on",id === key || (shift && id === (n < 5 ? "shiftR" : "shiftL")));
@@ -89,14 +91,10 @@ function drawKeys(error) {
   $("target").replaceChildren(done,cursor,round.text.slice(round.pos+1));
 }
 
-function raceText() {
-  const pool = races[$("mode").value];
-  return pool[Math.floor(Math.random()*pool.length)] + " ";
-}
-
 function startRound(text,label,seconds=0) {
   clearInterval(tick);
   round = {text,label,seconds,pos:0,hits:0,tries:0,began:null,errors:new Map(),finished:false};
+  $("hands").hidden = false;
   $("exercise").hidden = false;
   $("complete").hidden = true;
   $("keyboard").hidden = false;
@@ -137,6 +135,7 @@ function press(char) {
   r.tries++;
   const expected = r.text[r.pos];
   const correct = char === expected;
+  countKey(expected,correct);
   if (correct) {
     r.hits++;
     if (++r.pos === r.text.length) {
@@ -155,6 +154,7 @@ function finish() {
   clearInterval(tick);
   r.finished = true;
   const result = metrics();
+  $("hands").hidden = true;
   $("exercise").hidden = true;
   $("keyboard").hidden = true;
   $("hint").hidden = true;

@@ -4,25 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Luyện gõ 10 ngón, ôn Flashcard, tra 5.000 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
+<meta name="description" content="Nghe chép tiếng Anh, luyện gõ 10 ngón, ôn Flashcard, tra 10.000 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Language Master · NhipKey</title>
+<title>Fluent Typing · NhipKey</title>
 <link rel="stylesheet" href="learn.css">
 <script defer src="words.js"></script>
 <script defer src="lexicon.js"></script>
+<script defer src="extended.js"></script>
+<script defer src="cefrj.js"></script>
+<script defer src="octanove.js"></script>
 <script defer src="practice.js"></script>
+<script defer src="academy.js"></script>
+<script defer src="dictionary.js"></script>
+<script defer src="listening.js"></script>
+<script defer src="coach.js"></script>
+<script defer src="battle.js"></script>
 <script defer src="memory.js"></script>
 <script defer src="learn.js"></script>
+<link rel="stylesheet" href="fluent.css">
 </head>
 <body>
 <header>
-  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Language Master</span></div>
+  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Fluent Typing</span></div>
   <button id="streak" title="Xem thử thách hôm nay"></button>
   <div class="web"><a href="../">Gõ thử</a><a href="https://github.com/18c11003/NhipKey" class="star">☆ Star trên GitHub</a></div>
 </header>
 <nav aria-label="Bài học">
   <button data-page="master">10 ngón</button>
+  <button data-page="listen">Luyện nghe</button>
   <button data-page="dict">Từ điển</button>
   <button data-page="cards">Flashcard</button>
   <button data-page="today">Hôm nay</button>
@@ -31,15 +41,53 @@
   <button data-page="stats">Tiến bộ</button>
 </nav>
 <main>
+<button id="remindBanner" hidden>Đến giờ luyện tập · Mở kế hoạch học →</button>
+<section id="listen" hidden>
+  <div class="row">
+    <h1>Nghe <em>và gõ</em></h1>
+    <select id="kind" aria-label="Kiểu bài nghe"><option value="sentence">Nghe câu</option><option value="word">Nghe từ</option><option value="saved">★ Từ đã lưu</option></select>
+  </div>
+  <div class="card soundCard">
+    <div class="row"><div class="eyebrow">NGHE CHÉP · ENGLISH</div>
+      <div class="controls">
+        <select id="accent" aria-label="Giọng đọc"><option value="en-US">Mỹ · US</option><option value="en-GB">Anh · UK</option></select>
+        <select id="rate" aria-label="Tốc độ đọc"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+      </div>
+    </div>
+    <div class="player">
+      <svg viewBox="0 0 200 80" aria-hidden="true"><path d="M4 37v6m10-14v22m10-17v12m10-21v30m10-44v58m10-40v22m10-32v42m10-25v8m10-18v28m10-48v68m10-60v52m10-42v32m10-28v24m10-36v48m10-56v64m10-48v32m10-22v12m10-17v22m10-16v10m10-8v6"/></svg>
+      <button id="hear" aria-label="Nghe lại">▶</button>
+      <svg viewBox="0 0 200 80" aria-hidden="true"><path d="M4 37v6m10-14v22m10-17v12m10-21v30m10-44v58m10-40v22m10-32v42m10-25v8m10-18v28m10-48v68m10-60v52m10-42v32m10-28v24m10-36v48m10-56v64m10-48v32m10-22v12m10-17v22m10-16v10m10-8v6"/></svg>
+    </div>
+    <p id="clue" role="status"></p>
+  </div>
+  <div class="card">
+    <textarea id="answer" maxlength="350" rows="3" placeholder="Gõ những gì bạn nghe được…" aria-label="Câu trả lời" autocapitalize="off" spellcheck="false" autocorrect="off"></textarea>
+    <div class="row">
+      <div class="controls"><button id="giveHint">Gợi ý</button><button id="reveal">Xem đáp án</button><button id="nextAudio">Đổi bài</button></div>
+      <button class="primary" id="grade">Kiểm tra ↵</button>
+    </div>
+    <div id="dictResult" aria-live="polite"></div>
+  </div>
+  <p class="small">Shift + Enter nghe lại · Enter chấm bài · Từ sai hoặc thiếu có trong từ điển sẽ được đưa vào thẻ đến hạn. Chọn ABC hoặc EN.</p>
+</section>
 <section id="master" hidden>
-  <div class="row"><h1>Luyện gõ <em>10 ngón</em></h1><select id="lesson" aria-label="Chọn bài"></select></div>
-  <p id="objective"></p>
+  <div class="row"><h1>Luyện gõ <em>10 ngón</em></h1><div class="controls"><select id="track" aria-label="Chặng học"></select><select id="lesson" aria-label="Chọn bài"></select></div></div>
+  <div class="row"><p id="objective"></p><span id="pace"></span></div>
 </section>
 <section id="race" hidden>
   <div class="row"><h1>Đua <em>tốc độ</em></h1>
     <div class="controls"><select id="mode" aria-label="Ngôn ngữ"><option>Telex</option><option>VNI</option><option>English</option><option>Code</option></select>
       <select id="seconds" aria-label="Thời lượng"><option value="15">15 giây</option><option value="30">30 giây</option><option value="60" selected>60 giây</option><option value="120">120 giây</option></select>
     </div>
+  </div>
+  <div class="card battle">
+    <div class="row"><strong id="opponent"></strong><div class="controls"><button id="dayBattle">Đề hôm nay</button><button id="newBattle">Đề mới</button></div></div>
+    <details><summary>Thi với bạn bè · Tạo hoặc nhập liên kết</summary>
+      <div class="controls"><input id="invite" aria-label="Liên kết thi đấu" readonly><button id="copyBattle">Sao chép</button></div>
+      <div class="controls"><input id="joinCode" aria-label="Mã mời" placeholder="Dán liên kết hoặc mã đề"><button id="join">Vào thi</button></div>
+      <p class="small">Liên kết sau khi thi có cả điểm để đối chiếu. Điểm do người chơi tự chia sẻ.</p>
+    </details>
   </div>
   <p>Đồng hồ bắt đầu từ phím đầu tiên. Gõ đúng phím để đi tiếp, lỗi vẫn tính vào độ chính xác.</p>
 </section>
@@ -72,25 +120,44 @@
       <input id="entry" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" placeholder="Bấm vào đây và bắt đầu gõ…" aria-label="Gõ bài tập">
       <button id="reset">Làm lại</button>
     </div>
-    <div class="row guidance"><strong id="finger"></strong><span id="feedback" role="status"></span></div>
+    <div class="row guidance"><strong id="finger"></strong><span id="feedback" role="status"></span><label><input type="checkbox" id="blind"> Ẩn bàn phím</label></div>
   </div>
   <div id="complete" class="card" hidden>
     <div class="eyebrow" id="finishLabel"></div><h2 id="summary"></h2><p id="detail"></p>
-    <div class="controls"><button id="next" class="primary">Bài tiếp →</button><button id="retry">Luyện lại</button><button class="share">Tải ảnh PNG</button><button id="weak" hidden>Luyện phím hay sai</button></div>
+    <div class="controls"><button id="next" class="primary">Bài tiếp →</button><button id="retry">Luyện lại</button><button class="share">Tải ảnh PNG</button><button id="copyScore" hidden>Mời bạn thi</button><button id="weak" hidden>Luyện phím hay sai</button></div>
   </div>
+  <div id="hands" aria-hidden="true"></div>
   <div id="keyboard" aria-label="Bàn phím QWERTY"></div>
   <p class="small" id="hint">Đặt hai ngón trỏ lên F và J. Chọn ABC hoặc EN để gõ phím gốc. Có thể chạm các phím trên hình để luyện.</p>
 </section>
 <section id="dict" hidden>
   <div class="row"><h1>Từ điển <em>Anh–Việt</em></h1><span id="total"></span></div>
-  <div class="controls"><input type="search" id="search" placeholder="Tìm trong 5.000 từ · keyboard, bàn phím…" aria-label="Tìm từ" autocomplete="off" spellcheck="false"><select id="topic" aria-label="Chủ đề"></select></div>
+  <div class="controls"><input type="search" id="search" placeholder="Tìm trong 10.000 từ · keyboard, bàn phím…" aria-label="Tìm từ" autocomplete="off" spellcheck="false"><select id="topic" aria-label="Chủ đề"></select></div>
+  <div class="controls" id="recent"></div>
   <div class="split"><div class="results"><div id="list" class="card" aria-label="Danh sách từ"></div>
     <div class="row" id="pager" hidden><button id="prevPage" aria-label="Trang trước">←</button><span id="pageNo"></span><button id="nextPage" aria-label="Trang sau">→</button></div></div><article class="card" id="definition"></article></div>
+  <details class="card"><summary>Từ đã lưu · Nhập, xuất và lịch sử tra từ</summary>
+    <div class="controls"><label>Nhập CSV hoặc JSON <input type="file" id="importFile" accept=".json,.csv"></label><button id="csv">Xuất CSV</button><button id="json">Xuất JSON</button></div>
+    <p id="listStatus" role="status"></p>
+    <label><input type="checkbox" id="saveLookups"> Nhớ 12 từ chọn gần nhất trên thiết bị. Tắt để xoá lịch sử.</label>
+    <p class="small">Cấp độ theo từ loại của CEFR-J và Octanove khi có dữ liệu. Nhập CSV một cột hoặc mảng JSON các từ tiếng Anh trong bộ.</p>
+  </details>
 </section>
 <section id="stats" hidden>
   <div class="row"><h1>Tiến bộ <em>của bạn</em></h1><button class="share">Tải ảnh PNG</button></div>
+  <div class="card coach">
+    <div class="row"><h3>Kế hoạch hôm nay</h3><strong id="xp"></strong></div>
+    <div class="row"><strong id="minutes"></strong><select id="goal" aria-label="Mục tiêu mỗi ngày"><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option></select></div>
+    <progress id="goalBar" aria-label="Tiến độ hôm nay"></progress>
+    <p id="notes"></p><strong id="badges"></strong><div id="plan" class="controls"></div>
+    <details><summary>Nhắc học khi đang mở Fluent Typing</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
+  </div>
   <div id="calendar" class="card"></div>
   <div id="totals"></div>
+  <div class="card"><div class="row"><h3>Tốc độ trung bình · WPM</h3><select id="span" aria-label="Khoảng thời gian"><option value="7">7 ngày</option><option value="30">30 ngày</option></select></div>
+    <div id="trend"></div><p class="small">Dựa trên 100 lượt gần nhất, bỏ lượt dưới 5 giây.</p>
+  </div>
+  <div class="card"><h3>Độ chính xác từng phím</h3><div id="heat"></div><p id="fingerAdvice"></p></div>
   <div class="card"><h3>Lượt gõ gần đây</h3><div id="history"></div></div>
   <p class="small">WPM quy đổi 5 phím đúng thành một từ. Độ chính xác bằng số phím đúng chia cho tổng lần thử. Kết quả dùng phím ảo hoặc bàn phím thật chỉ để tự luyện.</p>
   <button id="erase">Xoá tiến bộ và từ đã lưu…</button>

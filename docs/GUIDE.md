@@ -2,13 +2,27 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
-## Language Master
+## Fluent Typing
 
-Mở **Language Master** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+Mở **Fluent Typing** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+### Nghe và gõ
+
+Chọn **Luyện nghe** rồi chọn nghe câu, từ hoặc danh sách đã lưu. Có 205 câu và 10.000 từ. Chọn giọng UK hoặc US và tốc độ 0,5×, 0,75×, 1× hoặc 1,25×. Bấm ▶ để nghe, **Shift + Enter** để phát lại và **Enter** để chấm. Cần giọng tiếng Anh cục bộ tương ứng. Nếu trình duyệt thiếu giọng, thử Studio trên Mac.
+
+**Gợi ý** hiện chữ cái đầu. **Xem đáp án** bỏ qua lượt chấm. Điểm tính theo số từ cần thêm, xoá hoặc thay thế, bỏ qua chữ hoa và hầu hết dấu câu. Từ còn thiếu hoặc gõ sai có trong từ điển sẽ được lưu và đưa về lịch ôn ngay. Bấm **Ôn lỗi nghe** để mở bộ thẻ đến hạn. Nội dung câu trả lời không được lưu.
+
+### Kế hoạch và thi đấu
+
+Trong **Tiến bộ**, đặt mục tiêu 5, 10, 15 hoặc 30 phút. Xem độ chính xác theo phím, bài luyện riêng và tốc độ trong 7 hoặc 30 ngày. Nhắc học chỉ hoạt động khi trang học đang mở. Trong **10 ngón**, chọn một trong 7 nhóm với tổng cộng 100 bài. Bật **Ẩn bàn phím** để tập nhớ vị trí phím.
+
+Trong **Thử thách**, gửi liên kết trước khi thi để chia sẻ đề hoặc sau khi kết thúc để kèm điểm. Mở liên kết trên web hoặc dán vào ô nhập mã trong Studio. Mã chứa đề, chế độ, thời lượng và có thể kèm số phím đúng cùng độ chính xác. Điểm do người chơi chia sẻ, không qua xác minh máy chủ.
 
 ### Từ điển và Flashcard
 
-Tra 5.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
+Lọc theo chủ đề hoặc trình độ. Có 3.669 mục kèm ví dụ và 5.655 mục khớp nhãn từ A1 đến C2 theo từ loại. Nhãn gắn với từ tiếng Anh, có thể khác nghĩa đang hiển thị. Mở phần **Từ đã lưu** để bật lịch sử 12 từ gần nhất hoặc chuyển danh sách từ bằng CSV một cột không tiêu đề hoặc mảng JSON, tối đa 500 KB. Khi nhập, ứng dụng gộp các từ đã biết vào danh sách, bỏ qua từ ngoài bộ và bản trùng. Tệp chỉ chứa từ tiếng Anh, lịch ôn vẫn ở thiết bị cũ.
+
+Tra 10.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
 
 | Sau khi lật thẻ | Lần đầu | Lần sau |
 | --- | --- | --- |
@@ -27,7 +41,7 @@ Trong **Hôm nay**, gõ lần lượt năm từ theo mẫu. Tiến độ lưu sa
 
 - **10 ngón**. Chọn ABC hoặc EN, đặt tay ở hàng ASDF và JKL kèm phím chấm phẩy. Bấm vào ô nhập, gõ lần lượt các ký tự. Dùng ngón cái cho dấu cách ␣ và giữ Shift ở tay đối diện cho chữ hoa. Phím sai không làm con trỏ tiến lên. Cuối bài có thể luyện riêng tối đa 5 phím hay sai. Bài Telex và VNI chấm đúng chuỗi phím mẫu, kể cả vị trí đặt dấu. Các cách gõ tương đương có thể bị tính sai.
 - **Từ điển**. Tìm `keyboard`, `bàn phím` hoặc `ban phim`. Bấm UK hoặc US để nghe giọng có sẵn trên thiết bị. Một số trình duyệt thiếu giọng cục bộ. Giọng tổng hợp có thể đọc khác phiên âm, đặc biệt khi một từ có nhiều cách đọc.
-- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ từ gồm 300 mục minh hoạ bằng emoji và 4.700 mục mở rộng. Nút gõ cả câu chỉ xuất hiện khi có ví dụ. Một số ví dụ là cụm từ ngắn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
+- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ từ gồm 300 mục minh hoạ bằng emoji và 9.700 mục mở rộng. Nút gõ cả câu chỉ xuất hiện khi có ví dụ. Một số ví dụ là cụm từ ngắn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
 - **Thử thách**. Đồng hồ chạy từ phím đầu tiên. Gõ cả dấu cách cuối mỗi cụm để sang cụm kế tiếp. WPM bằng số phím đúng chia 5 rồi chia số phút, với thời gian tối thiểu một giây. Độ chính xác là tỷ lệ phím đúng trên số lần thử. Có thể dùng bàn phím ảo nên kết quả chỉ dùng để tự so sánh.
 - **Tiến bộ**. Trình duyệt và Studio lưu riêng danh sách từ, lịch ôn, ngày học, thử thách hiện tại, mã bài đã học và tối đa 100 kết quả. Không đồng bộ tài khoản, không lưu chuỗi phím gõ. Xoá dữ liệu trang web hoặc đóng cửa sổ riêng tư có thể làm mất tiến bộ. Dùng **Xoá tiến bộ và từ đã lưu** hai lần trong 5 giây để đặt lại trên thiết bị hiện tại. Ảnh PNG chỉ được xuất khi bạn yêu cầu.
 

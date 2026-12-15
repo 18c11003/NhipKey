@@ -2,6 +2,13 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.15.0 · Fluent Typing
+
+- Chrome trên macOS đã chạy 100 bài gõ bằng phím tự động, thi 15 giây, mở lại liên kết cùng đề, chấm nghe, nhập CSV, xuất JSON, ôn thẻ và chuyển dữ liệu cũ. Đã kiểm tra bố cục ở các chiều rộng từ 320 đến 1.280 px.
+- Đã kiểm tra 10.000 từ riêng biệt có nghĩa và hai trường IPA, 3.669 cặp ví dụ, 5.655 mục có nhãn trình độ và 205 câu nghe. Chưa thẩm định thủ công từng nghĩa hoặc phiên âm.
+- WebKit trên Apple Silicon đã khôi phục hồ sơ thử đủ 10.000 thẻ, mở hộp thoại xuất CSV và PNG. API giọng đọc báo đang phát trên Chrome và macOS. Chưa đánh giá âm thanh bằng tai.
+- Chưa thử bản này trên máy Intel, điện thoại thật, Word hay VS Code. Kết quả các bản cũ được ghi riêng bên dưới.
+
 ### v0.14.0 · Language Master
 
 - Đã kiểm tra 5.000 từ khác nhau có nghĩa và hai trường phiên âm, trong đó 2.509 mục có cặp ví dụ. Kiểm tra cấu trúc dữ liệu chưa thay thế việc thẩm định ngôn ngữ.

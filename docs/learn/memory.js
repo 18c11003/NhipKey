@@ -15,7 +15,9 @@ function restoreMemory(data) {
   state.days=[...new Set(days.filter(Number.isSafeInteger))].sort((a,b)=>a-b);
   const m=data.mission;
   if (m && Number.isInteger(m.day) && Array.isArray(m.done)) {
-    state.mission={day:m.day,done:dailyWords(m.day).map(w=>w[0]).filter(w=>m.done.includes(w))};
+    // Keep today's v0.14 set until the next local midnight.
+    const size=data.schema!==15 || m.size===5000 ? 5000 : words.length;
+    state.mission={day:m.day,size,done:dailyWords(m.day,size).map(w=>w[0]).filter(w=>m.done.includes(w))};
   }
   if (!Array.isArray(data.reviews)) return;
   for (const row of data.reviews) {
@@ -82,6 +84,7 @@ function rate(w,grade) {
   if (!days) due.setTime(due.getTime()+60000);
   else due.setDate(due.getDate()+days);
   schedule.set(w[0],[due.getTime(),days]);
+  award(3);
   markDay();
   save();
   showCards();
@@ -159,15 +162,15 @@ function renderCard(revealed) {
   $("reviewNote").textContent="Chọn một mức để hẹn lần ôn tiếp theo.";
 }
 
-// 997 is coprime to 5000, so each daily set contains five distinct words.
-function dailyWords(day) {
-  return Array.from({length:5},(_,i)=>words[((day*5+i)*997%words.length+words.length)%words.length]);
+// 997 is coprime to 10000, so each daily set contains five distinct words.
+function dailyWords(day,size=words.length) {
+  return Array.from({length:5},(_,i)=>words[((day*5+i)*997%size+size)%size]);
 }
 function daily(start=true) {
   const day=dayNumber();
   if (state.mission?.day!==day) state.mission={day,done:[]};
   const done=state.mission.done;
-  const set=dailyWords(day);
+  const set=dailyWords(day,state.mission.size);
   if (start || done.length===5) dailyWord=set.find(w=>!done.includes(w[0]));
   $("todayDate").textContent=formatDate(Date.now());
   const steps=element("div","","steps");
@@ -225,7 +228,7 @@ function setupMemory() {
       displayedDay=dayNumber();
       updateStreak();
       if (page==="today") begin();
-      if (page==="stats") renderCalendar();
+      if (page==="stats") stats();
     }
     if (page==="cards") {
       const due=dueWords(), count=due.length;

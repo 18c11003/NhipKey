@@ -114,13 +114,13 @@ struct SettingsView: View {
             Button { openWindow(id: "learn") } label: {
                 HStack {
                     Image(systemName: "graduationcap.fill")
-                    Text("Language Master").fontWeight(.semibold)
+                    Text("Fluent Typing").fontWeight(.semibold)
                     Spacer()
                     Image(systemName: "arrow.up.right")
                 }
                 .padding(.horizontal, 10).frame(height: 32).foregroundStyle(.white)
                 .background(brand.gradient, in: RoundedRectangle(cornerRadius: 9))
-            }.buttonStyle(.plain).accessibilityLabel("Language Master").help("Language Master (⇧⌘L)")
+            }.buttonStyle(.plain).accessibilityLabel("Fluent Typing").help("Fluent Typing (⇧⌘L)")
             ForEach(SectionPage.allCases, id: \.self) { page in
                 Button { model.page = page } label: {
                     HStack(spacing: 10) {
