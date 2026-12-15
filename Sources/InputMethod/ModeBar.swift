@@ -67,9 +67,10 @@ final class ModeBar: NSObject, NSMenuDelegate {
     private func refresh() {
         let english = preferences.english(in: frontID)
         let label = selected ? (english ? "EN" : "VI") : "–"
-        item.button?.title = label
+        let terminal = selected && preferences.terminalMode(in: frontID)
+        item.button?.title = terminal ? "> " + label : label
         item.button?.font = .monospacedSystemFont(ofSize: 13, weight: .semibold)
-        item.button?.setAccessibilityLabel("NhipKey " + label)
+        item.button?.setAccessibilityLabel((terminal ? "NhipKey Terminal " : "NhipKey ") + label)
         let layout = preferences.composer(in: frontID).layout.rawValue + " · " + preferences.mode(in: frontID).title
         item.button?.toolTip = selected ? (english ? "NhipKey · Tiếng Anh" : "NhipKey · " + layout)
                                         : "Chọn NhipKey để gõ tiếng Việt"
@@ -107,6 +108,11 @@ final class ModeBar: NSObject, NSMenuDelegate {
         let hint = preferences.shortcutEnabled ? "    " + preferences.shortcut.hint : ""
         add((english ? "Bật tiếng Việt" : "Tắt tiếng Việt") + hint, #selector(language(_:)))
         menu.addItem(.separator())
+        if let id, TypingPreferences.codeApps.contains(id) {
+            add("Terminal Mode · VS Code · tắt macro", #selector(terminal(_:)),
+                checked: preferences.terminalMode(in: id))
+            menu.addItem(.separator())
+        }
         add("Telex", #selector(telex(_:)), checked: composer.layout == .telex)
         add("VNI", #selector(vni(_:)), checked: composer.layout == .vni)
         menu.addItem(.separator())
@@ -148,7 +154,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         sourceChanged()
     }
 
-    enum Action { case vietnamese, smart, developer, holdFn, language, telex, vni, memory, shortcut, modern, restore, license }
+    enum Action { case terminal, vietnamese, smart, developer, holdFn, language, telex, vni, memory, shortcut, modern, restore, license }
 
     func perform(_ action: Action, in id: String?) {
         if action == .license {
@@ -159,6 +165,8 @@ final class ModeBar: NSObject, NSMenuDelegate {
         }
         active?.finishWord()
         switch action {
+        case .terminal:
+            if let id { preferences.setTerminalMode(!preferences.terminalMode(in: id), in: id) }
         case .smart: preferences.setMode(.smart, in: id)
         case .developer: preferences.setMode(.developer, in: id)
         case .vietnamese: preferences.setMode(.vietnamese, in: id)
@@ -175,6 +183,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         refresh()
     }
 
+    @objc private func terminal(_ sender: Any?) { perform(.terminal, in: menuID) }
     @objc private func smart(_ sender: Any?) { perform(.smart, in: menuID) }
     @objc private func developer(_ sender: Any?) { perform(.developer, in: menuID) }
     @objc private func vietnamese(_ sender: Any?) { perform(.vietnamese, in: menuID) }

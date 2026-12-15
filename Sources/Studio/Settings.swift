@@ -7,6 +7,7 @@ enum SectionPage: String, CaseIterable {
     case setup = "Bắt đầu"
     case general = "Cài đặt chung"
     case apps = "Ứng dụng"
+    case compatibility = "Tương thích"
     case shortcut = "Phím tắt"
     case macros = "Gõ tắt & macro"
     case dictionary = "Từ điển cá nhân"
@@ -16,6 +17,7 @@ enum SectionPage: String, CaseIterable {
     var style: (String, Color) {
         switch self {
         case .setup: return ("sparkles", .teal)
+        case .compatibility: return ("slider.horizontal.3", .cyan)
         case .apps: return ("square.grid.2x2.fill", .indigo)
         case .updates: return ("arrow.triangle.2.circlepath", .green)
         case .general: return ("gearshape.fill", .gray)
@@ -58,6 +60,7 @@ struct SettingsView: View {
                 switch model.page {
                 case .setup: SetupView(model: model)
                 case .apps: AppProfiles(model: model)
+                case .compatibility: CompatibilityView(model: model)
                 case .updates: UpdatesView(updater: model.updater)
                 case .general: general
                 case .shortcut: shortcuts

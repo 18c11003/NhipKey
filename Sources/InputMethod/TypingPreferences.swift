@@ -3,8 +3,32 @@
 
 import Foundation
 
+/// Chromium can expose the selection of the previous editing surface while
+/// the current marked range already belongs to a new word.
+enum TextClient {
+    case standard, chromium, word, spotlight
+
+    init(_ id: String?) {
+        switch id {
+        case "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.VSCode",
+             "com.microsoft.VSCodeInsiders": self = .chromium
+        case "com.microsoft.Word": self = .word
+        case "com.apple.Spotlight", "com.apple.campo": self = .spotlight
+        default: self = .standard
+        }
+    }
+}
+
 final class TypingPreferences {
     private let defaults: UserDefaults
+    static let codeApps: Set<String> = ["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
+    static var spotlightID: String {
+        if #available(macOS 27.0, *) { return "com.apple.campo" }
+        return "com.apple.Spotlight"
+    }
+    // The presence of an entry enables the user-selected terminal profile.
+    // Its VI/EN state is separate from the base language of the editor.
+    private var terminalEnglish: [String: Bool]
     private var englishApps: Set<String>
     private var modes: [String: String]
     private var sharedMode: TypingMode
@@ -21,7 +45,7 @@ final class TypingPreferences {
     private var layouts: [String: String]
     private(set) var remember: Bool
     private(set) var shortcutEnabled: Bool
-    static let guardedApps: Set<String> = ["com.apple.Spotlight", "com.apple.Terminal",
+    static let guardedApps: Set<String> = ["com.apple.Spotlight", "com.apple.campo", "com.apple.Terminal",
                                            "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.Word",
                                            "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
     private var guardedOverrides: [String: Bool]
@@ -32,6 +56,8 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        terminalEnglish = (defaults.dictionary(forKey: "terminalEnglish") as? [String: Bool] ?? [:])
+            .filter { Self.codeApps.contains($0.key) }
         guardedOverrides = defaults.dictionary(forKey: "guardedApps") as? [String: Bool] ?? [:]
         macroExclusions = Set(defaults.stringArray(forKey: "macroExclusions") ?? [])
         shortcut = SwitchShortcut.read(defaults)
@@ -83,20 +109,42 @@ final class TypingPreferences {
         defaults.set(!holdFn, forKey: "disableHoldFn")
     }
 
+    func terminalMode(in id: String?) -> Bool {
+        guard let id else { return false }
+        return terminalEnglish[id] != nil
+    }
+
+    func setTerminalMode(_ enabled: Bool, in id: String) {
+        guard Self.codeApps.contains(id), enabled != terminalMode(in: id) else { return }
+        terminalEnglish[id] = enabled ? true : nil
+        defaults.set(terminalEnglish, forKey: "terminalEnglish")
+    }
+
     func english(in id: String?) -> Bool {
+        if let id, let override = terminalEnglish[id] { return override }
+        return baseEnglish(in: id)
+    }
+
+    func baseEnglish(in id: String?) -> Bool {
         guard remember, let id else { return globalEnglish }
         if TypingMode.terminals.contains(id), modes[id] == nil, layouts[id] == nil { return true }
         return englishApps.contains(id)
     }
 
     func macros(in id: String?) -> [String: TextMacro] {
-        guard !macros.isEmpty, let id, id != KeyboardOptions.studioID,
-              !TypingMode.terminals.contains(id), !macroExclusions.contains(id) else { return [:] }
+        guard !macros.isEmpty, let id, !terminalMode(in: id), allowsMacros(in: id) else { return [:] }
         return macros
     }
 
     var configuredApps: Set<String> {
-        englishApps.union(modes.keys).union(layouts.keys).union(guardedOverrides.keys).union(macroExclusions)
+        englishApps.union(modes.keys).union(layouts.keys).union(guardedOverrides.keys).union(macroExclusions).union(terminalEnglish.keys)
+    }
+
+    func guardOverride(in id: String) -> Bool? { guardedOverrides[id] }
+
+    func setGuardOverride(_ value: Bool?, in id: String) {
+        guardedOverrides[id] = value
+        defaults.set(guardedOverrides, forKey: "guardedApps")
     }
 
     func guardComposition(in id: String?) -> Bool {
@@ -122,6 +170,7 @@ final class TypingPreferences {
     }
 
     func resetProfile(_ id: String) {
+        setTerminalMode(false, in: id)
         englishApps.remove(id)
         modes.removeValue(forKey: id)
         layouts.removeValue(forKey: id)
@@ -149,6 +198,11 @@ final class TypingPreferences {
     }
 
     func setEnglish(_ value: Bool, in id: String?) {
+        if let id, terminalMode(in: id) {
+            terminalEnglish[id] = value
+            defaults.set(terminalEnglish, forKey: "terminalEnglish")
+            return
+        }
         if remember, let id {
             if !value, TypingMode.terminals.contains(id), modes[id] == nil {
                 modes[id] = TypingMode.developer.rawValue
@@ -174,7 +228,7 @@ final class TypingPreferences {
     }
 
     func toggleMemory(in id: String?) {
-        let english = english(in: id)
+        let english = baseEnglish(in: id)
         let layout = composer(in: id).layout
         let selectedMode = mode(in: id)
         remember.toggle()

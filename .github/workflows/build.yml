@@ -39,3 +39,5 @@ jobs:
           test "$revision" = "$EXPECTED_SHA"
       - name: Build, verify and package the universal installer
         run: ./scripts/package.sh
+      - name: Create and verify the first-install disk image
+        run: ./scripts/dmg.sh

@@ -1,10 +1,24 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.8.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/NhipKey-0.8.0-macOS.zip)
+[Tiếng Việt](../README.md) · [Download 0.9.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/NhipKey-0.9.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. No Accessibility or Input Monitoring permission is requested.
 
-## Ready for Everyone · 0.8.0
+## Terminal Mode · 0.9.0 preview
+
+Open the DMG or unzip the ZIP, then launch **NhipKey Studio**. In **Tương thích** (Compatibility), use the VI/EN buttons to switch languages per app. **Tự động** selects the recommended checks. **Cơ bản** reduces additional range checks. **Tăng cường** enables the app-specific checks.
+
+| Input surface | Tested on macOS 27.3 |
+| --- | --- |
+| VS Code integrated terminal | 300/300 lines matched in the final automated run (100 each in Telex, VNI and EN) |
+| VS Code editor | 20/20 automated editor ↔ terminal cycles matched |
+| Word Search | 60/60 automated examples matched |
+| Word document body | Unverified, View Only |
+| Spotlight | 100/100 automated query cycles matched |
+
+In VS Code, switch **Terminal Mode** on manually in the menu bar or Studio. It starts in `> EN` for commands and blocks macros even if you switch to `> VI` for Vietnamese. The mode applies to all VS Code windows, including the editor. Turn it off when returning to the editor to restore its prior language. It does not detect which pane has focus.
+
+## Getting started
 
 Start with **Bắt đầu**. Put Studio in `~/Applications` using **Đặt vào Applications** and reopen that copy. Install the input source with **Cài bộ gõ**, then click **Chọn NhipKey**. Check the TextEdit language and type `tieengs Vieetj` followed by Space in a new document.
 
@@ -14,7 +28,7 @@ In **Gõ thử**, choose a word below the result. **Luôn giữ nguyên** keeps 
 
 ## Try it first
 
-Unzip the release, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard only when you explicitly copy a result or report.
+Open the DMG or extract the ZIP, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard only when you explicitly copy a result or report.
 
 The preview is ad hoc signed and has not been notarized by Apple. macOS may block downloaded apps. To build from inspected source with Xcode Command Line Tools and Swift 5.9+, run `./scripts/build.sh` from the repository root. The two Universal apps appear in `dist/`.
 
@@ -44,7 +58,7 @@ Under **Phím tắt**, choose Control + Shift, Control + Option or Option + Shif
 
 Open **Gõ tắt & macro → Thử mẫu ghi chú → Lưu**. With VI active in TextEdit, type `ghc` then Space to insert the current local date, time and a line break. Create your own templates with **Thêm mới**. Use 2–32 ASCII letters for a case-insensitive trigger and up to 8,192 UTF-8 bytes for its content. The tokens `{{date}}`, `{{time}}` and `{{newline}}` expand once. You can disable the trailing space. Avoid storing secrets in local preferences.
 
-Type the trigger at the start of a composition session or after whitespace. Press Escape before Space to keep the original keys. Templates take precedence over personal dictionary entries. Expansion is disabled in EN, Studio, Terminal, iTerm2 and Ghostty. Use EN in embedded terminals. In the VS Code integrated terminal on 1.151.0, two automated VI runs lost the initial V in `Vieetj`. EN preserved the sample exactly.
+Type the trigger at the start of a composition session or after whitespace. Press Escape before Space to keep the original keys. Templates take precedence over personal dictionary entries. Expansion is disabled in EN, Studio, Terminal, iTerm2 and Ghostty. Use EN in embedded terminals. In the 0.8.0 preview, two automated VI runs in VS Code 1.151.0 lost the initial V in `Vieetj`. See the [compatibility report](COMPATIBILITY.md) for 0.9.0.
 
 On Apple Silicon, Chrome switched both ways with Control + Shift + V and expanded the date template only in VI. Escape, email and path samples stayed literal. A follow-up check of an edited greeting was interrupted by a window change. Physical input was reported to work in TextEdit while automated keystrokes stayed raw. Word, VS Code and Intel hardware were not retested for 0.6.0.
 

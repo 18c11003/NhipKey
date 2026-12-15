@@ -13,9 +13,26 @@ body:
     id: app
     attributes:
       label: macOS, NhipKey version, app
-      placeholder: macOS 15, NhipKey 0.8.0, TextEdit
+      placeholder: macOS 15, NhipKey 0.9.0, TextEdit
     validations:
       required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Vùng nhập / Input area
+      options:
+        - VS Code editor
+        - VS Code integrated terminal
+        - Word document
+        - Word Search
+        - Spotlight
+        - Browser
+        - Other
+  - type: input
+    id: mode
+    attributes:
+      label: VI/EN, Terminal Mode, kiểu gõ và cách thử
+      placeholder: VI, Terminal Mode off, Smart Bilingual, bàn phím thật
   - type: textarea
     id: repro
     attributes:

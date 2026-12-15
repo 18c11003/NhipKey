@@ -9,20 +9,16 @@ final class NhipKeyController: IMKInputController {
     private let session = InputSession()
     private var chord = ControlShift()
     private var bar: ModeBar { .shared }
-    private var deferredRanges = false
-    private var chrome = false
+    private var surface = TextClient.standard
     private(set) var appID: String? {
-        didSet {
-            chrome = appID == "com.google.Chrome" || appID == "com.google.Chrome.beta"
-            deferredRanges = chrome || appID == "com.microsoft.VSCode" || appID == "com.microsoft.VSCodeInsiders"
-        }
+        didSet { surface = TextClient(appID) }
     }
 
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
         chord = ControlShift()
         let nextID = client()?.bundleIdentifier() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-        if nextID != appID { session.reset() }
+        if nextID != appID || surface == .spotlight { session.reset() }
         appID = nextID
         bar.preferences.reloadExceptions()
         bar.activate(self)
@@ -62,7 +58,8 @@ final class NhipKeyController: IMKInputController {
             return session.handle(event, client: input, settings: prefs.composer(in: appID),
                                   direct: temporaryEnglish || prefs.english(in: appID),
                                   macros: prefs.macros(in: appID), guarded: prefs.guardComposition(in: appID),
-                                  deferredRanges: deferredRanges, checkSelection: !chrome)
+                                  deferredRanges: surface == .chromium, checkSelection: surface != .chromium,
+                                  mixedNormalization: surface == .word)
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()
@@ -79,7 +76,12 @@ final class NhipKeyController: IMKInputController {
 
     override func commitComposition(_ sender: Any!) { session.commit(client()) }
 
-    override func cancelComposition() { session.commit(client(), original: true) }
+    override func cancelComposition() {
+        // Spotlight can cancel a query as its panel disappears. Never reinsert
+        // the original query into a closing panel. A typed Esc is handled in-session.
+        if surface == .spotlight { session.reset() }
+        else { session.commit(client(), original: true) }
+    }
 
     override func deactivateServer(_ sender: Any!) {
         finishWord()
@@ -95,6 +97,7 @@ final class NhipKeyController: IMKInputController {
     }
 
     // IMK dispatches menu commands to the active input controller.
+    @objc private func terminal(_ sender: Any?) { bar.perform(.terminal, in: appID) }
     @objc private func smart(_ sender: Any?) { bar.perform(.smart, in: appID) }
     @objc private func developer(_ sender: Any?) { bar.perform(.developer, in: appID) }
     @objc private func vietnamese(_ sender: Any?) { bar.perform(.vietnamese, in: appID) }

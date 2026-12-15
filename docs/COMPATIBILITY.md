@@ -2,6 +2,26 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.9.0 · Terminal Mode
+
+Đã thử trên macOS 27.3, Apple Silicon. Các kết quả trong ứng dụng dưới đây dùng phím tự động qua nguồn nhập đã cài. Máy thử không có chứng chỉ Developer ID. Bản dựng Universal gồm arm64 và x86_64, chưa thử trên phần cứng Intel.
+
+| Ứng dụng | Tình huống và kết quả |
+| --- | --- |
+| VS Code 1.151.0, terminal tích hợp | Bản Universal cuối khớp 100/100 dòng Telex, 100/100 dòng VNI và 100/100 dòng EN khi cửa sổ thử ở phía trước. Nhóm VI dùng cấu hình mặc định của VS Code. |
+| VS Code 1.151.0, editor | 20/20 vòng chuyển editor ↔ terminal. Editor nhận “user_id // chào bạn”, terminal nhận “tiếng Việt”. Bật Terminal Mode trong Studio đã giữ nguyên `tieengs Vieetj`, tắt đi cho “tiếng Việt”. |
+| Spotlight | 50/50 vòng Telex và 50/50 vòng VNI. Mở, gõ, đối chiếu nội dung, đóng bằng Esc và mở lại. Có ca Delete đổi dấu sai. Trên máy thử, chính ô tìm kiếm được cung cấp bởi `com.apple.campo`. |
+| Word 16.115.3 | Search đúng 30/30 câu Telex và 30/30 câu VNI gồm cả sửa dấu. Ứng dụng ở chế độ View Only. Chưa xác minh thân tài liệu, bảng, định dạng, Undo/Redo hay lưu DOCX. |
+| Chrome 159 | Đã thay vùng chọn cạnh emoji, dùng Delete để sửa dấu, đi qua các ô bằng Tab và xuống dòng trong vùng soạn thảo định dạng. Sau khi đặt tiêu điểm vào ô mẫu, kết quả gồm “😀trước tiếng Việt  sau” và “user_id // chào bạn”. |
+
+**Cách đọc kết quả terminal.** Các dòng được gửi đến `cat` trong hồ sơ VS Code riêng và so sánh theo từng byte UTF-8, kể cả khoảng trắng và xuống dòng. Các khoảng nghỉ yêu cầu là 12, 38 và 80 ms. Thời gian thực tế còn bao gồm công cụ và ứng dụng xử lý sự kiện. Bộ mẫu có chữ V viết hoa, Delete, dấu gạch dưới, khoảng trắng kép và Enter ngay sau từ. Các lượt lặp dùng cùng một nhóm câu mẫu.
+
+Bản 0.8.0 có lúc chỉ giữ khoảng trắng trên dòng tiếp theo. Bản 0.9.0 kiểm tra vùng đang soạn của VS Code mà không buộc vùng chọn do ứng dụng báo về phải nằm trong vùng đó. Khi thử bản trung gian, 13 dòng VNI cuối bị sai. Lượt EN phát hiện công cụ gửi phím gạch ngang thay vì gạch dưới. Đã sửa công cụ để gửi Shift riêng và kiểm tra cửa sổ đang ở phía trước. Chưa thể kết luận mọi lỗi gõ trên bàn phím vật lý đã được xử lý. Chọn EN khi nhập lệnh.
+
+**Kiểm tra ở cấp mã.** Hai lượt mô phỏng, mỗi lượt 1.083.600 sự kiện, không sai câu trong tập mẫu. 180 lượt mô phỏng Word kiểm tra chuỗi Unicode dựng sẵn, tổ hợp và trộn hai dạng. Các lượt này không thay thế kiểm tra tài liệu Word. Đã kiểm tra 176 ca chuyển vị trí sau đường dẫn, email hoặc chuỗi dài, 438 kiểm tra tính năng, 51.000 tổ hợp phím và 189 ca hồi quy.
+
+[Hướng dẫn thử bằng bàn phím thật](BETA.md) · [Cách bật Terminal Mode](GUIDE.md#terminal-mode-trong-vs-code)
+
 ### v0.8.0 · Ready for Everyone
 
 Đã thử trên Apple Silicon với macOS 27.3. Các lượt trong ứng dụng dùng sự kiện phím tự động gửi qua nguồn nhập NhipKey đã cài. Khoảng nghỉ 12 hoặc 38 ms là giá trị yêu cầu giữa các phím. Thời gian thực tế còn phụ thuộc vào ứng dụng và công cụ kiểm tra.

@@ -2,6 +2,26 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
+## Tương thích
+
+Mở **NhipKey Studio → Tương thích**. Bấm nút **VI/EN** trên từng dòng để đổi ngôn ngữ. Nếu đang dùng thiết lập chung, bật **Ghi nhớ theo ứng dụng** trước. Nút **⋯** mở cấu hình chi tiết.
+
+| Kiểm tra vùng chữ | Khi nào nên dùng |
+| --- | --- |
+| Tự động | Bắt đầu với thiết lập đề xuất của từng ứng dụng. |
+| Tăng cường | Đối chiếu vùng chữ theo cách ứng dụng hỗ trợ. Chrome và VS Code kiểm tra khi sửa, tạm dừng và chốt từ. Word chấp nhận dấu Unicode tổ hợp. |
+| Cơ bản | Giảm số lần kiểm tra nếu ứng dụng bị trễ. Vẫn kiểm tra độ dài vùng chữ khi chốt. |
+
+**Đặt lại kiểm tra vùng chữ** đưa năm ứng dụng trong bảng về Tự động. Cấu hình ngôn ngữ và macro vẫn được giữ. **Kiểm tra lại** đọc lại thiết lập hiện tại.
+
+### Terminal Mode trong VS Code
+
+1. Mở menu **VI/EN → Terminal Mode** hoặc bật công tắc trong **Tương thích**. Dấu `>` trên thanh menu cho biết đang dùng chế độ này. Mỗi lần bật sẽ bắt đầu ở **EN**. Hãy dùng EN cho lệnh cần giữ chính xác.
+2. Dùng phím tắt chuyển ngôn ngữ nếu cần gõ tiếng Việt. Cả **> VI** và **> EN** đều chặn mở rộng macro. Kiểu gõ Telex/VNI vẫn dùng thiết lập của ứng dụng.
+3. Tắt Terminal Mode khi trở về editor để khôi phục ngôn ngữ và quyền dùng macro của editor. Lựa chọn được lưu trên máy. VS Code và VS Code Insiders có thiết lập riêng, với Insiders hãy dùng menu VI/EN.
+
+NhipKey nhận cùng mã ứng dụng cho terminal và editor. Chế độ này tác động tới mọi cửa sổ của ứng dụng đã chọn, kể cả khi bạn chuyển vùng bằng chuột. NhipKey không đọc nội dung lệnh để phân biệt hai vùng.
+
 ## Cấu hình và trao đổi macro
 
 - **Ứng dụng** cho phép đặt VI/EN, Telex/VNI, chế độ gõ, gõ tắt và kiểm tra con trỏ riêng cho mỗi app. Chọn ứng dụng có sẵn hoặc bấm **Thêm ứng dụng…** để chọn tệp .app. **Đặt lại ứng dụng** chỉ xoá cấu hình của ứng dụng đó. Khi tắt ghi nhớ, ngôn ngữ, kiểu gõ và chế độ dùng chung. Quy tắc macro và con trỏ vẫn áp dụng theo ứng dụng.
@@ -102,8 +122,10 @@ open "dist/NhipKey Studio.app"
 
 Script build hai app Universal trong `dist/`, ký ad hoc và kiểm tra chữ ký. Chọn **Cài bộ gõ** trong Studio. Để tạo ZIP từ một commit sạch, chạy `./scripts/package.sh`.
 
+Chạy `./scripts/dmg.sh` sau khi đóng gói để tạo DMG từ ZIP cùng commit. DMG dùng cho lần cài đầu. Trình cập nhật tải ZIP đã ký.
+
 ### Ký bản phát hành
 
 Bước này dành cho người phát hành. Bản build thông thường không cần khoá riêng. Trên máy phát hành, `swift scripts/SignUpdate.swift --init` tạo hoặc đọc khoá riêng trong thư mục Application Support của tài khoản và in khoá công khai. Bảo quản bản sao khoá riêng an toàn. Khi phát hành bản phân nhánh, thay `Resources/UpdateKey.txt` bằng khoá công khai của mình và đổi địa chỉ kho phát hành trong `UpdatePackage.swift` trước khi build.
 
-Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.8.0-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.
+Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.9.0-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.

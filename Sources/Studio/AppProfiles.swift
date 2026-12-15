@@ -14,7 +14,7 @@ final class AppProfile: ObservableObject, Identifiable {
 
     init(_ id: String, _ prefs: TypingPreferences) {
         self.id = id
-        english = prefs.english(in: id)
+        english = prefs.baseEnglish(in: id)
         layout = prefs.layoutOverride(id)
         mode = prefs.modeOverride(id)
         macros = prefs.allowsMacros(in: id)
@@ -22,6 +22,7 @@ final class AppProfile: ObservableObject, Identifiable {
     }
 
     static func name(_ id: String) -> String {
+        if TextClient(id) == .spotlight { return "Spotlight" }
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
             return url.deletingPathExtension().lastPathComponent
         }
@@ -71,7 +72,7 @@ struct AppProfiles: View {
                                         .font(.callout).foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Text(prefs.english(in: id) ? "EN" : "VI").font(.body.monospaced().bold())
+                                Text((prefs.terminalMode(in: id) ? "> " : "") + (prefs.english(in: id) ? "EN" : "VI")).font(.body.monospaced().bold())
                                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                             }.padding(.vertical, 11).contentShape(Rectangle())
                         }.buttonStyle(.plain).disabled(!prefs.remember).help(id)
@@ -95,13 +96,17 @@ struct AppProfiles: View {
     }
 }
 
-private struct ProfileEditor: View {
+struct ProfileEditor: View {
     @ObservedObject var profile: AppProfile
     @ObservedObject var model: StudioModel
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(AppProfile.name(profile.id)).font(.title2.bold()).lineLimit(1)
             Text(profile.id).foregroundStyle(.secondary).font(.callout)
+            if TypingPreferences(defaults: model.keyboard).terminalMode(in: profile.id) {
+                Text("Đang dùng Terminal Mode. Ngôn ngữ và gõ tắt bên dưới áp dụng khi tắt chế độ này.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             Form {
                 Picker("Ngôn ngữ", selection: $profile.english) {
                     Text("Tiếng Việt").tag(false)

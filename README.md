@@ -2,19 +2,33 @@
 
 **Viết “mình fix bug” và “user_id // chào bạn” mà không phải đổi bàn phím giữa câu.** NhipKey dùng Swift và InputMethodKit, hỗ trợ Telex, VNI và ghi nhớ lựa chọn theo từng ứng dụng.
 
-[**↓ Tải NhipKey 0.8.0 cho Mac**](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/NhipKey-0.8.0-macOS.zip) · [Ghi chú phát hành và SHA‑256](https://github.com/18c11003/NhipKey/releases/tag/v0.8.0) · [English guide](docs/EN.md) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**↓ Tải NhipKey 0.9.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/NhipKey-0.9.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/NhipKey-0.9.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.9.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Không yêu cầu Trợ năng hay Theo dõi đầu vào
 
-> **Bản thử nghiệm** có chữ ký ad hoc và chữ ký cập nhật Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
+> **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
 <p align="center">
   <img width="625" src="https://github.com/18c11003/NhipKey/releases/download/v0.8.0/demo.gif" alt="15 giây trong Gõ thử của Studio, từ minhf fix bug đến chú thích mã nguồn và VNI">
 </p>
 
+## Mới trong 0.9.0
+
+Trong VS Code, mở menu **VI/EN → Terminal Mode** trước khi gõ lệnh. **`> EN`** giữ nguyên phím, **`> VI`** cho phép gõ dấu. Cả hai đều chặn macro. Tắt Terminal Mode để trở về ngôn ngữ trước đó. Chế độ này áp dụng thủ công cho cả cửa sổ soạn thảo và terminal của VS Code.
+
+| Vùng nhập | Cách thử | Kết quả tự động trên Mac |
+| --- | --- | --- |
+| VS Code Terminal | `tieengs Vieetj`, hai khoảng trắng, Delete, Enter | 300/300 dòng khớp |
+| VS Code editor | `user_id // chaof banj` | 20/20 lần chuyển qua lại với terminal khớp |
+| Word Search | Telex, VNI và Delete | 60/60 câu khớp |
+| Word · thân tài liệu | Cần quyền chỉnh sửa | Chưa xác minh |
+| Spotlight | Gõ, sửa dấu, Esc rồi mở lại | 100/100 lượt khớp |
+
+[Phiên bản ứng dụng và giới hạn](docs/COMPATIBILITY.md) · [Cách chọn chế độ tương thích](docs/GUIDE.md#tương-thích)
+
 ## Bắt đầu
 
-1. Giải nén ZIP, mở **NhipKey Studio.app → Bắt đầu**. Chọn **Đặt vào Applications** nếu cần, thoát rồi mở bản trong `~/Applications`. Đã dùng v0.7.0? Mở **Cập nhật** trong Studio hiện tại để nâng cấp.
+1. Mở DMG hoặc giải nén ZIP rồi mở **NhipKey Studio.app → Bắt đầu**. Chọn **Đặt vào Applications** nếu cần, thoát rồi mở bản trong `~/Applications`. Đã dùng v0.7.0 trở lên? Mở **Cập nhật** trong Studio hiện tại để nâng cấp.
 2. Tạm tắt bộ gõ khác. Bấm **Cài bộ gõ**, sau đó **Chọn NhipKey**. Nếu chưa thấy nguồn nhập, vào **Bàn phím → Nhập văn bản → Sửa → +** rồi thêm NhipKey trong nhóm Tiếng Việt.
 3. Chọn **VI** trong TextEdit, gõ một trong các ví dụ dưới đây rồi nhấn **Space**. Nhấn và thả **Ctrl + Shift** để đổi VI/EN. Bạn cũng có thể thử trong **Studio → Gõ thử** ở chế độ ABC trước khi cài nguồn nhập.
 
@@ -28,11 +42,11 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 - **Sửa một lần** bằng **Esc** để giữ phím gốc hoặc **Shift + Space** để ép dấu khi đang gõ trong Smart Bilingual và Developer Mode. Thử `as` → **á**.
 - **Ghi nhớ cho lần sau** trong **Gõ thử**. Chọn từ dưới kết quả, bấm **Luôn giữ nguyên** hoặc **Luôn gõ tiếng Việt**. Bấm **Bỏ** để xoá quy tắc. Studio cảnh báo nếu từ trùng macro.
-- **Tuỳ chỉnh từng ứng dụng** trong **Ứng dụng**. Ví dụ, dùng Smart Bilingual cho Chrome, Thuần Việt cho Word và Developer Mode cho VS Code. Terminal, iTerm2 và Ghostty mặc định EN khi bật ghi nhớ. **Chọn EN trước khi nhập lệnh trong terminal tích hợp của VS Code.** Một số phím có thể bị mất khi dùng VI ở đó.
+- **Tuỳ chỉnh từng ứng dụng** trong **Ứng dụng**. Ví dụ, dùng Smart Bilingual cho Chrome, Thuần Việt cho Word và Developer Mode cho VS Code. Terminal, iTerm2 và Ghostty mặc định EN khi bật ghi nhớ. Dùng **Tương thích** để đổi nhanh VI/EN và điều chỉnh kiểm tra vùng chữ.
 
-| Bắt đầu | Ứng dụng | Gõ tắt và macro |
+| Bắt đầu | Tương thích | Gõ tắt và macro |
 | :---: | :---: | :---: |
-| ![Kiểm tra cài đặt](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/setup.png) | ![Cấu hình từng app](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/apps.png) | ![Mẫu ghi chú và lịch hẹn](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/macros.png) |
+| ![Kiểm tra cài đặt](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/setup.png) | ![Tương thích và Terminal Mode](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/compatibility.png) | ![Mẫu ghi chú và lịch hẹn](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/macros.png) |
 
 [Hướng dẫn đầy đủ](docs/GUIDE.md) · [Cập nhật và khôi phục](docs/GUIDE.md#cập-nhật-tự-động) · [Kết quả thử trên Mac](docs/COMPATIBILITY.md) · [Gỡ bộ gõ](docs/GUIDE.md#khi-đang-viết)
 
@@ -40,7 +54,7 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 Bộ gõ không ghi nhật ký phím. Từ điển và macro nằm trên máy. Studio có thể kiểm tra bản phát hành trên GitHub mỗi ngày khi đang chạy. Bạn có thể tắt trong **Cập nhật**. [Chi tiết dữ liệu và giới hạn](docs/GUIDE.md#dữ-liệu-và-giới-hạn).
 
-Nếu gặp lỗi, hãy tạo ví dụ giả trong **Gõ thử → Sao chép ca lỗi…**, đọc lại, bổ sung kết quả mong muốn và dán vào [mẫu báo lỗi](https://github.com/18c11003/NhipKey/issues/new?template=typing.yml). Studio không tự gửi báo cáo. Dự án đang cần thêm kết quả từ máy Intel và phần soạn thảo của Word.
+Nếu gặp lỗi, hãy tạo ví dụ giả trong **Gõ thử → Sao chép ca lỗi…**, đọc lại, bổ sung kết quả mong muốn và dán vào [mẫu báo lỗi](https://github.com/18c11003/NhipKey/issues/new?template=typing.yml). Studio không tự gửi báo cáo. Dự án đang tìm 10 người [thử bản beta](docs/BETA.md), đặc biệt trên máy Intel và Word có quyền chỉnh sửa.
 
 Nếu đã gõ được câu đầu tiên và thấy NhipKey hữu ích, bạn có thể **⭐ Star** để giúp người dùng Mac khác tìm thấy dự án.
 

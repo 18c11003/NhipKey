@@ -13,6 +13,7 @@ final class InputSession {
     private var context = WritingContext()
     private var guarded = false
     private var checkSelection = true
+    private var mixedNormalization = false
     private var markedStart: Int?
     private var decomposedLength = 0
     private var markedLength = 0
@@ -29,13 +30,16 @@ final class InputSession {
         // Some clients only expose a zero range. Avoid treating this as an
         // absolute offset or writing to a cached location in the document.
         if range.location == 0 && range.length == 0 { return true }
-        guard range.length == markedLength || (guarded && range.length == decomposedLength) else { return false }
+        // In Word, a Vietnamese vowel can retain its shape as one code
+        // unit and carry a separate tone. Require the same start and caret.
+        let partial = mixedNormalization && range.length > markedLength && range.length < decomposedLength
+        guard range.length == markedLength || (guarded && (range.length == decomposedLength || partial)) else { return false }
         if guarded {
             // Word may report decomposed Vietnamese. Chromium clients can
             // move a mark of equal length to a different field during focus changes.
             if let start = markedStart, start != range.location { return false }
             markedStart = range.location
-            // Chrome can retain the original selection while IMK replaces it.
+            // Chrome and VS Code can report an unrelated selection during composition.
             // The marked range remains authoritative in that case.
             guard checkSelection else { return true }
             let caret = client.selectedRange()
@@ -67,7 +71,7 @@ final class InputSession {
 
     func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool,
                 macros: [String: TextMacro] = [:], guarded: Bool = false, deferredRanges: Bool = false,
-                checkSelection: Bool = true) -> Bool {
+                checkSelection: Bool = true, mixedNormalization: Bool = false) -> Bool {
         guard !updatingClient else { return false }
         if direct || !event.modifierFlags.isDisjoint(with: [.command, .control, .option]) {
             commit(client)
@@ -146,6 +150,7 @@ final class InputSession {
                 composer = settings()
                 self.guarded = guarded
                 self.checkSelection = checkSelection
+                self.mixedNormalization = mixedNormalization
             }
             guard let key, composer.layout.accepts(key, continuing: !raw.isEmpty) else {
                 // Match only typed, standalone shortcuts, never a commit from
