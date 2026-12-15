@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .build/cache dist
+work=$(mktemp -d "$PWD/.build/package.XXXXXX")
+export CLANG_MODULE_CACHE_PATH="$PWD/.build/cache"
+xcrun swift scripts/Icon.swift "$work"
+
+bundle() {
+    local target="$1" name="$2" executable="$3"
+    local app="$work/$name.app"
+    mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+    cp "Resources/$target.plist" "$app/Contents/Info.plist"
+    plutil -lint "$app/Contents/Info.plist"
+    cp "$work/NhipKey.icns" "$app/Contents/Resources/"
+    if [[ "$target" == InputMethod ]]; then
+        cp "$work/Menu.tiff" "$app/Contents/Resources/"
+    fi
+    for arch in arm64 x86_64; do
+        xcrun swiftc -O -whole-module-optimization -target "$arch-apple-macos13.0" \
+            -module-name "$executable" Sources/Core/*.swift Sources/"$target"/*.swift \
+            -o "$work/$executable-$arch"
+    done
+    lipo -create "$work/$executable-arm64" "$work/$executable-x86_64" \
+        -output "$app/Contents/MacOS/$executable"
+    /usr/bin/xattr -cr "$app"
+    codesign --force --sign - --timestamp=none "$app"
+    codesign --verify --strict --all-architectures "$app"
+    lipo -archs "$app/Contents/MacOS/$executable"
+    if [[ -e "dist/$name.app" ]]; then
+        mv "dist/$name.app" "$work/previous-$target.app"
+    fi
+    mv "$app" dist/
+}
+bundle InputMethod NhipKey NhipKey
+bundle Studio "NhipKey Studio" NhipKeyStudio

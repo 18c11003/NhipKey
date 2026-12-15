@@ -1,0 +1,122 @@
+import SwiftUI
+
+@main
+struct NhipKeyStudio: App {
+    var body: some Scene {
+        Window("NhipKey Studio", id: "studio") {
+            StudioView()
+        }
+        .windowResizability(.contentSize)
+        .windowStyle(.hiddenTitleBar)
+        .commands { CommandGroup(replacing: .newItem) {} }
+    }
+}
+
+private final class StudioModel: ObservableObject {
+    @Published var input = Layout.telex.sample
+    @Published var layout = Layout.telex
+    @Published var modern = false
+    @Published var restore = true
+    @Published var copied = false
+}
+
+struct StudioView: View {
+    @StateObject private var model = StudioModel()
+    @FocusState private var editing: Bool
+    private let ink = Color(red: 0.03, green: 0.23, blue: 0.22)
+    private let accent = Color(red: 0.74, green: 0.24, blue: 0.12)
+    private let paper = Color(red: 0.985, green: 0.977, blue: 0.945)
+
+    private var output: String {
+        Composer(layout: model.layout, modern: model.modern, restore: model.restore).text(model.input)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 19) {
+            HStack(spacing: 12) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable().frame(width: 54, height: 54)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("NhipKey").font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text("PHÒNG GÕ THỬ").font(.caption.bold()).tracking(1.8).foregroundColor(accent)
+                }
+                Spacer()
+                Picker("Kiểu gõ", selection: $model.layout) {
+                    ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 166)
+                .onChange(of: model.layout) { newValue in
+                    if Layout.allCases.contains(where: { model.input == $0.sample }) { model.input = newValue.sample }
+                    editing = true
+                }
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Phím gốc").font(.headline)
+                    Text("·  Chọn bàn phím ABC để thử").foregroundColor(.secondary)
+                    Spacer()
+                    Button("Ví dụ") { model.input = model.layout.sample }
+                    Button("Xoá") { model.input = ""; editing = true }.disabled(model.input.isEmpty)
+                }
+                TextEditor(text: $model.input)
+                    .font(.system(size: 17, design: .monospaced))
+                    .scrollContentBackground(.hidden)
+                    .focused($editing).padding(10).frame(height: 84)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(ink.opacity(editing ? 0.6 : 0.15)))
+                    .onChange(of: model.input) { _ in model.copied = false }
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Tiếng Việt").font(.headline).foregroundColor(.white.opacity(0.8))
+                    Spacer()
+                    Button {
+                        let board = NSPasteboard.general
+                        board.clearContents()
+                        model.copied = board.setString(output, forType: .string)
+                    } label: {
+                        Label(model.copied ? "Đã sao chép" : "Sao chép", systemImage: model.copied ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(.plain).disabled(model.input.isEmpty)
+                }
+                ScrollView {
+                    Text(output.isEmpty ? "…" : output)
+                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                }.frame(height: 81)
+            }
+            .foregroundColor(.white).padding(18)
+            .background(ink, in: RoundedRectangle(cornerRadius: 16))
+            .onChange(of: output) { _ in model.copied = false }
+            HStack(spacing: 22) {
+                Toggle("Dấu kiểu mới (hoà, thuỷ)", isOn: $model.modern)
+                Toggle("Khôi phục từ sai cấu trúc", isOn: $model.restore)
+            }
+            HStack(spacing: 9) {
+                ForEach(Array(zip(Array(model.layout.tones), Array("áàảãạ"))), id: \.0) { key, letter in
+                    HStack(spacing: 5) {
+                        Text(String(key)).font(.system(.body, design: .monospaced).bold())
+                            .frame(width: 24, height: 23).background(ink.opacity(0.09), in: RoundedRectangle(cornerRadius: 5))
+                        Text(String(letter)).font(.title3)
+                    }
+                }
+                Spacer()
+                Text(model.layout == .telex ? "aa â   aw ă   ow ơ   uw ư   dd đ" : "a6 â   a8 ă   o7 ơ   u7 ư   d9 đ")
+                    .font(.system(.body, design: .monospaced)).foregroundColor(accent)
+            }
+            Divider()
+            HStack {
+                Text("Tuỳ chọn ở đây chỉ áp dụng cho Studio.").foregroundColor(.secondary)
+                Spacer()
+                Button("Cài đặt bàn phím…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 30).padding(.top, 36).padding(.bottom, 24)
+        .frame(width: 680).foregroundColor(ink).tint(ink).background(paper)
+        .preferredColorScheme(.light)
+    }
+}

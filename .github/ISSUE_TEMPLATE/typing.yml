@@ -1,0 +1,25 @@
+name: Lỗi gõ tiếng Việt / Typing issue
+description: Báo lỗi bằng dữ liệu giả lập, không kèm thông tin riêng tư.
+title: "[Typing] "
+body:
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Kiểu gõ / Layout
+      options: [Telex, VNI]
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: macOS, NhipKey version, app
+      placeholder: macOS 15, NhipKey 0.1.0, TextEdit
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Phím gốc, kết quả thực tế và mong muốn / Keys, actual and expected output
+      description: Ghi rõ có nhấn Space, Delete hay Esc và tuỳ chọn đặt dấu. Chỉ dùng ví dụ giả lập.
+    validations:
+      required: true
