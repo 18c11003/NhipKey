@@ -40,15 +40,21 @@ final class NhipKeyController: IMKInputController {
             // System shortcuts can consume a key before IMK gets it. Only
             // compare the count of key-downs, without reading other keys.
             let count = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
-            if chord.changed(event.modifierFlags, keyDownCount: count), prefs.shortcutEnabled {
+            if prefs.shortcutEnabled, prefs.shortcut.key.isEmpty,
+               chord.changed(event.modifierFlags, keyDownCount: count, pair: prefs.shortcut.pair.flags) {
                 bar.perform(.language, in: appID)
             }
             return false
         case .keyDown:
             chord.cancel()
+            if prefs.shortcutEnabled, prefs.shortcut.matches(event) {
+                if !event.isARepeat { bar.perform(.language, in: appID) }
+                return true
+            }
             let temporaryEnglish = prefs.holdFn && event.modifierFlags.contains(.function)
             return session.handle(event, client: input, settings: prefs.composer(in: appID),
-                                  direct: temporaryEnglish || prefs.english(in: appID))
+                                  direct: temporaryEnglish || prefs.english(in: appID),
+                                  macros: prefs.macros(in: appID))
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()
@@ -91,5 +97,6 @@ final class NhipKeyController: IMKInputController {
     @objc private func shortcut(_ sender: Any?) { bar.perform(.shortcut, in: appID) }
     @objc private func modern(_ sender: Any?) { bar.perform(.modern, in: appID) }
     @objc private func restore(_ sender: Any?) { bar.perform(.restore, in: appID) }
+    @objc private func settings(_ sender: Any?) { bar.openSettings(sender) }
     @objc private func license(_ sender: Any?) { bar.perform(.license, in: appID) }
 }

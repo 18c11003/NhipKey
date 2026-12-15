@@ -7,7 +7,7 @@ import Carbon
 /// The status menu and the macOS input menu use the same preferences and actions.
 final class ModeBar: NSObject, NSMenuDelegate {
     static let shared = ModeBar()
-    let preferences = TypingPreferences()
+    private(set) var preferences = TypingPreferences()
     private weak var active: NhipKeyController?
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var frontID: String?
@@ -24,8 +24,16 @@ final class ModeBar: NSObject, NSMenuDelegate {
         let changed = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(sourceChanged(_:)),
                                                             name: changed, object: nil)
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(reload(_:)),
+            name: KeyboardOptions.changed, object: nil, suspensionBehavior: .deliverImmediately)
         frontChanged()
         sourceChanged()
+    }
+
+    @objc private func reload(_ notification: Notification) {
+        UserDefaults.standard.synchronize()
+        preferences = TypingPreferences()
+        refresh()
     }
 
     @objc private func sourceChanged(_ notification: Notification? = nil) {
@@ -74,6 +82,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         if !selected {
             menu.addItem(withTitle: "Chọn NhipKey", action: #selector(selectSource), keyEquivalent: "").target = self
+            menu.addItem(withTitle: "Cài đặt NhipKey…", action: #selector(openSettings(_:)), keyEquivalent: "").target = self
             return
         }
         let app = NSWorkspace.shared.frontmostApplication?.localizedName
@@ -95,7 +104,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
             entry.target = target
             entry.state = checked ? .on : .off
         }
-        let hint = preferences.shortcutEnabled ? "    ⌃⇧" : ""
+        let hint = preferences.shortcutEnabled ? "    " + preferences.shortcut.hint : ""
         add((english ? "Bật tiếng Việt" : "Tắt tiếng Việt") + hint, #selector(language(_:)))
         menu.addItem(.separator())
         add("Telex", #selector(telex(_:)), checked: composer.layout == .telex)
@@ -107,11 +116,28 @@ final class ModeBar: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         add("Giữ Fn để gõ tiếng Anh", #selector(holdFn(_:)), checked: preferences.holdFn)
         add("Ghi nhớ theo ứng dụng", #selector(memory(_:)), checked: preferences.remember)
-        add("Phím tắt Ctrl + Shift", #selector(shortcut(_:)), checked: preferences.shortcutEnabled)
+        add("Phím tắt " + preferences.shortcut.title, #selector(shortcut(_:)), checked: preferences.shortcutEnabled)
         add("Đặt dấu kiểu mới · hoà, thuỷ", #selector(modern(_:)), checked: composer.modern)
         add("Khôi phục từ sai cấu trúc", #selector(restore(_:)), checked: composer.restore)
         menu.addItem(.separator())
+        add("Cài đặt NhipKey…", #selector(settings(_:)))
         add("Bản quyền và giấy phép GPLv3…", #selector(license(_:)))
+    }
+
+    @objc private func settings(_ sender: Any?) { openSettings(sender) }
+
+    @objc func openSettings(_ sender: Any?) {
+        active?.finishWord()
+        let workspace = NSWorkspace.shared
+        let standard = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/NhipKey Studio.app")
+        let url = Bundle(url: standard)?.bundleIdentifier == KeyboardOptions.studioID
+            ? standard : workspace.urlForApplication(withBundleIdentifier: KeyboardOptions.studioID)
+        guard let url else { NSSound.beep(); return }
+        workspace.openApplication(at: url, configuration: .init()) { app, _ in
+            guard app != nil else { return }
+            DistributedNotificationCenter.default().postNotificationName(KeyboardOptions.showSettings,
+                object: nil, userInfo: nil, deliverImmediately: true)
+        }
     }
 
     @objc private func selectSource() {

@@ -12,7 +12,9 @@ final class TypingPreferences {
     private var exceptionSource = ""
     private var modern: Bool
     private var restore: Bool
-    private let studio = UserDefaults(suiteName: "io.github.18c11003.NhipKeyStudio")
+    private let studio = UserDefaults(suiteName: KeyboardOptions.studioID)
+    let shortcut: SwitchShortcut
+    private let macros: [String: TextMacro]
     private(set) var holdFn: Bool
     private var layouts: [String: String]
     private(set) var remember: Bool
@@ -23,6 +25,8 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        shortcut = SwitchShortcut.read(defaults)
+        macros = TextMacro.enabledMap(defaults)
         modern = defaults.bool(forKey: "modern")
         restore = !defaults.bool(forKey: "disableRestore")
         modes = defaults.dictionary(forKey: "modesByApp") as? [String: String] ?? [:]
@@ -71,6 +75,12 @@ final class TypingPreferences {
         guard remember, let id else { return globalEnglish }
         if TypingMode.terminals.contains(id), modes[id] == nil, layouts[id] == nil { return true }
         return englishApps.contains(id)
+    }
+
+    func macros(in id: String?) -> [String: TextMacro] {
+        guard !macros.isEmpty, let id, id != KeyboardOptions.studioID,
+              !TypingMode.terminals.contains(id) else { return [:] }
+        return macros
     }
 
     func composer(in id: String?) -> Composer {

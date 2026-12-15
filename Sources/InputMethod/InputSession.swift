@@ -8,6 +8,7 @@ final class InputSession {
     private var raw = ""
     private var composer = Composer()
     private var prefix = Composer.Prefix()
+    private var macroBoundary = true
     private var longToken = false
     private var context = WritingContext()
     private var markedLength = 0
@@ -35,19 +36,24 @@ final class InputSession {
 
     func reset() {
         resetWord()
+        macroBoundary = true
         longToken = false
         context = .init()
     }
 
-    func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool) -> Bool {
+    func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool,
+                macros: [String: TextMacro] = [:]) -> Bool {
         guard !updatingClient else { return false }
         if direct || !event.modifierFlags.isDisjoint(with: [.command, .control, .option]) {
             commit(client)
+            if direct { macroBoundary = [36, 48, 49, 76].contains(event.keyCode) }
             return false
         }
 
         let key = event.characters.flatMap { $0.utf8.count == 1 ? $0.first : nil }
+        let startsNextWord = key?.isWhitespace == true || [36, 48, 76].contains(event.keyCode)
         if context.literal {
+            macroBoundary = startsNextWord
             context.end("", rendered: "", before: key, mode: composer.mode)
             return false
         }
@@ -82,9 +88,11 @@ final class InputSession {
             prefix = composer.parse(raw)
         case 53 where !raw.isEmpty:
             context = .init()
+            macroBoundary = false
             finish(raw, in: client)
             return true
         case 49 where !raw.isEmpty && event.modifierFlags.contains(.shift) && composer.mode != .vietnamese:
+            macroBoundary = true
             var force = composer
             force.mode = .vietnamese
             force.restore = false
@@ -95,6 +103,17 @@ final class InputSession {
         default:
             if raw.isEmpty { composer = settings() }
             guard let key, composer.layout.accepts(key, continuing: !raw.isEmpty) else {
+                // Match only typed, standalone shortcuts, never a commit from
+                // focus changes, navigation or the host ending composition.
+                let canExpand = macroBoundary
+                macroBoundary = startsNextWord
+                if canExpand, !macros.isEmpty, event.keyCode == 49, key == " ",
+                   !event.modifierFlags.contains(.shift), !raw.isEmpty,
+                   let macro = macros[raw.lowercased()] {
+                    context = .init()
+                    finish(macro.expanded(), in: client)
+                    return true
+                }
                 let value = composer.render(prefix, raw: raw, final: true, context: context, before: key)
                 context.end(raw, rendered: value, before: key, mode: composer.mode)
                 if !raw.isEmpty { finish(value, in: client) }
@@ -125,7 +144,14 @@ final class InputSession {
     func commit(_ client: IMKTextInput?, original: Bool = false) {
         guard !updatingClient else { return }
         updatingClient = true
-        defer { reset(); updatingClient = false }
+        // The client may call commit again after accepting punctuation.
+        // Keep that boundary until a new session or a typed separator.
+        let boundary = raw.isEmpty && macroBoundary
+        defer {
+            reset()
+            macroBoundary = boundary
+            updatingClient = false
+        }
         guard !raw.isEmpty, let client, stillMarked(in: client) else { return }
         let value = original ? raw : composer.render(prefix, raw: raw, final: true, context: context)
         finish(value, in: client)

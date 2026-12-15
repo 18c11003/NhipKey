@@ -5,14 +5,23 @@ import SwiftUI
 
 @main
 struct NhipKeyStudio: App {
+    @StateObject private var model = StudioModel()
+    @Environment(\.openWindow) private var openWindow
+
     var body: some Scene {
         Window("NhipKey Studio", id: "studio") {
-            StudioView()
+            SettingsView(model: model)
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .appSettings) {
+                Button("Cài đặt NhipKey…") {
+                    model.page = .general
+                    openWindow(id: "studio")
+                }.keyboardShortcut(",", modifiers: .command)
+            }
             CommandGroup(after: .appInfo) {
                 Button("Bản quyền và giấy phép GPLv3…") {
                     if let url = Bundle.main.url(forResource: "NOTICE", withExtension: "txt") {
@@ -24,9 +33,35 @@ struct NhipKeyStudio: App {
     }
 }
 
-private final class StudioModel: ObservableObject {
+final class StudioModel: ObservableObject {
     @Published var mode = TypingMode.smart
-    @Published var editingWords = false
+    @Published var page = SectionPage.general
+    @Published var shortcut = SwitchShortcut()
+    @Published var macros = [TextMacro]()
+    @Published var editingMacro: TextMacro?
+    @Published var deleting: TextMacro?
+    @Published var query = ""
+    @Published var revision = 0
+    let keyboard = UserDefaults(suiteName: InputInstaller.identifier)!
+
+    init() {
+        draft = UserDefaults.standard.string(forKey: Lexicon.personalKey) ?? ""
+        refresh()
+    }
+
+    func save<T: Encodable>(_ value: T, key: String) {
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        keyboard.set(data, forKey: key)
+        KeyboardOptions.notify(keyboard)
+    }
+
+    func updateMacro(_ value: TextMacro, remove: Bool = false) {
+        macros.removeAll { $0.id == value.id }
+        if !remove { macros.append(value) }
+        macros.sort { $0.trigger.localizedCaseInsensitiveCompare($1.trigger) == .orderedAscending }
+        save(macros, key: KeyboardOptions.macros)
+    }
+
     @Published var draft = ""
     @Published var input = Layout.telex.sample
     @Published var layout = Layout.telex
@@ -40,6 +75,10 @@ private final class StudioModel: ObservableObject {
     @Published var showingResult = false
 
     func refresh() {
+        keyboard.synchronize()
+        shortcut = SwitchShortcut.read(keyboard)
+        macros = TextMacro.read(keyboard)
+        revision += 1
         installed = InputInstaller().installed
         enabled = InputInstaller.enabled
     }
@@ -59,13 +98,9 @@ private final class StudioModel: ObservableObject {
 }
 
 struct StudioView: View {
-    @StateObject private var model = StudioModel()
+    @ObservedObject var model: StudioModel
     @AppStorage(Lexicon.personalKey) private var personalWords = ""
     @FocusState private var editing: Bool
-    private let ink = Color(red: 0.03, green: 0.23, blue: 0.22)
-    private let accent = Color(red: 0.74, green: 0.24, blue: 0.12)
-    private let paper = Color(red: 0.985, green: 0.977, blue: 0.945)
-
     private var output: String {
         Composer(layout: model.layout, modern: model.modern, restore: model.restore,
                  mode: model.mode, exceptions: Lexicon.words(personalWords)).text(model.input)
@@ -73,13 +108,8 @@ struct StudioView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 19) {
-            HStack(spacing: 12) {
-                Image(nsImage: NSApplication.shared.applicationIconImage)
-                    .resizable().frame(width: 54, height: 54)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("NhipKey").font(.system(size: 26, weight: .bold, design: .rounded))
-                    Text("PHÒNG GÕ THỬ").font(.caption.bold()).tracking(1.8).foregroundColor(accent)
-                }
+            HStack {
+                Text("Chọn ABC hoặc EN để nhập phím gốc.").foregroundStyle(.secondary)
                 Spacer()
                 Picker("Kiểu gõ", selection: $model.layout) {
                     ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -94,35 +124,10 @@ struct StudioView: View {
                 Picker("Chế độ thử", selection: $model.mode) {
                     ForEach(TypingMode.allCases) { Text($0.title).tag($0) }
                 }.labelsHidden().pickerStyle(.segmented)
-                Button("Từ điển cá nhân…") {
-                    model.draft = personalWords
-                    model.editingWords = true
-                }
-            }
-            .sheet(isPresented: $model.editingWords) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Từ luôn giữ nguyên").font(.title2.bold())
-                    Text("Nhập các từ bằng phím gốc, cách nhau bằng dấu phẩy hoặc xuống dòng. Ví dụ, thêm tên sản phẩm hay thuật ngữ riêng.").fixedSize(horizontal: false, vertical: true)
-                    TextEditor(text: $model.draft).font(.body.monospaced()).padding(6)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 8))
-                        .frame(height: 156)
-                    Text("Áp dụng cho Smart Bilingual và Developer Mode khi quay lại ứng dụng. Danh sách chỉ lưu trên máy này.")
-                        .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
-                    HStack {
-                        Text("\(Lexicon.words(model.draft).count) từ").font(.caption)
-                        Spacer()
-                        Button("Huỷ") { model.editingWords = false }.keyboardShortcut(.cancelAction)
-                        Button("Lưu") {
-                            personalWords = model.draft
-                            model.editingWords = false
-                        }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
-                    }
-                }.padding(24).frame(width: 460).background(paper).foregroundColor(ink)
             }
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("Phím gốc").font(.headline)
-                    Text("·  Chọn ABC hoặc EN để thử").foregroundColor(.secondary)
                     Spacer()
                     Button("Ví dụ") {
                         switch model.mode {
@@ -137,8 +142,8 @@ struct StudioView: View {
                     .font(.system(size: 17, design: .monospaced))
                     .scrollContentBackground(.hidden)
                     .focused($editing).padding(10).frame(height: 84)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(ink.opacity(editing ? 0.6 : 0.15)))
+                    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.accentColor.opacity(editing ? 0.6 : 0.15)))
                     .onChange(of: model.input) { _ in model.copied = false }
             }
             VStack(alignment: .leading, spacing: 12) {
@@ -156,12 +161,12 @@ struct StudioView: View {
                 }
                 ScrollView {
                     Text(output.isEmpty ? "…" : output)
-                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .font(.system(size: 23, weight: .medium, design: .serif))
                         .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 }.frame(height: 81)
             }
             .foregroundColor(.white).padding(18)
-            .background(ink, in: RoundedRectangle(cornerRadius: 16))
+            .background(Color(red: 0.03, green: 0.25, blue: 0.24), in: RoundedRectangle(cornerRadius: 16))
             .onChange(of: output) { _ in model.copied = false }
             HStack(spacing: 22) {
                 Toggle("Dấu kiểu mới (hoà, thuỷ)", isOn: $model.modern)
@@ -171,52 +176,15 @@ struct StudioView: View {
                 ForEach(Array(zip(Array(model.layout.tones), Array("áàảãạ"))), id: \.0) { key, letter in
                     HStack(spacing: 5) {
                         Text(String(key)).font(.system(.body, design: .monospaced).bold())
-                            .frame(width: 24, height: 23).background(ink.opacity(0.09), in: RoundedRectangle(cornerRadius: 5))
+                            .frame(width: 24, height: 23).background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 5))
                         Text(String(letter)).font(.title3)
                     }
                 }
                 Spacer()
                 Text(model.layout == .telex ? "aa â   aw ă   ow ơ   uw ư   dd đ" : "a6 â   a8 ă   o7 ơ   u7 ư   d9 đ")
-                    .font(.system(.body, design: .monospaced)).foregroundColor(accent)
+                    .font(.system(.body, design: .monospaced)).foregroundColor(.secondary)
             }
-            Divider()
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(model.installed ? (model.enabled ? "Đã bật nguồn nhập" : "Cần thêm nguồn nhập") : "Bộ gõ cho macOS").font(.headline)
-                    Text(model.enabled ? "NhipKey · Ctrl + Shift để đổi VI / EN" : "Tuỳ chọn gõ thử chỉ áp dụng cho Studio.")
-                        .font(.caption).foregroundColor(.secondary)
-                }
-                Spacer()
-                if model.installed {
-                    Button("Gỡ…") { model.confirmingRemoval = true }
-                        .confirmationDialog("Gỡ NhipKey khỏi tài khoản này?", isPresented: $model.confirmingRemoval) {
-                            Button("Đưa bộ gõ vào Thùng rác", role: .destructive) {
-                                model.perform {
-                                    try InputInstaller().uninstall()
-                                    return "Đã gỡ bộ gõ. Studio vẫn dùng được."
-                                }
-                            }
-                        }
-                }
-                Button("Bàn phím…") { model.keyboardSettings() }
-                Button(model.installed ? "Cập nhật bộ gõ" : "Cài bộ gõ") {
-                    model.perform { try InputInstaller().install() }
-                }
-                .buttonStyle(.borderedProminent)
-                .help("Chép NhipKey vào ~/Library/Input Methods cho tài khoản này.")
-            }
+            Text("Tuỳ chọn ở đây chỉ dùng để gõ thử. Hãy thử macro trong TextEdit hoặc trình duyệt.").font(.callout).foregroundStyle(.secondary)
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            model.refresh()
-        }
-        .alert("NhipKey", isPresented: $model.showingResult) {
-            if model.installed {
-                Button("Mở Bàn phím…") { model.keyboardSettings() }
-            }
-            Button("Đóng", role: .cancel) {}
-        } message: { Text(model.message) }
-        .padding(.horizontal, 30).padding(.top, 36).padding(.bottom, 24)
-        .frame(width: 680).foregroundColor(ink).tint(ink).background(paper)
-        .preferredColorScheme(.light)
     }
 }

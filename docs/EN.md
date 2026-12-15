@@ -6,7 +6,7 @@ A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKi
 
 ## Try it first
 
-Unzip the release, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. Studio has its own settings and writes to the clipboard only when you click **Sao chép**.
+Unzip the release, open **NhipKey Studio.app**, select the **ABC** keyboard in macOS, and switch off other Vietnamese typing utilities. In Studio open **Gõ thử**, choose Telex and type `Tooi yeeu tieengs Vieetj!` to see **Tôi yêu tiếng Việt!**. For VNI, type `To6i ye6u tie61ng Vie65t!`. The preview has independent controls. Studio writes to the clipboard only when you click **Sao chép**.
 
 The preview is ad hoc signed and has not been notarized by Apple. macOS may block downloaded apps. To build from inspected source with Xcode Command Line Tools and Swift 5.9+, run `./scripts/build.sh` from the repository root. The two Universal apps appear in `dist/`.
 
@@ -16,7 +16,19 @@ The preview is ad hoc signed and has not been notarized by Apple. macOS may bloc
 2. If Studio shows **Cần thêm nguồn nhập**, click **Mở Bàn phím…**. In **System Settings → Keyboard → Text Input → Edit → +**, search for **NhipKey** under Vietnamese and click **Add**. If it is missing, save your work and sign out and back in.
 3. Select NhipKey in the macOS input menu. Use that menu for Telex or VNI, tone placement and per-app pass-through. Delete undoes one key. Escape inserts the original spelling. If an app still shows raw keys, reselect NhipKey or reopen the app.
 
-To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, click **Gỡ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
+To update, quit the old Studio and click **Cập nhật bộ gõ** in the new one. Sign out and back in if the old version stays active. To remove, select ABC, choose **Cài đặt chung → ⋯ → Gỡ bộ gõ…** in Studio and confirm. Remove NhipKey from Input Sources first if macOS keeps it active.
+
+## Settings and macros in 0.6.0
+
+Open **VI/EN → Cài đặt NhipKey…** or press **⌘,** in Studio. Choose a default layout under **Cài đặt chung**. Per-app layout overrides take precedence when enabled.
+
+Under **Phím tắt**, choose Control + Shift, Control + Option or Option + Shift. Optionally add Space or a letter by its US keyboard position. macOS or a host app may intercept a shortcut. **Mặc định** restores Control + Shift.
+
+Open **Gõ tắt & macro → Thử mẫu ghi chú → Lưu**. With VI active in TextEdit, type `ghc` then Space to insert the current local date, time and a line break. Create your own templates with **Thêm mới**. Use 2–32 ASCII letters for a case-insensitive trigger and up to 8,192 UTF-8 bytes for its content. The tokens `{{date}}`, `{{time}}` and `{{newline}}` expand once. You can disable the trailing space. Avoid storing secrets in local preferences.
+
+Type the trigger at the start of a composition session or after whitespace. Press Escape before Space to keep the original keys. Templates take precedence over personal dictionary entries. Expansion is disabled in EN, Studio, Terminal, iTerm2 and Ghostty. Use EN in embedded terminals.
+
+On Apple Silicon, Chrome switched both ways with Control + Shift + V and expanded the date template only in VI. Escape, email and path samples stayed literal. A follow-up check of an edited greeting was interrupted by a window change. Physical input was reported to work in TextEdit while automated keystrokes stayed raw. Word, VS Code and Intel hardware were not retested for 0.6.0.
 
 ## Typing stability in 0.5.0
 
@@ -34,7 +46,7 @@ Choose a mode from **VI/EN** in the target app. Settings in the Studio preview a
 - **Developer Mode** adds common code terms and identifier patterns. VS Code, Xcode and JetBrains IDEs use it by default. Try `os user_id fooBar as POST // chaof banj` to get **os user_id fooBar as POST // chào bạn**.
 - **Thuần Việt** keeps the 0.3.0 behavior. Word and Pages start here. Terminal, iTerm2 and Ghostty start in EN without a prior override.
 
-In either new mode, use **Esc** for the raw spelling and **Shift + Space** to force Vietnamese with a trailing space. Hold **Fn** for temporary pass-through where supported. In Studio, choose **Từ điển cá nhân…** to add case-insensitive words to keep literal. Save with **Lưu** and switch away and back to reload.
+In either new mode, use **Esc** for the raw spelling and **Shift + Space** to force Vietnamese with a trailing space. Hold **Fn** for temporary pass-through where supported. In Studio, choose **Từ điển cá nhân** to add case-insensitive words to keep literal. Save with **Lưu** and switch away and back to reload.
 
 The local word lists and heuristics can miss short words or the first part of a domain. There is no IDE syntax parser. Use EN when exact input is critical. The 0.4.0 preview was exercised in TextEdit, Chrome, VS Code and Studio on Apple Silicon. Some initial automated input stayed raw until the app regained focus.
 
@@ -52,7 +64,7 @@ On Apple Silicon, 162-key Telex and VNI runs produced the expected text in Chrom
 
 ## Privacy and limitations
 
-The input source keeps up to 32 keys in the active composition. Preferences store settings, custom words you explicitly enter and app IDs for per-app choices. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
+The input source keeps up to 32 keys in the active composition. Preferences store settings, custom words and text templates you explicitly enter and app IDs for per-app choices. Neither app includes network requests or typing logs. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
 
 Please [report a reproducible case](https://github.com/18c11003/NhipKey/issues/new/choose) using synthetic examples without personal information.
 

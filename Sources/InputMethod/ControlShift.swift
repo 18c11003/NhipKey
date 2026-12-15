@@ -5,7 +5,6 @@ import AppKit
 
 /// One toggle on release of both modifiers, in either order.
 struct ControlShift {
-    private static let pair: NSEvent.ModifierFlags = [.control, .shift]
     private var armedAt: UInt32?
     private var cancelled = false
 
@@ -13,14 +12,14 @@ struct ControlShift {
         if armedAt != nil { cancelled = true }
     }
 
-    mutating func changed(_ flags: NSEvent.ModifierFlags, keyDownCount: UInt32) -> Bool {
-        let held = flags.intersection(Self.pair)
-        if !flags.isDisjoint(with: [.command, .option, .function]) { cancelled = true }
+    mutating func changed(_ flags: NSEvent.ModifierFlags, keyDownCount: UInt32, pair: NSEvent.ModifierFlags = [.control, .shift]) -> Bool {
+        let held = flags.intersection(pair)
+        if !flags.intersection(SwitchShortcut.relevant).subtracting(pair).isEmpty { cancelled = true }
         if held.isEmpty {
             defer { self = Self() }
             return !cancelled && armedAt == keyDownCount
         }
-        if held == Self.pair && armedAt == nil { armedAt = keyDownCount }
+        if held == pair && armedAt == nil { armedAt = keyDownCount }
         return false
     }
 }
