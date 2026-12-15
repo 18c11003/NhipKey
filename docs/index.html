@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Thử gõ tiếng Việt bằng Telex hoặc VNI ngay trên trình duyệt, xen tiếng Anh và mã nguồn. NhipKey là bộ gõ mã nguồn mở cho macOS.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>NhipKey · Gõ thử tiếng Việt trực tuyến</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="playground.css">
+<script src="typing.js" defer></script>
+<script src="playground.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="mark.svg" alt="" width="39" height="39">NhipKey<span>Playground</span></div>
+  <nav>
+    <a class="star" href="https://github.com/18c11003/NhipKey"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg>Star<span> trên GitHub</span></a>
+    <a class="download" href="https://github.com/18c11003/NhipKey/releases"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tải<span> cho macOS</span></a>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Gõ tiếng Việt, <em>giữ nguyên code.</em></h1>
+    <p>Thử Telex và VNI ngay tại đây. Không cần cài đặt.</p>
+  </section>
+  <div class="toolbar">
+    <div class="switch" role="group" aria-label="Kiểu gõ">
+      <button aria-pressed="true" id="telex">Telex</button>
+      <button aria-pressed="false" id="vni">VNI</button>
+    </div>
+    <label><input type="checkbox" id="smart" checked>Song ngữ</label>
+    <label><input type="checkbox" id="modern">Dấu mới <span>· hoà</span></label>
+  </div>
+  <section class="desk" aria-label="Gõ thử">
+    <div class="panel">
+      <div class="bar"><label for="raw">Phím gốc</label><button id="clear">Xoá</button></div>
+      <textarea id="raw" maxlength="4000" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Gõ tại đây…" aria-describedby="hint"></textarea>
+      <div class="note" id="hint">Chọn ABC hoặc EN để tránh gõ dấu hai lần.</div>
+    </div>
+    <div class="panel output">
+      <div class="bar"><span>Tiếng Việt</span><button id="copy"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></g></svg><span>Sao chép</span></button></div>
+      <output id="result" for="raw" aria-live="polite"></output>
+      <div class="note" id="count" role="status"></div>
+    </div>
+  </section>
+  <div class="examples" role="group" aria-label="Câu mẫu">
+    <span>Thử câu mẫu</span>
+    <button data-id="chat">Nhắn tin</button>
+    <button data-id="code">Viết code</button>
+    <button data-id="tones">Dấu thanh</button>
+    <button data-id="travel">Du lịch</button>
+  </div>
+  <section class="legend" aria-label="Bảng phím">
+    <strong id="legend"></strong><div id="keys"></div>
+  </section>
+  <p class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Chữ được xử lý trên trình duyệt. Trang không lưu hay gửi nội dung bạn gõ.</p>
+  <noscript>Bật JavaScript để gõ thử trong trình duyệt.</noscript>
+</main>
+<footer>
+  <div>Bản web mô phỏng quy tắc gõ. Kết quả có thể khác bản Swift trên Mac.</div>
+  <a href="https://github.com/18c11003/NhipKey/blob/main/docs/GUIDE.md">Hướng dẫn ↗</a>
+  <a href="https://github.com/18c11003/NhipKey/issues/new/choose">Báo lỗi ↗</a>
+</footer>
+</body>
+</html>
