@@ -2,6 +2,13 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.16.0 · English Immersion
+
+- Chrome trên Mac đã hoàn thành 300 bài bằng phím tự động. Đã kiểm tra bài đo trình độ, chuyển phím, nhập CSV, xuất JSON, lịch thẻ, chuỗi ngày và giữ nguyên 5 từ trong ngày khi nâng từ v0.15.0.
+- Đã kiểm tra phát liên tục bằng giọng UK, chuyển câu, tách cụm, nạp WAV thử và mốc SRT/VTT, ghi nhận lỗi nghe, ôn đúng hai lần, thi 5 câu và 10 từ, đọc liên kết điểm. Đã kiểm tra chuỗi Markdown huy hiệu trong hồ sơ thử.
+- WebKit trên Apple Silicon đã khôi phục 20.000 thẻ và cập nhật sổ lỗi. Đã kiểm tra trạng thái phát giọng, chưa đánh giá bằng tai. Các phép kiểm tra dữ liệu không thay thế thẩm định từng bản dịch, phiên âm hoặc độ khó.
+- Chưa thử phiên bản này trên máy Intel, điện thoại thật, Word hay VS Code.
+
 ### v0.15.0 · Fluent Typing
 
 - Chrome trên macOS đã chạy 100 bài gõ bằng phím tự động, thi 15 giây, mở lại liên kết cùng đề, chấm nghe, nhập CSV, xuất JSON, ôn thẻ và chuyển dữ liệu cũ. Đã kiểm tra bố cục ở các chiều rộng từ 320 đến 1.280 px.

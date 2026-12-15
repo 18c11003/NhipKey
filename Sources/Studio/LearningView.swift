@@ -34,10 +34,22 @@ struct LearningView: NSViewRepresentable {
         return view
     }
 
-    @MainActor final class Bridge: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    @MainActor final class Bridge: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, AVSpeechSynthesizerDelegate {
         static let key = "learnProgress.v1"
         let page = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Learn/index.html")
         let speech = AVSpeechSynthesizer()
+
+        private weak var player: WKWebView?
+        private var active: AVSpeechUtterance?
+
+        nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+            let id = ObjectIdentifier(utterance)
+            Task { @MainActor [weak self] in
+                guard let self, let current = self.active, ObjectIdentifier(current) == id else { return }
+                self.active = nil
+                _ = try? await self.player?.evaluateJavaScript("speechEnded()")
+            }
+        }
 
         func injectProgress(into controller: WKUserContentController) {
             controller.removeAllUserScripts()
@@ -59,7 +71,8 @@ struct LearningView: NSViewRepresentable {
             guard frame.isMainFrame, webView.url?.standardizedFileURL == page.standardizedFileURL,
                   let window = webView.window, window.attachedSheet == nil else { completionHandler(nil); return }
             let panel = NSOpenPanel()
-            panel.allowedContentTypes = [.json, .commaSeparatedText]
+            panel.allowedContentTypes = [.json, .commaSeparatedText, .mp3, .wav] +
+                ["srt", "vtt"].compactMap { UTType(filenameExtension: $0) }
             panel.allowsMultipleSelection = false
             panel.canChooseDirectories = false
             panel.beginSheetModal(for: window) { result in
@@ -88,8 +101,8 @@ struct LearningView: NSViewRepresentable {
                 UserDefaults.standard.set(value, forKey: Self.key)
                 injectProgress(into: controller)
             case "copy":
-                guard value.utf8.count < 350,
-                      value.contains("https://18c11003.github.io/NhipKey/learn/#race/v1-") else { return }
+                guard value.utf8.count < 650,
+                      value.contains("https://18c11003.github.io/NhipKey/learn/#race/v1-") || value.contains("https://18c11003.github.io/NhipKey/learn/#daily/") else { return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(value, forType: .string)
             case "export":
@@ -99,25 +112,29 @@ struct LearningView: NSViewRepresentable {
                 save(Data(value.utf8), type: format == "csv" ? .commaSeparatedText : .json,
                      name: "NhipKey." + format, window: window)
             case "stop":
+                active = nil
                 speech.stopSpeaking(at: .immediate)
             case "speak":
                 guard let lang = body["lang"], ["en-GB", "en-US"].contains(lang),
                       let rate = Float(body["rate"] ?? ""), [0.5, 0.75, 0.84, 1, 1.25].contains(rate),
                       value.range(of: "^[A-Za-z .,?!']{1,240}$", options: .regularExpression) != nil else { return }
                 guard let voice = AVSpeechSynthesisVoice(language: lang) else {
-                    web.evaluateJavaScript("document.getElementById('notice').textContent='Thiếu giọng tiếng Anh trên máy.'")
+                    web.evaluateJavaScript("haltPlayback();document.getElementById('notice').textContent='Thiếu giọng tiếng Anh trên máy.'")
                     return
                 }
                 let utterance = AVSpeechUtterance(string: value)
                 utterance.voice = voice
                 utterance.rate = AVSpeechUtteranceDefaultSpeechRate * rate
                 speech.stopSpeaking(at: .immediate)
+                speech.delegate = self
+                player = web
+                active = utterance
                 speech.speak(utterance)
             case "png":
                 guard let window = web.window, window.attachedSheet == nil, value.utf8.count < 2_000_000,
                       let data = Data(base64Encoded: value), data.starts(with: [137,80,78,71,13,10,26,10]),
                       let image = NSBitmapImageRep(data: data), image.pixelsWide == 1200, image.pixelsHigh == 630 else { return }
-                save(data, type: .png, name: "NhipKey-Fluent-Typing.png", window: window)
+                save(data, type: .png, name: "NhipKey-English-Immersion.png", window: window)
             default: break
             }
         }

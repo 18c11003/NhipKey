@@ -1,18 +1,20 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.15.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.15.0/NhipKey-0.15.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.16.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.16.0/NhipKey-0.16.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Fluent Typing · 0.15.0 preview
+## English Immersion · 0.16.0 preview
 
 [Try touch typing](https://18c11003.github.io/NhipKey/learn/) or [look up a word](https://18c11003.github.io/NhipKey/learn/#dict). In Studio, press **⇧⌘L** for the same lessons offline. Switch to ABC or EN for raw keystrokes. The interface is in Vietnamese.
 
-- [Listen and type](https://18c11003.github.io/NhipKey/learn/#listen) using 205 sentences, individual words or saved vocabulary. Replay with Shift + Enter and check with Enter. Missed words go into your review queue.
-- Filter by level where available (5,655 headwords). Import or export saved words as CSV or JSON.
+- [Listen and type](https://18c11003.github.io/NhipKey/learn/#listen) using 1,000 lines in 200 dialogues based on 20 patterns, local MP3/WAV with SRT/VTT captions, individual words or saved vocabulary. Replay with Shift + Enter and check with Enter. Missed words go into your review queue.
+- Filter by level where available (6,732 headwords). Import or export saved words as CSV or JSON.
 - Set a daily goal, practise weak keys and compare 7 or 30 days of typing speed. Reminders work while the learning page is open.
-- Practise with 100 QWERTY lessons, finger prompts and drills for missed keys.
-- Search 10,000 entries by English or Vietnamese, with UK and US IPA, local speech where available, 3,669 bilingual usage examples and 300 emoji illustrations.
+- Practise with 300 QWERTY lessons, finger prompts and drills for missed keys.
+- Search 20,000 entries by English or Vietnamese, with UK and US IPA, local speech where available, 10,000 distinct bilingual examples or phrases across 5,719 entries and 300 emoji illustrations.
+- [Review missed words](https://18c11003.github.io/NhipKey/learn/#review) in four modes. Two consecutive correct answers retire a word from the notebook.
+- [Play the daily challenge](https://18c11003.github.io/NhipKey/learn/#race) with English, code, dictation and vocabulary. Share self-reported results via a URL, PNG or README badge.
 - [Flip a flashcard](https://18c11003.github.io/NhipKey/learn/#cards) with Space, then rate recall with 1–4 to schedule the next review. Choose English or Vietnamese prompts.
 - Type [five words a day](https://18c11003.github.io/NhipKey/learn/#today), track your streak and check the last seven days.
 - Save a word, type it and practise its example where available.

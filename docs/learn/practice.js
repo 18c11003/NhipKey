@@ -28,7 +28,7 @@ const races = {
 };
 const fingers = ["út trái","áp út trái","giữa trái","trỏ trái","cái trái","cái phải","trỏ phải","giữa phải","áp út phải","út phải"];
 const groups = ["1qaz","2wsx","3edc","45rtfgvb","left","right","67yuhjnm","8ik,","9ol.","0p;/=-'[]"];
-const shifted = {"@":"2","#":"3","$":"4","%":"5","^":"6","&":"7","*":"8",'"':"'","!":"1","?":"/","(":"9",")":"0","{":"[","}":"]","_":"-","+":"=",">":".",":":";"};
+const shifted = {"<":",","@":"2","#":"3","$":"4","%":"5","^":"6","&":"7","*":"8",'"':"'","!":"1","?":"/","(":"9",")":"0","{":"[","}":"]","_":"-","+":"=",">":".",":":";"};
 const baseKey = c => shifted[c] || c.toLowerCase();
 const fingerOf = c => groups.findIndex((keys,i) => i !== 4 && i !== 5 && keys.includes(baseKey(c)));
 let round = null, tick = null;
@@ -135,6 +135,7 @@ function press(char) {
   r.tries++;
   const expected = r.text[r.pos];
   const correct = char === expected;
+  trackTransition(r,expected,correct);
   countKey(expected,correct);
   if (correct) {
     r.hits++;

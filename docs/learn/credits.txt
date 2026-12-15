@@ -1,8 +1,8 @@
-NhipKey Fluent Typing • 2026 • code GPL-3.0-only
+NhipKey English Immersion • 2026 • code GPL-3.0-only
 https://github.com/18c11003/NhipKey
 The original 300 entries, lessons and additional edits are by NhipKey contributors.
 
-Fluent Typing vocabulary • 2026-12-16
+English Immersion vocabulary • 2026-12-16
 Selected meanings and usage examples from the English-Vietnamese database
 of the Free Vietnamese Dictionary Project, compiled by Ho Ngoc Duc and
 contributors, including technical terms from the VACETS Dictionary Project.
@@ -15,7 +15,10 @@ Mirror file vn_en_dictionary.db, source FVDP (GPL) only
 SHA-256 b030f464e3b451e410fbde74f354fead17ca19bf8ac6dda05a224f025cfe5dcc
 NhipKey selected headwords, extracted plain text, shortened meanings,
 grouped by the selected sense, and added or revised translations, examples
-and pronunciations. The editable source is words.js, lexicon.js and extended.js.
+and pronunciations. The editable source is words.js, lexicon.js, extended.js,
+immersion-words.js and usage.js. The original conversation patterns in
+dialogues.js and their estimated levels are by NhipKey contributors.
+They are separate from the word-level profiles below.
 
 Separate vocabulary level data • 2026-12-16
 https://github.com/openlanguageprofiles/olp-en-cefrj/tree/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f

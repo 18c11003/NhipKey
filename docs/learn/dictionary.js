@@ -90,6 +90,7 @@ function wordInfo(w) {
     });
     info.append(element("p","Cụm từ · "+links[3]),tags);
   }
+  dictionaryNotes(info,w[0]);
   return info;
 }
 // Bounded Damerau-Levenshtein distance, including adjacent transpositions.
@@ -144,4 +145,38 @@ function exportList(format) {
   a.href=URL.createObjectURL(new Blob([value],{type:format==="csv"?"text/csv":"application/json"}));
   a.download="NhipKey."+format;
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+
+const phrases={
+  look:"look up · tra cứu",take:"take over · tiếp quản",get:"get along · hòa thuận",
+  give:"give up · từ bỏ",put:"put off · trì hoãn",run:"run out of · dùng hết",
+  turn:"turn down · từ chối",find:"find out · tìm ra",set:"set up · thiết lập",
+  come:"come across · tình cờ gặp",go:"go over · xem lại",carry:"carry on · tiếp tục",
+  check:"check in · làm thủ tục",work:"work out · tìm ra cách giải quyết",bring:"bring up · đề cập",
+  break:"break down · hỏng",call:"call off · hủy",pick:"pick up · đón",show:"show up · xuất hiện",
+  log:"log in · đăng nhập",back:"back up · sao lưu",sign:"sign up · đăng ký"
+};
+const contrasts=[
+  ["ship","sheep","tàu · cừu"],["affect","effect","tác động đến · kết quả"],
+  ["advice","advise","lời khuyên · khuyên"],["quiet","quite","yên tĩnh · khá"],
+  ["accept","except","chấp nhận · ngoại trừ"],["lose","loose","đánh mất · lỏng"],
+  ["desert","dessert","sa mạc · món tráng miệng"],["borrow","lend","mượn · cho mượn"],
+  ["hear","listen","nghe thấy · chú ý nghe"],["price","prize","giá · giải thưởng"],
+  ["then","than","sau đó · hơn"],["weather","whether","thời tiết · liệu rằng"]
+];
+function dictionaryNotes(info,key) {
+  if (Object.hasOwn(phrases,key)) info.append(element("p","Cụm động từ · "+phrases[key]));
+  const pair=contrasts.find(([a,b])=>a===key||b===key);
+  if (pair) {
+    const [a,b,meaning]=pair, other=a===key?b:a;
+    info.append(element("p",a+" / "+b+" · "+meaning));
+    if (index.has(other)) info.append(button("So sánh với "+other,()=>findWord(other)));
+  }
+  const examples=moreExamples.get(key);
+  if (examples?.length) {
+    const details=element("details","");
+    details.append(element("summary","Thêm "+examples.length+" ví dụ"));
+    for (const [en,vi] of examples) details.append(element("strong",en),element("p",vi));
+    info.append(details);
+  }
 }

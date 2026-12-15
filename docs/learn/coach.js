@@ -46,6 +46,7 @@ function adaptive() {
   go("master");
   $("objective").textContent="Bài riêng cho bạn · "+keys.map(k=>k===" "?"Space":k).join(" · ");
   startRound(text+" "+text,"Luyện phím hay sai");
+  round.custom=true;
   entry.focus();
 }
 function chart() {

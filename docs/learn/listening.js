@@ -7,6 +7,7 @@ let sentences=[...new Map(words.filter(w=>/^[A-Z].+[.?!]$/.test(w[5]) && tokens(
 let promptWord=null, transcript="", translation="", checked=false, startedListening=0;
 
 function stopVoice() {
+  haltPlayback();
   if (native) native.postMessage({action:"stop",value:""});
   else window.speechSynthesis?.cancel();
 }
@@ -14,6 +15,7 @@ function newPrompt(requested) {
   stopVoice();
   $("notice").textContent="";
   const mode=$("kind").value;
+  if (isStudio()) return cuePrompt();
   const pool=mode==="word"?words:mode==="saved"?group("kind"):sentences;
   let pick=requested;
   if (!pick && pool.length) {
@@ -33,6 +35,7 @@ function newPrompt(requested) {
 function playPrompt() {
   if (!transcript) return;
   if (!startedListening) startedListening=performance.now();
+  if (isStudio()) return playCue();
   say(transcript,$("accent").value,Number($("rate").value));
   if (!checked) $("answer").focus();
 }
@@ -63,6 +66,7 @@ function checkPrompt(reveal=false) {
   if (!reveal && !tokens(attempt).length) {
     $("clue").textContent="Nhập đáp án hoặc chọn Xem đáp án để bỏ qua.";return;
   }
+  stopVoice();
   checked=true;
   $("grade").disabled=$("reveal").disabled=$("answer").disabled=true;
   const {edits,score}=compareWords(transcript,attempt);
@@ -81,13 +85,14 @@ function checkPrompt(reveal=false) {
         if (want) {
           diff.append(element("ins",want));
           const id=headword(want);
-          if (id) wrong.add(id);
+          if (id && $("kind").value!=="local") wrong.add(id);
         }
       }
     }
     result.append(diff);
     for (const key of wrong) {
       if (!state.saved.includes(key)) state.saved.unshift(key);
+      if ($("kind").value!=="local") miss(key,"Nghe");
       schedule.set(key,[Date.now(),0]);
     }
     queue=[];
@@ -104,14 +109,19 @@ function checkPrompt(reveal=false) {
     links.append(button(key,()=>findWord(key)));
   result.append(links);
   if (wrong.size) result.append(button("Ôn lỗi nghe",()=>{$("pack").value="due";go("cards");}));
-  result.append(button("Nghe tiếp →",()=>{newPrompt();playPrompt();},"primary"));
+  if (listeningEvent(score,reveal)) return;
+  if (!reveal && score<100 && !personal()) {
+    result.append(button("↻ Nghe đoạn sai",()=>playError(edits)));
+    if ($("repeatError").checked) playError(edits);
+  }
+  result.append(button("Nghe tiếp →",nextListening,"primary"));
 }
 function setupListening() {
   sentences=sentences.filter(w=>tokens(w[5]).every(headword));
-  $("kind").onchange=()=>newPrompt();
+  $("kind").onchange=openListening;
   $("hear").onclick=playPrompt;
   $("giveHint").onclick=()=>{$("clue").textContent=tokens(transcript).map(w=>w[0]+"·".repeat(w.length-1)).join("   ");};
-  $("nextAudio").onclick=()=>newPrompt();
+  $("nextAudio").onclick=()=>isStudio()?moveCue(1):newPrompt();
   $("grade").onclick=()=>checkPrompt();
   $("reveal").onclick=()=>checkPrompt(true);
   $("answer").onkeydown=e=>{

@@ -2,27 +2,27 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.15.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.15.0/NhipKey-0.15.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.15.0/NhipKey-0.15.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.15.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.16.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.16.0/NhipKey-0.16.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.16.0/NhipKey-0.16.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.16.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
-## Fluent Typing · 0.15.0
+## English Immersion · 0.16.0
 
-**[Nghe và gõ](https://18c11003.github.io/NhipKey/learn/#listen)** · **[Luyện 10 ngón](https://18c11003.github.io/NhipKey/learn/#master)** · **[Tra từ Anh–Việt](https://18c11003.github.io/NhipKey/learn/#dict)** · **[Thi cùng bạn](https://18c11003.github.io/NhipKey/learn/#race)**
+**[Nghe hội thoại](https://18c11003.github.io/NhipKey/learn/#listen)** · **[Luyện 10 ngón](https://18c11003.github.io/NhipKey/learn/#master)** · **[Ôn lỗi](https://18c11003.github.io/NhipKey/learn/#review)** · **[Thử thách hôm nay](https://18c11003.github.io/NhipKey/learn/#race)**
 
-Thử một câu trong **Luyện nghe**. Bấm ▶, gõ những gì bạn nghe được rồi nhấn **Enter**. Từ thiếu hoặc sai được đưa vào [Flashcard đến hạn](https://18c11003.github.io/NhipKey/learn/#cards) để bạn ôn ngay.
+Dành hai phút thử bài **Lập trình → B1 → Rà soát mã**. Bấm ▶, gõ câu bạn nghe rồi nhấn **Enter**. Thử bỏ sót một từ, sau đó mở **Ôn lỗi** để luyện lại từ đó.
 
-1. **Luyện nghe** với 205 câu, từ đơn hoặc danh sách đã lưu. Chọn giọng Anh hoặc Mỹ có sẵn trên máy, chỉnh tốc độ từ 0,5× đến 1,25× và nhấn **Shift + Enter** để nghe lại.
-2. **Luyện 10 ngón** qua 100 bài, từ hàng cơ sở đến Telex, VNI và mã nguồn. Theo dõi ngón cần dùng hoặc ẩn bàn phím để tự kiểm tra.
-3. **Từ điển** có 10.000 từ kèm nghĩa và IPA Anh–Mỹ, 3.669 mục có ví dụ song ngữ, 5.655 mục có nhãn trình độ. Mang danh sách từ đã lưu sang thiết bị khác bằng CSV hoặc JSON.
-4. **[Tiến bộ](https://18c11003.github.io/NhipKey/learn/#stats)** cho biết phím nào hay sai và tạo bài tập riêng. Đặt mục tiêu theo phút, theo dõi XP và tốc độ trong 7 hoặc 30 ngày.
-5. **Thử thách** cho phép gửi liên kết để bạn bè gõ cùng đề, cùng thời lượng rồi so điểm. Hai người có thể chơi vào hai thời điểm khác nhau.
+[![Listening Studio với câu hỏi về rà soát mã và phụ đề Anh–Việt](https://github.com/18c11003/NhipKey/releases/download/v0.16.0/academy.png)](https://18c11003.github.io/NhipKey/learn/#listen)
 
-[![Bài hàng cơ sở với hướng dẫn đặt tay và bàn phím tô màu theo ngón](https://github.com/18c11003/NhipKey/releases/download/v0.15.0/academy.png)](https://18c11003.github.io/NhipKey/learn/#master)
+1. **Listening Studio** có 1.000 câu trong 200 đoạn hội thoại luyện theo 20 mẫu. Chọn UK hoặc US, từng cụm, từng câu hoặc cả đoạn. Thử tệp MP3 hoặc WAV của bạn kèm phụ đề SRT hoặc VTT.
+2. **Luyện gõ** với 300 bài, gồm 80 bài mã nguồn và dòng lệnh. Đo trình độ, bật chế độ tập trung và tập lại các cặp phím chậm.
+3. **[Từ điển Anh–Việt](https://18c11003.github.io/NhipKey/learn/#dict)** có 20.000 từ kèm IPA, 10.000 ví dụ hoặc cụm từ song ngữ trên 5.719 mục và 6.732 từ có nhãn trình độ.
+4. **Ôn lỗi** ưu tiên từ hay sai khi nghe, gõ hoặc lật thẻ. Chọn nhìn và nhớ, nghe và viết, điền từ hoặc Việt → Anh.
+5. **Daily Challenge** gồm 60 giây gõ, 5 câu nghe, 10 từ và một lượt gõ code. Chia sẻ điểm tự báo cáo bằng liên kết, ảnh PNG hoặc huy hiệu README.
 
-Trong **NhipKey Studio**, nhấn **⇧⌘L** để học ngoại tuyến. Chọn **ABC** hoặc **EN** để gõ phím gốc. Trình duyệt và Studio lưu tiến bộ riêng trên thiết bị. [Hướng dẫn](docs/GUIDE.md#fluent-typing) · [Nguồn dữ liệu](docs/learn/credits.txt) · [Kết quả kiểm tra](docs/COMPATIBILITY.md)
+Trong **NhipKey Studio**, nhấn **⇧⌘L** để học ngoại tuyến. Chọn **ABC** hoặc **EN** để gõ phím gốc. Trình duyệt và Studio lưu tiến bộ riêng trên thiết bị. [Hướng dẫn](docs/GUIDE.md#english-immersion) · [Nguồn dữ liệu](docs/learn/credits.txt) · [Kết quả kiểm tra](docs/COMPATIBILITY.md)
 
 ## Smart Productivity · 0.12.0
 

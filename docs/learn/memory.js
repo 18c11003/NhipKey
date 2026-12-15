@@ -16,7 +16,7 @@ function restoreMemory(data) {
   const m=data.mission;
   if (m && Number.isInteger(m.day) && Array.isArray(m.done)) {
     // Keep today's v0.14 set until the next local midnight.
-    const size=data.schema!==15 || m.size===5000 ? 5000 : words.length;
+    const size=m.size===5000 || !data.schema ? 5000 : data.schema===15 || m.size===10000 ? 10000 : words.length;
     state.mission={day:m.day,size,done:dailyWords(m.day,size).map(w=>w[0]).filter(w=>m.done.includes(w))};
   }
   if (!Array.isArray(data.reviews)) return;
@@ -84,6 +84,7 @@ function rate(w,grade) {
   if (!days) due.setTime(due.getTime()+60000);
   else due.setDate(due.getDate()+days);
   schedule.set(w[0],[due.getTime(),days]);
+  if (!grade) miss(w[0],"Thẻ");
   award(3);
   markDay();
   save();
@@ -162,7 +163,7 @@ function renderCard(revealed) {
   $("reviewNote").textContent="Chọn một mức để hẹn lần ôn tiếp theo.";
 }
 
-// 997 is coprime to 10000, so each daily set contains five distinct words.
+// 997 is coprime to 20000, so each daily set contains five distinct words.
 function dailyWords(day,size=words.length) {
   return Array.from({length:5},(_,i)=>words[((day*5+i)*997%size+size)%size]);
 }
