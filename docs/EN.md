@@ -1,14 +1,21 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.9.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/NhipKey-0.9.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.10.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/NhipKey-0.10.0-macOS.dmg)
 
-A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. No Accessibility or Input Monitoring permission is requested.
+A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Terminal Mode · 0.9.0 preview
+## Smart Typing · 0.10.0 preview
+
+- **Automatic VS Code terminal detection** is off by default. Turn off manual Terminal Mode, enable detection in Studio → Smart Typing and grant **NhipKey** Accessibility access if you choose. The detector checks the focused control’s UI classes in the foreground Code or Insiders process. It never reads terminal commands. Check for `> EN` before entering commands. Switching back to the editor restores its previous mode. Manual mode takes priority if enabled.
+- **Smart English 2.0** carries language hints across up to two unrecognized words, including names. It uses local rules and can make mistakes.
+- **Option + Escape** immediately after Space restores the original keys in compatible text fields. This feature holds one transformed word and its original keys in memory for up to four seconds. On request it checks the exact range, text and caret before replacing anything. It is disabled in VS Code, Spotlight and known terminals.
+- The **VI/EN indicator** appears near the caret or pointer for 0.65 seconds. Choose independent **oa, oe, uy** tone positions for Telex and VNI.
+
+## Compatibility and manual Terminal Mode
 
 Open the DMG or unzip the ZIP, then launch **NhipKey Studio**. In **Tương thích** (Compatibility), use the VI/EN buttons to switch languages per app. **Tự động** selects the recommended checks. **Cơ bản** reduces additional range checks. **Tăng cường** enables the app-specific checks.
 
-| Input surface | Tested on macOS 27.3 |
+| Input surface | Previous 0.9.0 tests on macOS 27.3 |
 | --- | --- |
 | VS Code integrated terminal | 300/300 lines matched in the final automated run (100 each in Telex, VNI and EN) |
 | VS Code editor | 20/20 automated editor ↔ terminal cycles matched |
@@ -16,7 +23,7 @@ Open the DMG or unzip the ZIP, then launch **NhipKey Studio**. In **Tương thí
 | Word document body | Unverified, View Only |
 | Spotlight | 100/100 automated query cycles matched |
 
-In VS Code, switch **Terminal Mode** on manually in the menu bar or Studio. It starts in `> EN` for commands and blocks macros even if you switch to `> VI` for Vietnamese. The mode applies to all VS Code windows, including the editor. Turn it off when returning to the editor to restore its prior language. It does not detect which pane has focus.
+In VS Code, switch **Terminal Mode** on manually in the menu bar or Studio. It starts in `> EN` for commands and blocks macros even if you switch to `> VI` for Vietnamese. The mode applies to all VS Code windows, including the editor. Turn it off when returning to the editor to restore its prior language. The optional automatic mode is separate.
 
 ## Getting started
 

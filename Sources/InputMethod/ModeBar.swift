@@ -10,12 +10,15 @@ final class ModeBar: NSObject, NSMenuDelegate {
     private(set) var preferences = TypingPreferences()
     private weak var active: NhipKeyController?
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let detector = TerminalFocus()
+    private lazy var indicator = ModeIndicator()
     private var frontID: String?
     private var selected = false
     private var menuID: String?
 
     private override init() {
         super.init()
+        detector.changed = { [weak self] detected in self?.updateTerminal(detected) }
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
@@ -32,7 +35,13 @@ final class ModeBar: NSObject, NSMenuDelegate {
 
     @objc private func reload(_ notification: Notification) {
         UserDefaults.standard.synchronize()
+        let wasAutomatic = preferences.autoTerminal
         preferences = TypingPreferences()
+        if preferences.autoTerminal && !wasAutomatic {
+            let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
+            _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
+        }
+        detector.follow(nil)
         refresh()
     }
 
@@ -49,7 +58,10 @@ final class ModeBar: NSObject, NSMenuDelegate {
 
     @objc private func frontChanged(_ notification: Notification? = nil) {
         let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-        if id != Bundle.main.bundleIdentifier { frontID = id }
+        if id != Bundle.main.bundleIdentifier {
+            if frontID != id { indicator.hide() }
+            frontID = id
+        }
         refresh()
     }
 
@@ -64,7 +76,33 @@ final class ModeBar: NSObject, NSMenuDelegate {
         if active === controller { active = nil }
     }
 
+    private func updateTerminal(_ detected: Bool) {
+        let id = detected ? frontID : nil
+        guard preferences.detectedTerminal != id else { return }
+        let wasEnglish = preferences.english(in: frontID)
+        preferences.detectTerminal(id)
+        if !preferences.manualTerminal(in: frontID), active?.appID == frontID {
+            active?.discardContext()
+            if wasEnglish != preferences.english(in: frontID) { showMode(in: frontID) }
+        }
+        refreshLabel()
+    }
+
+    private func showMode(in id: String?) {
+        guard selected, preferences.showIndicator, let id, id == frontID else { return }
+        let client = active?.appID == id ? active?.client() : nil
+        indicator.show(english: preferences.english(in: id), client: client)
+    }
+
     private func refresh() {
+        let app = NSWorkspace.shared.frontmostApplication
+        let watch = selected && preferences.autoTerminal && app?.bundleIdentifier == frontID &&
+            TypingPreferences.codeApps.contains(frontID ?? "") && !preferences.manualTerminal(in: frontID)
+        detector.follow(watch ? app?.processIdentifier : nil)
+        refreshLabel()
+    }
+
+    private func refreshLabel() {
         let english = preferences.english(in: frontID)
         let label = selected ? (english ? "EN" : "VI") : "–"
         let terminal = selected && preferences.terminalMode(in: frontID)
@@ -109,8 +147,12 @@ final class ModeBar: NSObject, NSMenuDelegate {
         add((english ? "Bật tiếng Việt" : "Tắt tiếng Việt") + hint, #selector(language(_:)))
         menu.addItem(.separator())
         if let id, TypingPreferences.codeApps.contains(id) {
-            add("Terminal Mode · VS Code · tắt macro", #selector(terminal(_:)),
-                checked: preferences.terminalMode(in: id))
+            add("Terminal Mode thủ công · toàn bộ VS Code", #selector(terminal(_:)),
+                checked: preferences.manualTerminal(in: id))
+            if preferences.autoTerminal && !preferences.manualTerminal(in: id) {
+                let info = AXIsProcessTrusted() ? "Tự nhận diện terminal đang bật" : "Tự nhận diện cần quyền Trợ năng"
+                menu.addItem(withTitle: info, action: nil, keyEquivalent: "").isEnabled = false
+            }
             menu.addItem(.separator())
         }
         add("Telex", #selector(telex(_:)), checked: composer.layout == .telex)
@@ -166,7 +208,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         active?.finishWord()
         switch action {
         case .terminal:
-            if let id { preferences.setTerminalMode(!preferences.terminalMode(in: id), in: id) }
+            if let id { preferences.setTerminalMode(!preferences.manualTerminal(in: id), in: id) }
         case .smart: preferences.setMode(.smart, in: id)
         case .developer: preferences.setMode(.developer, in: id)
         case .vietnamese: preferences.setMode(.vietnamese, in: id)
@@ -181,6 +223,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         case .license: break
         }
         refresh()
+        if action == .language || action == .terminal { showMode(in: id) }
     }
 
     @objc private func terminal(_ sender: Any?) { perform(.terminal, in: menuID) }

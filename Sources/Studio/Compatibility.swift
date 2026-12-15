@@ -63,7 +63,7 @@ struct CompatibilityView: View {
                         set: { on in change { $0.setTerminalMode(on, in: code) } }))
                         .labelsHidden().toggleStyle(.switch)
                 }
-                Text("Bật thủ công để bắt đầu ở EN và chặn macro trong toàn bộ VS Code. Chọn VI để gõ có dấu. Tắt khi trở về editor để dùng lại ngôn ngữ trước đó.")
+                Text("Bật thủ công để bắt đầu ở EN và chặn macro trong toàn bộ VS Code. Chọn VI để gõ có dấu. Tắt để dùng nhận diện tự động trong Smart Typing.")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             }.padding(16).background(Color.teal.opacity(0.11), in: RoundedRectangle(cornerRadius: 13))
             VStack(spacing: 0) {

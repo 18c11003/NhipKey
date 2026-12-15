@@ -2,6 +2,22 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.10.0 · Smart Typing
+
+Thử bằng phím tự động trên macOS 27.3, Apple Silicon. Kết quả chỉ áp dụng cho các trường hợp đã thử.
+
+| Vùng nhập | Kết quả |
+| --- | --- |
+| Chrome 159 | ⌥ Esc khôi phục đúng từ sau Space, giữ nguyên chữ nếu đã di chuyển sang trái. ⌘A khi đang soạn rồi nhập từ mới, chuyển ô bằng Tab và xuống dòng trong vùng định dạng đều khớp khi mô phỏng đủ phím bổ trợ. |
+| VS Code 1.151.0 | 45/45 dòng khớp từng byte trong terminal chạy cat, chia đều Telex, VNI và EN. Đã thử Delete, Enter và hai dấu cách. |
+| Nhận diện terminal | Đã chạy riêng bộ nhận diện có quyền Trợ năng trong hồ sơ VS Code bật hỗ trợ tiếp cận. Nhận đúng 4 vòng editor ↔ terminal. Đã kiểm tra riêng việc chuyển ngôn ngữ và chặn macro. Chưa xác minh trọn luồng tự đổi với quyền cấp trực tiếp cho bộ gõ đã cài. |
+| Spotlight | 10/10 câu Telex và 10/10 câu VNI sau các lượt đóng rồi mở lại. |
+| Word 16.115.3 | Search khớp 30/30 câu Telex và 30/30 câu VNI. Bản Word chỉ cho xem nên chưa thử soạn trong thân tài liệu. |
+
+**Trong ứng dụng thử** — 60 trường hợp khôi phục hoặc phải bỏ qua trên NSTextView, 48 tổ hợp đặt dấu, 176 trường hợp di chuyển và đổi vùng nhập, 180 mô phỏng Word với dấu tổ hợp. Đã kiểm tra chỉ báo tự ẩn và không nhận tiêu điểm. Hai lượt mô phỏng 1.083.600 sự kiện mỗi lượt không sai câu trong tập mẫu. Chưa thử trực tiếp trên máy Intel.
+
+[Hướng dẫn Smart Typing](GUIDE.md#smart-typing) · [Thử bằng bàn phím thật](BETA.md)
+
 ### v0.9.0 · Terminal Mode
 
 Đã thử trên macOS 27.3, Apple Silicon. Các kết quả trong ứng dụng dưới đây dùng phím tự động qua nguồn nhập đã cài. Máy thử không có chứng chỉ Developer ID. Bản dựng Universal gồm arm64 và x86_64, chưa thử trên phần cứng Intel.

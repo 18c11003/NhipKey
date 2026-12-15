@@ -58,15 +58,33 @@ enum Lexicon {
         boots books loop loops cook cookies screens news tests class classes access process processes
         issues office offers jobs posts tools groups apps bytes size scroll errors
         choices steps follow choose cross gross meets weeks users requests
+        browser browsers workflow workflows markdown settings options dashboard console cursor script
+        commands parameters payload object fields values customer fixes crashes
+        hardware software networks services address content comments analytics
+        depends dependencies types proxy replace inspect resolve conflict conflicts
+        examples cache clear shortcuts mouse clocks keyboard layouts
+        deploy deployment changes patch rollback upstream downstream develop remote checkout squash
+        profile preview previewer sync feedback sprint pipeline feature features
+        format image images photo video audio animation attachment screenshot upload download
+        assigned pending approve approved discuss discussion comment
+        messages notifications channel thread inbox editor terminal workspace command
+        latest stable crash freezes troubleshooting soft hard branches
+        offline monday friday schedule invite invoice template example performance
         readme export import request response service system project development database
         """)
     // Ambiguous Telex sequences. Prefer the Vietnamese reading after Vietnamese prose.
     static let ambiguous = words("as is of or has us own")
+    // These can also be Vietnamese keystrokes (có, hà, gì). Only
+    // protect the English reading after a matching phrase or English clause.
+    static let contextual = words("gif gas tax bar car bus far caps saw has hours ours his pass boss loss air sir dear ass")
+    static let determiners = words("a an the my your our this save open export import")
+    static let vietnamesePrompts = words("là làm có ăn gì cái biết nói muốn hỏi")
     static let vietnamese = words("""
         tôi mình bạn anh chị em chúng ta các người này ấy đó hôm nay ngày mai giờ đang đã sẽ
         là và ở có cho của với nhé ạ rồi không được đến từ vào ra để một hai những cái trong
         trên dưới nếu khi thì về làm xem viết chữ gõ thử lỗi giúp cần muốn phải đúng sửa thêm
         chào xin chúc cảm ơn buổi sáng chiều tối đường phố tiếng việt nam gì nhé ăn gửi
+        bên đâu thế sao chắc hỏi đang đợi học nghỉ ai luôn vừa khi nào cũng thấy biết chuyện
         máy tính bàn phím ứng dụng mã nguồn mở đây rất tốt quá đẹp yêu hay còn vui lòng
         """)
     static let code = words("""
@@ -89,6 +107,11 @@ enum Lexicon {
 struct WritingContext {
     private enum Language { case unknown, english, vietnamese }
     private var previous = Language.unknown
+    // Carry language across up to two unknown words (e.g. proper names).
+    // Retain grammatical hints only, never the input text.
+    private var gap = 0
+    private var expectsEnglish = false
+    private var expectsVietnamese = false
     private(set) var literal = false
 
     func preserve(_ raw: String, composer: Composer, before boundary: Character? = nil) -> Bool {
@@ -114,6 +137,9 @@ struct WritingContext {
             if !trailingTone || composer.mode == .developer { return true }
         }
         guard composer.layout == .telex else { return false }
+        if expectsVietnamese && lower == "gif" { return false }
+        if expectsEnglish && (lower == "cos" || Lexicon.contextual.contains(lower) || Lexicon.ambiguous.contains(lower)) { return true }
+        if previous == .english && Lexicon.contextual.contains(lower) { return true }
         if Lexicon.english.contains(lower) { return true }
         if Lexicon.ambiguous.contains(lower) { return previous != .vietnamese }
         if lower == "gif" { return previous == .english || (raw == "GIF" && previous != .vietnamese) }
@@ -124,13 +150,23 @@ struct WritingContext {
         guard mode != .vietnamese, let boundary, boundary.isASCII, !boundary.isNewline,
               boundary.asciiValue != 127 else { self = Self(); return }
         if boundary == " " {
-            if literal { previous = .english }
+            if literal { self = Self(); previous = .english }
             else if !raw.isEmpty {
                 let lower = raw.lowercased()
-                if rendered != raw || Lexicon.vietnamese.contains(lower) { previous = .vietnamese }
-                else if Lexicon.english.contains(lower) || Lexicon.code.contains(lower) ||
-                         Lexicon.ambiguous.contains(lower) { previous = .english }
-                else { previous = .unknown }
+                expectsEnglish = Lexicon.determiners.contains(lower)
+                expectsVietnamese = Lexicon.vietnamesePrompts.contains(rendered.lowercased())
+                if rendered != raw || Lexicon.vietnamese.contains(lower) {
+                    previous = .vietnamese
+                    gap = 0
+                } else if expectsEnglish || Lexicon.english.contains(lower) || Lexicon.code.contains(lower) ||
+                            Lexicon.ambiguous.contains(lower) {
+                    previous = .english
+                    gap = 0
+                } else if gap < 2 {
+                    gap += 1
+                } else {
+                    previous = .unknown
+                }
             }
             literal = false
         } else if "@_/\\#".contains(boundary) || (boundary == "." && rendered == raw) ||

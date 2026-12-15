@@ -2,6 +2,30 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
+## Smart Typing
+
+Mở **NhipKey Studio → Smart Typing** để tuỳ chỉnh. Bạn có thể dùng bộ gõ cơ bản mà không cấp quyền Trợ năng hoặc Theo dõi đầu vào.
+
+### VS Code tự đổi VI và EN
+
+1. Tắt **Terminal Mode thủ công** trong Tương thích. Bật **Tự nhận diện terminal VS Code** trong Smart Typing nếu muốn tự chuyển.
+2. Trong **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, cho phép **NhipKey** nếu bạn đồng ý. Quyền này của macOS có phạm vi rộng. Tính năng chỉ yêu cầu phần tử đang nhận nhập và danh sách lớp giao diện trong VS Code hoặc Insiders ở phía trước. Bộ nhận diện không lấy nội dung lệnh, tiêu đề hay văn bản đã chọn.
+3. Chuyển từ editor sang terminal. Khi nhận diện được ô nhập xterm, menu hiện **> EN** và tắt mở rộng macro. Ctrl + Shift cho phép dùng **> VI** trong phiên đó. Trở về editor sẽ khôi phục ngôn ngữ cũ. Lần vào terminal kế tiếp bắt đầu ở EN.
+4. Kiểm tra chỉ báo trước khi nhập lệnh. Nếu VS Code chưa cung cấp thông tin tiêu điểm hoặc sau cập nhật macOS yêu cầu cấp lại quyền, dùng **Terminal Mode thủ công** hoặc chọn EN. Chế độ thủ công có ưu tiên cao hơn và áp dụng cho toàn bộ ứng dụng.
+
+### Khôi phục từ ngay sau Space
+
+Gõ `tieengs` rồi Space ở VI · Telex. Khi thấy “tiếng ”, nhấn **⌥ Esc** để lấy lại “tieengs ”. Phím này phải là thao tác gõ tiếp theo trong vòng 4 giây. Trước Space, dùng **Esc** như cũ.
+
+- NhipKey giữ tạm trong bộ nhớ đúng một từ đã chuyển, các phím gốc và vị trí. Khi nhận ⌥ Esc, bộ gõ đối chiếu con trỏ và đúng đoạn vừa chốt, gồm một dấu cách. Nếu khớp, bộ gõ thay một lần bằng InputMethodKit. Không dùng clipboard hoặc gửi phím Delete.
+- Khi di chuyển con trỏ, đổi vùng nhập, gõ thêm hoặc nếu ứng dụng không xác nhận vùng chữ, NhipKey bỏ qua việc khôi phục. Phím có thể được ứng dụng xử lý. Không áp dụng cho macro, Spotlight, VS Code, Terminal, iTerm2 hoặc Ghostty.
+
+### Song ngữ, chỉ báo và dấu thanh
+
+- **Smart English 2.0** hoạt động trong Smart Bilingual và Developer Mode. Tín hiệu ngôn ngữ có thể đi qua tối đa hai từ chưa biết. Thử `this NhipKey beta is great` và `app laf gif`. Dùng từ điển cá nhân để ưu tiên cách gõ của bạn. Đây là các quy tắc cục bộ, có thể đoán sai.
+- **Hiện VI/EN khi đổi ngôn ngữ** hiển thị trong 0,65 giây cạnh dấu nháy hoặc gần chuột khi không lấy được vị trí. Có thể tắt riêng.
+- **Vị trí dấu thanh** cho phép chọn độc lập hòa/hoà, khỏe/khoẻ, thủy/thuỷ. Chọn **Chung** để dùng thiết lập “Đặt dấu kiểu mới” hiện có. Áp dụng cho Telex và VNI khi cụm nguyên âm đứng cuối âm tiết. Các từ như “hoàng”, “quá” vẫn theo quy tắc âm tiết.
+
 ## Tương thích
 
 Mở **NhipKey Studio → Tương thích**. Bấm nút **VI/EN** trên từng dòng để đổi ngôn ngữ. Nếu đang dùng thiết lập chung, bật **Ghi nhớ theo ứng dụng** trước. Nút **⋯** mở cấu hình chi tiết.
@@ -20,7 +44,7 @@ Mở **NhipKey Studio → Tương thích**. Bấm nút **VI/EN** trên từng d�
 2. Dùng phím tắt chuyển ngôn ngữ nếu cần gõ tiếng Việt. Cả **> VI** và **> EN** đều chặn mở rộng macro. Kiểu gõ Telex/VNI vẫn dùng thiết lập của ứng dụng.
 3. Tắt Terminal Mode khi trở về editor để khôi phục ngôn ngữ và quyền dùng macro của editor. Lựa chọn được lưu trên máy. VS Code và VS Code Insiders có thiết lập riêng, với Insiders hãy dùng menu VI/EN.
 
-NhipKey nhận cùng mã ứng dụng cho terminal và editor. Chế độ này tác động tới mọi cửa sổ của ứng dụng đã chọn, kể cả khi bạn chuyển vùng bằng chuột. NhipKey không đọc nội dung lệnh để phân biệt hai vùng.
+Ở chế độ thủ công, NhipKey nhận cùng mã ứng dụng cho terminal và editor. Chế độ này tác động tới mọi cửa sổ của ứng dụng đã chọn, kể cả khi bạn chuyển vùng bằng chuột. NhipKey không đọc nội dung lệnh để phân biệt hai vùng.
 
 ## Cấu hình và trao đổi macro
 
@@ -107,7 +131,7 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 
 - [Bộ gõ](../Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn, mã định danh ứng dụng có thiết lập riêng cùng từ điển và macro do bạn tự nhập. Không lưu mật khẩu hoặc dữ liệu nhạy cảm trong mẫu.
 - [Studio](../Sources/Studio) xử lý nội dung ngay trong cửa sổ. App chỉ ghi clipboard khi bạn bấm Sao chép. Trình cập nhật kết nối GitHub để lấy danh sách phát hành, chữ ký và gói cài. Có thể tắt kiểm tra tự động. Studio không gửi văn bản, macro hay danh sách ứng dụng trong yêu cầu cập nhật.
-- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ song ngữ dùng [từ vựng chọn lọc và quy tắc cục bộ](../Sources/Core/Bilingual.swift). Bộ gõ chỉ ghi nhớ loại ngôn ngữ của từ trước và trạng thái đường dẫn trong phiên nhập. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có chuyển mã văn bản cũ.
+- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ song ngữ dùng [từ vựng chọn lọc và quy tắc cục bộ](../Sources/Core/Bilingual.swift). Bộ gõ dùng tín hiệu ngôn ngữ ngắn và trạng thái đường dẫn trong phiên nhập. Khôi phục sau Space có thể giữ một từ trong bộ nhớ tối đa 4 giây. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có chuyển mã văn bản cũ.
 
 ## Build tại máy
 
@@ -128,4 +152,4 @@ Chạy `./scripts/dmg.sh` sau khi đóng gói để tạo DMG từ ZIP cùng com
 
 Bước này dành cho người phát hành. Bản build thông thường không cần khoá riêng. Trên máy phát hành, `swift scripts/SignUpdate.swift --init` tạo hoặc đọc khoá riêng trong thư mục Application Support của tài khoản và in khoá công khai. Bảo quản bản sao khoá riêng an toàn. Khi phát hành bản phân nhánh, thay `Resources/UpdateKey.txt` bằng khoá công khai của mình và đổi địa chỉ kho phát hành trong `UpdatePackage.swift` trước khi build.
 
-Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.9.0-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.
+Sau khi đóng gói, chạy `swift scripts/SignUpdate.swift dist/NhipKey-0.10.0-macOS.zip` với số phiên bản tương ứng. Đăng ZIP, tệp `.zip.sha256` và `.zip.sig` cùng một bản phát hành có tag dạng `vX.Y.Z`. Không đóng gói lại ZIP sau khi ký.

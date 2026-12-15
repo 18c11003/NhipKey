@@ -26,8 +26,13 @@ final class TypingPreferences {
         if #available(macOS 27.0, *) { return "com.apple.campo" }
         return "com.apple.Spotlight"
     }
-    // The presence of an entry enables the user-selected terminal profile.
-    // Its VI/EN state is separate from the base language of the editor.
+    let autoTerminal: Bool
+    let showIndicator: Bool
+    let quickRecovery: Bool
+    let toneOverrides: [String: Bool]
+    private(set) var detectedTerminal: String?
+    private var detectedEnglish = true
+    // Manual Terminal Mode overrides automatic focus and the editor language.
     private var terminalEnglish: [String: Bool]
     private var englishApps: Set<String>
     private var modes: [String: String]
@@ -56,6 +61,10 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        autoTerminal = defaults.bool(forKey: "autoTerminal")
+        showIndicator = !defaults.bool(forKey: "hideModeIndicator")
+        quickRecovery = !defaults.bool(forKey: "disableQuickRecovery")
+        toneOverrides = defaults.dictionary(forKey: "toneOverrides") as? [String: Bool] ?? [:]
         terminalEnglish = (defaults.dictionary(forKey: "terminalEnglish") as? [String: Bool] ?? [:])
             .filter { Self.codeApps.contains($0.key) }
         guardedOverrides = defaults.dictionary(forKey: "guardedApps") as? [String: Bool] ?? [:]
@@ -109,19 +118,32 @@ final class TypingPreferences {
         defaults.set(!holdFn, forKey: "disableHoldFn")
     }
 
-    func terminalMode(in id: String?) -> Bool {
+    // Automatic focus is transient. Never write it to the editor profile.
+    func detectTerminal(_ id: String?) {
+        let next = id.flatMap { autoTerminal && Self.codeApps.contains($0) ? $0 : nil }
+        if detectedTerminal != next { detectedEnglish = true }
+        detectedTerminal = next
+    }
+
+    func manualTerminal(in id: String?) -> Bool {
         guard let id else { return false }
         return terminalEnglish[id] != nil
     }
 
+    func terminalMode(in id: String?) -> Bool {
+        guard let id else { return false }
+        return manualTerminal(in: id) || id == detectedTerminal
+    }
+
     func setTerminalMode(_ enabled: Bool, in id: String) {
-        guard Self.codeApps.contains(id), enabled != terminalMode(in: id) else { return }
+        guard Self.codeApps.contains(id), enabled != manualTerminal(in: id) else { return }
         terminalEnglish[id] = enabled ? true : nil
         defaults.set(terminalEnglish, forKey: "terminalEnglish")
     }
 
     func english(in id: String?) -> Bool {
         if let id, let override = terminalEnglish[id] { return override }
+        if let id, id == detectedTerminal { return detectedEnglish }
         return baseEnglish(in: id)
     }
 
@@ -193,16 +215,17 @@ final class TypingPreferences {
     func composer(in id: String?) -> Composer {
         let local = id.flatMap { layouts[$0] }.flatMap(Layout.init(rawValue:))
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
-                        modern: modern, restore: restore,
+                        modern: modern, toneOverrides: toneOverrides, restore: restore,
                         mode: mode(in: id), exceptions: exceptions, preferred: preferred)
     }
 
     func setEnglish(_ value: Bool, in id: String?) {
-        if let id, terminalMode(in: id) {
+        if let id, manualTerminal(in: id) {
             terminalEnglish[id] = value
             defaults.set(terminalEnglish, forKey: "terminalEnglish")
             return
         }
+        if let id, id == detectedTerminal { detectedEnglish = value; return }
         if remember, let id {
             if !value, TypingMode.terminals.contains(id), modes[id] == nil {
                 modes[id] = TypingMode.developer.rawValue

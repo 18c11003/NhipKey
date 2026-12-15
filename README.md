@@ -2,9 +2,9 @@
 
 **Viết “mình fix bug” và “user_id // chào bạn” mà không phải đổi bàn phím giữa câu.** NhipKey dùng Swift và InputMethodKit, hỗ trợ Telex, VNI và ghi nhớ lựa chọn theo từng ứng dụng.
 
-[**↓ Tải NhipKey 0.9.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/NhipKey-0.9.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/NhipKey-0.9.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.9.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**↓ Tải NhipKey 0.10.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/NhipKey-0.10.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/NhipKey-0.10.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.10.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
-macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Không yêu cầu Trợ năng hay Theo dõi đầu vào
+macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
@@ -12,19 +12,15 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
   <img width="625" src="https://github.com/18c11003/NhipKey/releases/download/v0.8.0/demo.gif" alt="15 giây trong Gõ thử của Studio, từ minhf fix bug đến chú thích mã nguồn và VNI">
 </p>
 
-## Mới trong 0.9.0
+## Smart Typing · 0.10.0
 
-Trong VS Code, mở menu **VI/EN → Terminal Mode** trước khi gõ lệnh. **`> EN`** giữ nguyên phím, **`> VI`** cho phép gõ dấu. Cả hai đều chặn macro. Tắt Terminal Mode để trở về ngôn ngữ trước đó. Chế độ này áp dụng thủ công cho cả cửa sổ soạn thảo và terminal của VS Code.
+- **Gõ song ngữ** — Smart English 2.0 giữ mạch câu qua tên riêng. Thử `this NhipKey beta is great` và `app laf gif` → **app là gì**.
+- **Khôi phục một từ** — gõ `tieengs`, nhấn Space rồi **⌥ Esc** trong 4 giây để lấy lại phím gốc ở ứng dụng hỗ trợ.
+- **VS Code** — tuỳ chọn tự chuyển sang **> EN** khi nhận diện ô nhập của terminal và khôi phục chế độ editor khi quay lại. Bật trong **Smart Typing** nếu đồng ý cấp Trợ năng. Kiểm tra chỉ báo trước khi gõ lệnh. Có thể dùng Terminal Mode thủ công mà không cấp quyền.
+- **Chỉ báo VI/EN** — hiện cạnh dấu nháy trong 0,65 giây khi chuyển ngôn ngữ.
+- **Đặt dấu** — chọn độc lập **hòa / hoà**, **khỏe / khoẻ**, **thủy / thuỷ** cho cả Telex và VNI.
 
-| Vùng nhập | Cách thử | Kết quả tự động trên Mac |
-| --- | --- | --- |
-| VS Code Terminal | `tieengs Vieetj`, hai khoảng trắng, Delete, Enter | 300/300 dòng khớp |
-| VS Code editor | `user_id // chaof banj` | 20/20 lần chuyển qua lại với terminal khớp |
-| Word Search | Telex, VNI và Delete | 60/60 câu khớp |
-| Word · thân tài liệu | Cần quyền chỉnh sửa | Chưa xác minh |
-| Spotlight | Gõ, sửa dấu, Esc rồi mở lại | 100/100 lượt khớp |
-
-[Phiên bản ứng dụng và giới hạn](docs/COMPATIBILITY.md) · [Cách chọn chế độ tương thích](docs/GUIDE.md#tương-thích)
+[Thiết lập và giới hạn](docs/GUIDE.md#smart-typing) · [Kết quả kiểm thử từng phiên bản](docs/COMPATIBILITY.md)
 
 ## Bắt đầu
 
@@ -44,9 +40,9 @@ Trong VS Code, mở menu **VI/EN → Terminal Mode** trước khi gõ lệnh. **
 - **Ghi nhớ cho lần sau** trong **Gõ thử**. Chọn từ dưới kết quả, bấm **Luôn giữ nguyên** hoặc **Luôn gõ tiếng Việt**. Bấm **Bỏ** để xoá quy tắc. Studio cảnh báo nếu từ trùng macro.
 - **Tuỳ chỉnh từng ứng dụng** trong **Ứng dụng**. Ví dụ, dùng Smart Bilingual cho Chrome, Thuần Việt cho Word và Developer Mode cho VS Code. Terminal, iTerm2 và Ghostty mặc định EN khi bật ghi nhớ. Dùng **Tương thích** để đổi nhanh VI/EN và điều chỉnh kiểm tra vùng chữ.
 
-| Bắt đầu | Tương thích | Gõ tắt và macro |
+| Bắt đầu | Smart Typing | Gõ tắt và macro |
 | :---: | :---: | :---: |
-| ![Kiểm tra cài đặt](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/setup.png) | ![Tương thích và Terminal Mode](https://github.com/18c11003/NhipKey/releases/download/v0.9.0/compatibility.png) | ![Mẫu ghi chú và lịch hẹn](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/macros.png) |
+| ![Kiểm tra cài đặt](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/setup.png) | ![Tuỳ chỉnh Smart Typing](https://github.com/18c11003/NhipKey/releases/download/v0.10.0/smart.png) | ![Mẫu ghi chú và lịch hẹn](https://github.com/18c11003/NhipKey/releases/download/v0.8.0/macros.png) |
 
 [Hướng dẫn đầy đủ](docs/GUIDE.md) · [Cập nhật và khôi phục](docs/GUIDE.md#cập-nhật-tự-động) · [Kết quả thử trên Mac](docs/COMPATIBILITY.md) · [Gỡ bộ gõ](docs/GUIDE.md#khi-đang-viết)
 

@@ -1,6 +1,8 @@
-# Thử NhipKey 0.9.0 trong 5 phút
+# Thử NhipKey 0.10.0 trong 5 phút
 
 Bạn dùng Mac Intel, Word có quyền chỉnh sửa hay VS Code hằng ngày? Mời bạn thử một trong các tình huống dưới đây bằng bàn phím thật. Chỉ dùng văn bản mẫu, tài liệu mới và cửa sổ trống.
+
+- **Smart Typing** — trong Chrome, thử `tieengs` rồi Space và ⌥ Esc. Lặp lại, lần này nhấn mũi tên trái trước ⌥ Esc. Chỉ lần đầu được khôi phục. Nếu đã bật tự nhận diện VS Code, kiểm tra chỉ báo trước khi gõ lệnh và sau khi chuyển về editor.
 
 1. **VS Code** — trong editor ở VI, gõ `user_id // chaof banj` rồi nhấn Space. Trong terminal trống ở EN, khởi chạy `cat` để nhận văn bản. Bật Terminal Mode, thử `tieengs Vieetj` ở EN, rồi đổi sang VI và gõ lại. Nhấn Enter sau mỗi dòng. Kiểm tra chữ V và số khoảng trắng. Thoát `cat` bằng Ctrl + D trên dòng trống rồi tắt Terminal Mode.
 2. **Word** — trong tài liệu trống, gõ `😀 trước • sau`, chọn riêng dấu • rồi thay bằng `tieengs Vieetj` ở VI · Telex. Thử Undo, Redo, gõ trong bảng, lưu và mở lại tài liệu. Kiểm tra chữ, con trỏ và định dạng hai bên.

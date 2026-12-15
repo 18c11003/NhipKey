@@ -6,6 +6,7 @@ import SwiftUI
 enum SectionPage: String, CaseIterable {
     case setup = "Bắt đầu"
     case general = "Cài đặt chung"
+    case smartTyping = "Smart Typing"
     case apps = "Ứng dụng"
     case compatibility = "Tương thích"
     case shortcut = "Phím tắt"
@@ -16,6 +17,7 @@ enum SectionPage: String, CaseIterable {
 
     var style: (String, Color) {
         switch self {
+        case .smartTyping: return ("wand.and.stars", .blue)
         case .setup: return ("sparkles", .teal)
         case .compatibility: return ("slider.horizontal.3", .cyan)
         case .apps: return ("square.grid.2x2.fill", .indigo)
@@ -58,6 +60,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(model.page.rawValue).font(.system(size: 25, weight: .bold))
                 switch model.page {
+                case .smartTyping: smartTyping
                 case .setup: SetupView(model: model)
                 case .apps: AppProfiles(model: model)
                 case .compatibility: CompatibilityView(model: model)
@@ -159,6 +162,49 @@ struct SettingsView: View {
                 ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag($0.rawValue) }
             }.labelsHidden().pickerStyle(.segmented).frame(width: 163)
         }.padding(.vertical, 10)
+    }
+
+    private func tone(_ pair: String, _ classic: String, _ modern: String) -> some View {
+        let key = "toneOverrides"
+        let rules = model.keyboard.dictionary(forKey: key) as? [String: Bool] ?? [:]
+        let sample = model.keyboard.bool(forKey: "modern") ? modern : classic
+        return HStack {
+            Text(pair.uppercased()).monospaced().fontWeight(.medium)
+            Spacer()
+            Picker("Đặt dấu " + pair, selection: Binding(get: { rules[pair] }, set: { value in
+                var current = model.keyboard.dictionary(forKey: key) as? [String: Bool] ?? [:]
+                current[pair] = value
+                model.keyboard.set(current, forKey: key)
+                KeyboardOptions.notify(model.keyboard)
+                model.revision += 1
+            })) {
+                Text("Chung · " + sample).tag(Bool?.none)
+                Text(classic).tag(Optional(false))
+                Text(modern).tag(Optional(true))
+            }.labelsHidden().pickerStyle(.segmented).frame(width: 330)
+        }.padding(.vertical, 8)
+    }
+
+    private var smartTyping: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 0) {
+                option("Tự nhận diện terminal VS Code", "Khi bật, cấp quyền Trợ năng cho NhipKey. Vào terminal để dùng EN, trở về editor để khôi phục. Tắt Terminal Mode thủ công trước.", key: "autoTerminal", inverted: false)
+                Divider()
+                option("Khôi phục sau Space · ⌥ Esc", "Nhấn ngay sau dấu cách trong vòng 4 giây. Chỉ thay từ khi ứng dụng xác nhận vùng chữ. Tắt trong terminal, VS Code và Spotlight.", key: "disableQuickRecovery")
+                Divider()
+                option("Hiện VI/EN khi đổi ngôn ngữ", "Hiện cạnh dấu nháy trong 0,65 giây. Nếu thiếu vị trí, hiện gần chuột.", key: "hideModeIndicator")
+            }.panel()
+            Text("Vị trí dấu thanh").font(.headline)
+            VStack(spacing: 0) {
+                tone("oa", "hòa", "hoà")
+                Divider()
+                tone("oe", "khỏe", "khoẻ")
+                Divider()
+                tone("uy", "thủy", "thuỷ")
+            }.panel()
+            Label("Chung dùng kiểu dấu trong Cài đặt chung. Quy tắc riêng áp dụng cho cả Telex và VNI.", systemImage: "info.circle")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var general: some View {

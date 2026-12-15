@@ -14,7 +14,7 @@ extension StudioModel {
     }
 
     var previewComposer: Composer {
-        Composer(layout: layout, modern: modern, restore: restore, mode: mode,
+        Composer(layout: layout, modern: modern, toneOverrides: keyboard.dictionary(forKey: "toneOverrides") as? [String: Bool] ?? [:], restore: restore, mode: mode,
                  exceptions: Lexicon.words(savedLiteral), preferred: Lexicon.words(savedVietnamese))
     }
 
@@ -125,7 +125,7 @@ struct RulePicker: View {
         let options = candidates
         let word = options.contains(model.picked) ? model.picked : options.last ?? ""
         let composer = model.previewComposer
-        let forced = Composer(layout: model.layout, modern: model.modern, restore: false).word(word)
+        let forced = Composer(layout: model.layout, modern: model.modern, toneOverrides: model.previewComposer.toneOverrides, restore: false).word(word)
         let active = composer.preferred.contains(word) || composer.exceptions.contains(word)
         return VStack(alignment: .leading, spacing: 8) {
             HStack {

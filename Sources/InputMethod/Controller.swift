@@ -59,7 +59,10 @@ final class NhipKeyController: IMKInputController {
                                   direct: temporaryEnglish || prefs.english(in: appID),
                                   macros: prefs.macros(in: appID), guarded: prefs.guardComposition(in: appID),
                                   deferredRanges: surface == .chromium, checkSelection: surface != .chromium,
-                                  mixedNormalization: surface == .word)
+                                  mixedNormalization: surface == .word,
+                                  quickRecovery: prefs.quickRecovery && surface != .spotlight &&
+                                      !TypingMode.terminals.contains(appID ?? "") &&
+                                      !TypingPreferences.codeApps.contains(appID ?? ""))
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()
@@ -67,6 +70,12 @@ final class NhipKeyController: IMKInputController {
             return false
         default: return false
         }
+    }
+
+    // Focus has already moved. Never commit the old word into the new field.
+    func discardContext() {
+        chord = ControlShift()
+        session.reset()
     }
 
     func finishWord() {

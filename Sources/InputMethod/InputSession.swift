@@ -19,26 +19,70 @@ final class InputSession {
     private var markedLength = 0
     private var lastKeyTime: TimeInterval = 0
     private var updatingClient = false
+    private struct Recovery {
+        let range: NSRange
+        let expected: String
+        let original: String
+        let timestamp: TimeInterval
+    }
+    private var recovery: Recovery?
+    private var expiry: DispatchWorkItem?
+
+    private func forgetRecovery() {
+        recovery = nil
+        expiry?.cancel()
+        expiry = nil
+    }
+
+    private func rememberSpace(_ value: String, at time: TimeInterval) {
+        guard let start = markedStart, start >= 0, start < NSNotFound - Composer.limit - 1,
+              value != raw, !value.isEmpty else { return }
+        let expected = value + " "
+        recovery = Recovery(range: NSRange(location: start, length: expected.utf16.count),
+                            expected: expected, original: raw + " ", timestamp: time)
+        let task = DispatchWorkItem { [weak self] in self?.forgetRecovery() }
+        expiry = task
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: task)
+    }
+
+    // Recover only on the very next key. No delete events, clipboard access,
+    // text history or fallback insertion if the client cannot confirm the range.
+    private func recover(_ saved: Recovery, in client: IMKTextInput) -> Bool {
+        updatingClient = true
+        defer { updatingClient = false }
+        let end = NSRange(location: NSMaxRange(saved.range), length: 0)
+        let mark = client.markedRange()
+        // NSTextView can report a zero-length mark at the end of a document.
+        // Chromium also uses NSNotFound for the absence of a composition.
+        let unmarked = mark.length == 0 || (mark.location == NSNotFound && mark.length == NSNotFound)
+        guard unmarked, client.selectedRange() == end,
+              let text = client.attributedSubstring(from: saved.range)?.string,
+              text.utf16.elementsEqual(saved.expected.utf16), client.selectedRange() == end,
+              client.markedRange() == mark else { return false }
+        reset()
+        client.insertText(saved.original, replacementRange: saved.range)
+        return true
+    }
 
     // Some editors unmark the word themselves before notifying IMK. Replaying it
     // then would replace whatever the user selected in the meantime. IMK uses
     // (NSNotFound, NSNotFound) when the editor cannot supply ranges at all.
     private func stillMarked(in client: IMKTextInput) -> Bool {
         let range = client.markedRange()
-        if range.length == NSNotFound { return true }
+        if range.length == NSNotFound { markedStart = nil; return true }
         if range.location == NSNotFound { return false }
         // Some clients only expose a zero range. Avoid treating this as an
         // absolute offset or writing to a cached location in the document.
-        if range.location == 0 && range.length == 0 { return true }
+        if range.location == 0 && range.length == 0 { markedStart = nil; return true }
         // In Word, a Vietnamese vowel can retain its shape as one code
         // unit and carry a separate tone. Require the same start and caret.
         let partial = mixedNormalization && range.length > markedLength && range.length < decomposedLength
         guard range.length == markedLength || (guarded && (range.length == decomposedLength || partial)) else { return false }
+        if let start = markedStart, start != range.location { return false }
+        markedStart = range.location
         if guarded {
             // Word may report decomposed Vietnamese. Chromium clients can
             // move a mark of equal length to a different field during focus changes.
-            if let start = markedStart, start != range.location { return false }
-            markedStart = range.location
             // Chrome and VS Code can report an unrelated selection during composition.
             // The marked range remains authoritative in that case.
             guard checkSelection else { return true }
@@ -63,6 +107,7 @@ final class InputSession {
     }
 
     func reset() {
+        forgetRecovery()
         resetWord()
         macroBoundary = true
         longToken = false
@@ -71,8 +116,17 @@ final class InputSession {
 
     func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool,
                 macros: [String: TextMacro] = [:], guarded: Bool = false, deferredRanges: Bool = false,
-                checkSelection: Bool = true, mixedNormalization: Bool = false) -> Bool {
+                checkSelection: Bool = true, mixedNormalization: Bool = false,
+                quickRecovery: Bool = false) -> Bool {
         guard !updatingClient else { return false }
+        if let saved = recovery {
+            forgetRecovery()
+            if quickRecovery, !direct, !event.isARepeat, event.keyCode == 53,
+               event.modifierFlags.intersection([.shift, .option, .command, .control]) == .option,
+               (0...4).contains(event.timestamp - saved.timestamp), recover(saved, in: client) {
+                return true
+            }
+        }
         if direct || !event.modifierFlags.isDisjoint(with: [.command, .control, .option]) {
             commit(client)
             if direct { macroBoundary = [36, 48, 49, 76].contains(event.keyCode) }
@@ -143,6 +197,7 @@ final class InputSession {
             force.restore = false
             let value = force.render(prefix, raw: raw, final: true)
             context.end(raw, rendered: value, before: " ", mode: composer.mode)
+            if quickRecovery { rememberSpace(value, at: event.timestamp) }
             finish(value, in: client)
             return false
         default:
@@ -166,7 +221,12 @@ final class InputSession {
                 }
                 let value = composer.render(prefix, raw: raw, final: true, context: context, before: key)
                 context.end(raw, rendered: value, before: key, mode: composer.mode)
-                if !raw.isEmpty { finish(value, in: client) }
+                if !raw.isEmpty {
+                    if quickRecovery, event.keyCode == 49, key == " ", !event.isARepeat {
+                        rememberSpace(value, at: event.timestamp)
+                    }
+                    finish(value, in: client)
+                }
                 return false
             }
             if raw.utf8.count == Composer.limit {

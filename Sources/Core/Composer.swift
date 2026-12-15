@@ -21,6 +21,7 @@ enum Layout: String, CaseIterable {
 struct Composer {
     var layout: Layout = .telex
     var modern = false
+    var toneOverrides = [String: Bool]()
     var restore = true
     var mode: TypingMode = .vietnamese
     var exceptions = Set<String>()
@@ -108,6 +109,12 @@ struct Composer {
         if context.preserve(raw, composer: self, before: boundary) { return raw }
         var letters = state.letters
         let tone = state.tone
+        // A stray Telex w in "giúp" produces the invalid rhyme "ứp".
+        // Limit this repair to the closed gi- syllable in bilingual modes.
+        if final, layout == .telex, mode != .vietnamese, tone == 1,
+           letters == ["g", "i", "ư", "p"], !preferred.contains(raw.lowercased()) {
+            letters[2] = "u"
+        }
         // Both "uow" and "uwo" occur in everyday Telex.
         if state.hasHorn, let i = letters.indices.first(where: { $0 > 0 && letters[$0-1] == "ư" && letters[$0] == "o" }) {
             letters[i] = "ơ"
@@ -156,9 +163,13 @@ struct Composer {
         if let strong = positions.last(where: { "êơ".contains(letters[$0]) }) { return strong }
         if positions.count >= 3 { return positions[positions.startIndex + 1] }
         if last < letters.count - 1 { return last }
-        if modern && positions.count == 2 &&
+        if positions.count == 2 &&
            ((letters[first] == "o" && (letters[last] == "a" || letters[last] == "e")) ||
-            (letters[first] == "u" && letters[last] == "y")) { return last }
+            (letters[first] == "u" && letters[last] == "y")) {
+            if toneOverrides.isEmpty { return modern ? last : first }
+            let pair = String([letters[first], letters[last]])
+            return (toneOverrides[pair] ?? modern) ? last : first
+        }
         return first
     }
 
