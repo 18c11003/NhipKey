@@ -2,6 +2,14 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.11.0 · Cứu văn bản
+
+Trên macOS 27.3, Apple Silicon, 66 ca đối chiếu văn bản đạt, gồm Telex, VNI, bỏ dấu, slug, giữ nguyên từng lần xuất hiện của từ lặp, phím xuống dòng, địa chỉ, emoji và Unicode tổ hợp. Đã chạy cả bốn công cụ với đầu vào 16 KiB.
+
+Đã gọi Dịch vụ macOS bằng bảng dán riêng trên bản Studio thử có định danh riêng, khi đang chạy và sau khi thoát. Cửa sổ cho bỏ chọn từ giữa trong ba từ lặp, kết quả đúng và dữ liệu nguồn không đổi. Cần chờ macOS đăng ký dịch vụ sau khi mở lần đầu. Chưa kiểm tra trên máy Intel.
+
+Bản này cũng gồm sửa lỗi nhận diện terminal đã thử trong bản nội bộ 0.10.2. Trên VS Code 1.151.0 với quyền Trợ năng riêng cho VS Code, cả 25 vòng chuyển qua lại tự động đều giữ phím gốc trong terminal chạy cat và cho đúng chữ tiếng Việt trong editor. Gồm 15 vòng phím tắt và 10 vòng đổi tiêu điểm qua Trợ năng. Đã thử riêng hai lần khởi động với hồ sơ mới. Kết quả dựa trên chữ thực nhận, không xác nhận được nhãn thanh menu trong mỗi vòng.
+
 ### v0.10.1 · Quyền nhận diện terminal
 
 Trên macOS 27.3, bộ gõ kiểm tra quyền cho đúng ứng dụng đang dùng và cho phép yêu cầu lại từ menu nguồn nhập. Kiểm tra riêng bộ nhận diện trong tiến trình thử được cấp quyền đã nhận ra terminal VS Code. Khi macOS báo bộ gõ chưa có quyền, terminal giữ chế độ của editor. Hãy kiểm tra **> EN** trước khi gõ lệnh.

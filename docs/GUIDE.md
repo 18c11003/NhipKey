@@ -2,6 +2,20 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
+## Cứu văn bản
+
+Trong Studio, nhấn **⇧⌘R** hoặc mở **Cứu văn bản**. Nhấn **Thử ví dụ** khi ô trống, hoặc dán đoạn đã gõ nhầm vào **Bản gốc**. Bạn có thể dùng tính năng này trước khi cài bộ gõ.
+
+1. Chọn **Telex** nếu bạn đã gõ `tieengs Vieetj`, hoặc **VNI** cho `tie61ng Vie65t`. Cả hai cho kết quả **tiếng Việt**. Công cụ cần các phím dấu gốc. Nó không tự đoán dấu cho câu như `tieng Viet`.
+2. Mở **Duyệt từng từ…** để quyết định chỗ nào cần chuyển. Với `chaof chaof chaof`, bỏ chọn từ số 2 để nhận **chào chaof chào**. Khi sửa đầu vào hoặc đổi công cụ, hãy duyệt lại.
+3. Bấm **Sao chép**, kiểm tra vị trí rồi tự dán ở ứng dụng đích. **Xoá** để xoá bản nháp trong Studio. Văn bản đã sao chép vẫn ở bảng nhớ tạm của hệ thống.
+
+**Từ ứng dụng khác** — Đặt Studio vào Applications và mở một lần. Chọn đoạn văn bản trong ứng dụng hỗ trợ rồi vào **Dịch vụ (Services) → Cứu văn bản với NhipKey**. Mỗi lần chọn tạo một cửa sổ xem trước riêng. Nếu macOS chưa hiển thị dịch vụ, hãy dùng trực tiếp trong Studio.
+
+**Bỏ dấu** chuyển `Đà Nẵng` thành `Da Nang`. **Tạo slug** chuyển `Đà Nẵng 2026!` thành `da-nang-2026` với chữ thường ASCII, số và dấu gạch nối. Cả hai áp dụng cho toàn đoạn, kể cả liên kết.
+
+**Giới hạn** — Mỗi lần tối đa 16 KiB UTF-8, chỉ văn bản thuần. Telex và VNI dùng quy tắc song ngữ, từ điển cá nhân và cách đặt dấu của bạn. Công cụ bỏ qua các từ đã có dấu, nhiều dạng URL, email, tên chứa dấu gạch dưới và đoạn nằm giữa các dấu backtick. Quy tắc này có thể bỏ sót từ hoặc hiểu nhầm tiếng Anh. Kiểm tra trước khi dán. Công cụ không chạy macro, không lưu lịch sử chuyển đổi và không tự đọc bảng nhớ tạm chung.
+
 ## Smart Typing
 
 Mở **NhipKey Studio → Smart Typing** để tuỳ chỉnh. Bạn có thể dùng bộ gõ cơ bản mà không cấp quyền Trợ năng hoặc Theo dõi đầu vào.

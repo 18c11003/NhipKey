@@ -1,18 +1,35 @@
 # NhipKey · Bộ gõ tiếng Việt cho macOS
 
-**Viết “mình fix bug” và “user_id // chào bạn” mà không phải đổi bàn phím giữa câu.** NhipKey dùng Swift và InputMethodKit, hỗ trợ Telex, VNI và ghi nhớ lựa chọn theo từng ứng dụng.
+**Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**↓ Tải NhipKey 0.10.1 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.10.1/NhipKey-0.10.1-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.10.1/NhipKey-0.10.1-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.10.1) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**↓ Tải NhipKey 0.11.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.11.0/NhipKey-0.11.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.11.0/NhipKey-0.11.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.11.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
+## Cứu văn bản · mới trong 0.11.0
+
+| Bản gốc | Công cụ | Kết quả |
+| --- | --- | --- |
+| `Minhf ddax fix bug, banj review giups nhes!` | Telex | **Mình đã fix bug, bạn review giúp nhé!** |
+| `tie61ng Vie65t` | VNI | **tiếng Việt** |
+| `Đà Nẵng 2026` | Bỏ dấu | `Da Nang 2026` |
+| `Đà Nẵng • Cẩm nang du lịch 2026` | Tạo slug | `da-nang-cam-nang-du-lich-2026` |
+
+**Thử ngay trong Studio** với **⇧⌘R → Thử ví dụ**. Chưa cần cài nguồn nhập hay cấp quyền Trợ năng. Mở **Duyệt từng từ…** để bỏ chọn bất kỳ từ nào rồi sao chép kết quả. Có thể chọn văn bản trong ứng dụng hỗ trợ và mở **Dịch vụ → Cứu văn bản với NhipKey**.
+
+<p align="center">
+  <img width="775" src="https://github.com/18c11003/NhipKey/releases/download/v0.11.0/rescue.png" alt="Studio xem trước năm từ Telex được chuyển, giữ nguyên fix bug, user_id và đường dẫn">
+</p>
+
+Công cụ xử lý văn bản thuần trên máy và giữ nguyên tài liệu nguồn. Cần có phím dấu Telex hoặc VNI để khôi phục. [Xem giới hạn và cách dùng](docs/GUIDE.md#cứu-văn-bản).
+
+## Gõ hằng ngày
+
 <p align="center">
   <img width="625" src="https://github.com/18c11003/NhipKey/releases/download/v0.8.0/demo.gif" alt="15 giây trong Gõ thử của Studio, từ minhf fix bug đến chú thích mã nguồn và VNI">
 </p>
-
-## Smart Typing · 0.10.1
 
 - **Gõ song ngữ** — Smart English 2.0 giữ mạch câu qua tên riêng. Thử `this NhipKey beta is great` và `app laf gif` → **app là gì**.
 - **Khôi phục một từ** — gõ `tieengs`, nhấn Space rồi **⌥ Esc** trong 4 giây để lấy lại phím gốc ở ứng dụng hỗ trợ.

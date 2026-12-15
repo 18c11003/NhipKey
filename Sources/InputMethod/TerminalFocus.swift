@@ -11,6 +11,9 @@ final class TerminalFocus {
     private var timer: Timer?
     private var process: pid_t?
     private var generation = 0
+    private var observing = false
+    private var retry: DispatchWorkItem?
+    private var retryDelay: TimeInterval = 0.5
     private var pending = false
     private var requested = false
     private let queue = DispatchQueue(label: "NhipKey.terminalFocus", qos: .userInitiated)
@@ -32,32 +35,102 @@ final class TerminalFocus {
         generation &+= 1
         timer?.invalidate()
         timer = nil
-        if let observer {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
-        }
-        observer = nil
+        retry?.cancel()
+        retry = nil
+        retryDelay = 0.5
+        observing = false
+        detach()
         process = pid
         pending = false
         requested = false
         changed?(false)
         guard let pid, let target = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,
               Self.authorized(for: target) else { process = nil; return }
+        // Electron may be frontmost before its accessibility tree is ready.
+        // Until an actual notification arrives, check at 60 Hz while Code is frontmost.
+        prepareAccessibility(pid)
+        scheduleSamples()
+        attach(pid)
+        sample()
+    }
+
+    // Electron can accept focus subscriptions before exposing the renderer's
+    // DOM classes. Request its accessibility tree even without a screen reader.
+    private func prepareAccessibility(_ pid: pid_t, attempt: Int = 0) {
+        guard process == pid, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return }
+        let ticket = generation
+        queue.async { [weak self] in
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.05)
+            let key = "AXManualAccessibility" as CFString
+            var enabled: CFTypeRef?
+            if AXUIElementCopyAttributeValue(app, key, &enabled) == .success, enabled as? Bool == true { return }
+            let result = AXUIElementSetAttributeValue(app, key, kCFBooleanTrue)
+            guard result != .success, result != .apiDisabled, attempt < 3 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 * Double(attempt + 1)) { [weak self] in
+                guard let self, self.generation == ticket else { return }
+                self.prepareAccessibility(pid, attempt: attempt + 1)
+            }
+        }
+    }
+
+    private func detach() {
+        if let observer {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
+        }
+        observer = nil
+    }
+
+    private func attach(_ pid: pid_t) {
+        let ticket = generation
         var source: AXObserver?
         let status = AXObserverCreate(pid, { _, _, _, context in
             guard let context else { return }
-            Unmanaged<TerminalFocus>.fromOpaque(context).takeUnretainedValue().sample()
+            Unmanaged<TerminalFocus>.fromOpaque(context).takeUnretainedValue().focusChanged()
         }, &source)
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 0.05)
-        if status == .success, let source,
-           AXObserverAddNotification(source, app, kAXFocusedUIElementChangedNotification as CFString,
-                                     Unmanaged.passUnretained(self).toOpaque()) == .success {
-            observer = source
-            CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(source), .commonModes)
+        if status == .success, let source {
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.05)
+            let result = AXObserverAddNotification(source, app, kAXFocusedUIElementChangedNotification as CFString,
+                                                   Unmanaged.passUnretained(self).toOpaque())
+            if result == .success {
+                observer = source
+                CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(source), .commonModes)
+                return
+            }
+            if result == .apiDisabled,
+               let id = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,
+               !Self.authorized(for: id) {
+                follow(nil)
+                return
+            }
         }
-        // Recover from dropped notifications and accessibility tree startup.
-        timer = Timer.scheduledTimer(withTimeInterval: observer == nil ? 0.12 : 0.5, repeats: true) {
-            [weak self] _ in self?.sample()
+        // A failed first subscription must not leave Code in slow polling mode.
+        let task = DispatchWorkItem { [weak self] in
+            guard let self, self.generation == ticket, self.process == pid else { return }
+            self.attach(pid)
+        }
+        retry = task
+        DispatchQueue.main.asyncAfter(deadline: .now() + retryDelay, execute: task)
+        retryDelay = min(8, retryDelay * 2)
+    }
+
+    private func scheduleSamples() {
+        timer?.invalidate()
+        let interval = observing ? 0.5 : 1.0 / 60
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            // Polls must not invalidate an in-flight focus event on a busy client.
+            guard let self, !self.pending else { return }
+            self.sample()
+        }
+        self.timer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func focusChanged() {
+        if !observing {
+            observing = true
+            scheduleSamples()
         }
         sample()
     }
@@ -80,23 +153,28 @@ final class TerminalFocus {
                 if self.requested {
                     self.requested = false
                     self.sample()
-                } else {
+                } else if let match {
                     self.changed?(match)
                 }
             }
         }
     }
 
-    private static func isTerminal(_ pid: pid_t) -> Bool {
+    // A timeout during fast input is not evidence that focus moved to the editor.
+    private static func isTerminal(_ pid: pid_t) -> Bool? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.05)
         var focused: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+        let focusResult = AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused)
+        guard focusResult != .cannotComplete else { return nil }
+        guard focusResult == .success,
               let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return false }
         let field = focused as! AXUIElement
         AXUIElementSetMessagingTimeout(field, 0.05)
         var classes: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(field, "AXDOMClassList" as CFString, &classes) == .success,
+        let result = AXUIElementCopyAttributeValue(field, "AXDOMClassList" as CFString, &classes)
+        guard result != .cannotComplete else { return nil }
+        guard result == .success,
               let list = classes as? [String] else { return false }
         return list.contains("xterm-helper-textarea")
     }

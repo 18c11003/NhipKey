@@ -5,6 +5,7 @@ import SwiftUI
 
 @main
 struct NhipKeyStudio: App {
+    @NSApplicationDelegateAdaptor(RescueService.self) private var service
     @StateObject private var model = StudioModel()
     @Environment(\.openWindow) private var openWindow
 
@@ -16,7 +17,12 @@ struct NhipKeyStudio: App {
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
         .commands {
-            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .newItem) {
+                Button("Cứu văn bản…") {
+                    model.page = .rescue
+                    openWindow(id: "studio")
+                }.keyboardShortcut("r", modifiers: [.command, .shift])
+            }
             CommandGroup(replacing: .appSettings) {
                 Button("Cài đặt NhipKey…") {
                     model.page = .general
@@ -37,6 +43,7 @@ struct NhipKeyStudio: App {
 @MainActor final class StudioModel: ObservableObject {
     @Published var mode = TypingMode.smart
     let updater = StudioUpdater()
+    let rescue = RescueModel()
     @Published var profile: AppProfile?
     @Published var feedback = ""
     @Published var page = SectionPage.general
