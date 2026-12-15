@@ -14,7 +14,7 @@ function newPrompt(requested) {
   stopVoice();
   $("notice").textContent="";
   const mode=$("kind").value;
-  const pool=mode==="word"?words:mode==="saved"?group("saved"):sentences;
+  const pool=mode==="word"?words:mode==="saved"?group("kind"):sentences;
   let pick=requested;
   if (!pick && pool.length) {
     const n=Math.floor(Math.random()*pool.length);
