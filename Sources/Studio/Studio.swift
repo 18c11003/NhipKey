@@ -18,6 +18,9 @@ struct NhipKeyStudio: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {
+                Button("Type & Learn…") {
+                    openWindow(id: "learn")
+                }.keyboardShortcut("l", modifiers: [.command, .shift])
                 Button("Tiện ích nhanh…") {
                     model.page = .productivity
                     openWindow(id: "studio")
@@ -41,6 +44,10 @@ struct NhipKeyStudio: App {
                 }
             }
         }
+        Window("NhipKey · Type & Learn", id: "learn") {
+            LearningView().frame(minWidth: 740, minHeight: 600)
+        }
+        .defaultSize(width: 960, height: 780)
     }
 }
 

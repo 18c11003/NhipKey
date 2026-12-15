@@ -72,3 +72,8 @@ footer a{font-size:13px;color:var(--green)}
 @media(prefers-color-scheme:dark){
  :root{color-scheme:dark;--ink:#eef6f2;--green:#7edace;--muted:#adc1b9;--line:#35504b;--paper:#10201f;--white:#172d2b;--tint:#203e3a}
 }
+
+.learn{color:var(--green);background:var(--tint)}
+@media(max-width:460px){header{gap:4px}.brand{font-size:17px;gap:4px}nav a{padding:7px 6px;font-size:12px}nav svg{margin-right:3px}.brand img{width:28px;height:28px}}
+@media(max-width:880px){nav span,.brand span{display:none}}
+@media(max-width:355px){nav .star svg{display:none}}

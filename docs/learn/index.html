@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Luyện gõ 10 ngón, tra 300 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Type &amp; Learn · NhipKey</title>
+<link rel="stylesheet" href="learn.css">
+<script defer src="words.js"></script>
+<script defer src="practice.js"></script>
+<script defer src="learn.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Type &amp; Learn</span></div>
+  <div class="web"><a href="../">Gõ thử</a><a href="https://github.com/18c11003/NhipKey" class="star">☆ Star trên GitHub</a></div>
+</header>
+<nav aria-label="Bài học">
+  <button data-page="master">10 ngón</button>
+  <button data-page="dict">Từ điển</button>
+  <button data-page="study">Học từ</button>
+  <button data-page="race">Thử thách</button>
+  <button data-page="stats">Tiến bộ</button>
+</nav>
+<main>
+<section id="master" hidden>
+  <div class="row"><h1>Luyện gõ <em>10 ngón</em></h1><select id="lesson" aria-label="Chọn bài"></select></div>
+  <p id="objective"></p>
+</section>
+<section id="race" hidden>
+  <div class="row"><h1>Đua <em>tốc độ</em></h1>
+    <div class="controls"><select id="mode" aria-label="Ngôn ngữ"><option>Telex</option><option>VNI</option><option>English</option><option>Code</option></select>
+      <select id="seconds" aria-label="Thời lượng"><option value="15">15 giây</option><option value="30">30 giây</option><option value="60" selected>60 giây</option><option value="120">120 giây</option></select>
+    </div>
+  </div>
+  <p>Đồng hồ bắt đầu từ phím đầu tiên. Gõ đúng phím để đi tiếp, lỗi vẫn tính vào độ chính xác.</p>
+</section>
+<section id="study" hidden>
+  <div class="row"><h1>Học <em>qua phím</em></h1><div class="controls"><select id="deck" aria-label="Bộ từ"></select><button id="skip">Bỏ qua →</button></div></div>
+  <div id="prompt" class="card"></div>
+</section>
+<section id="trainer" hidden>
+  <div id="exercise" class="card">
+    <div class="row metrics"><span id="step"></span><div><b id="speed">0</b> WPM &nbsp; <b id="accuracy">100%</b> &nbsp; <b id="time">0 s</b></div></div>
+    <progress value="0" max="1" id="progress" aria-label="Tiến độ"></progress>
+    <div id="target" dir="ltr" aria-label="Phím cần gõ"></div>
+    <div class="row">
+      <input id="entry" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" placeholder="Bấm vào đây và bắt đầu gõ…" aria-label="Gõ bài tập">
+      <button id="reset">Làm lại</button>
+    </div>
+    <div class="row guidance"><strong id="finger"></strong><span id="feedback" role="status"></span></div>
+  </div>
+  <div id="complete" class="card" hidden>
+    <div class="eyebrow" id="finishLabel"></div><h2 id="summary"></h2><p id="detail"></p>
+    <div class="controls"><button id="next" class="primary">Bài tiếp →</button><button id="retry">Luyện lại</button><button class="share">Tải ảnh PNG</button><button id="weak" hidden>Luyện phím hay sai</button></div>
+  </div>
+  <div id="keyboard" aria-label="Bàn phím QWERTY"></div>
+  <p class="small" id="hint">Đặt hai ngón trỏ lên F và J. Chọn ABC hoặc EN để gõ phím gốc. Có thể chạm các phím trên hình để luyện.</p>
+</section>
+<section id="dict" hidden>
+  <div class="row"><h1>Từ điển <em>Anh–Việt</em></h1><span id="total"></span></div>
+  <div class="controls"><input type="search" id="search" placeholder="Tìm keyboard, bàn phím, táo…" aria-label="Tìm từ" autocomplete="off" spellcheck="false"><select id="topic" aria-label="Chủ đề"></select></div>
+  <div class="split"><div id="list" class="card" aria-label="Danh sách từ"></div><article class="card" id="definition"></article></div>
+</section>
+<section id="stats" hidden>
+  <div class="row"><h1>Tiến bộ <em>của bạn</em></h1><button class="share">Tải ảnh PNG</button></div>
+  <div id="totals"></div>
+  <div class="card"><h3>Buổi luyện gần đây</h3><div id="history"></div></div>
+  <p class="small">WPM quy đổi 5 phím đúng thành một từ. Độ chính xác bằng số phím đúng chia cho tổng lần thử. Kết quả dùng phím ảo hoặc bàn phím thật chỉ để tự luyện.</p>
+  <button id="erase">Xoá tiến bộ và từ đã lưu…</button>
+</section>
+<p id="notice" role="status"></p>
+<noscript>Hãy bật JavaScript để luyện gõ.</noscript>
+</main>
+<footer>Tiến bộ lưu trên thiết bị · Không lưu chuỗi phím <a class="web" href="credits.txt">Nguồn dữ liệu</a><span id="storage"></span></footer>
+</body>
+</html>

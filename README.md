@@ -2,11 +2,25 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.12.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.12.0/NhipKey-0.12.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.12.0/NhipKey-0.12.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.12.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.13.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/NhipKey-0.13.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/NhipKey-0.13.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.13.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
+
+## Type & Learn · 0.13.0
+
+**[Luyện gõ 10 ngón](https://18c11003.github.io/NhipKey/learn/)** hoặc **[tra từ Anh–Việt](https://18c11003.github.io/NhipKey/learn/#dict)** ngay trên web. Trên Mac, mở **NhipKey Studio → Type & Learn** bằng **⇧⌘L**. Chọn **ABC** hoặc **EN** để gõ phím gốc.
+
+1. **10 ngón** có 15 bài từ hàng cơ sở đến Telex, VNI và mã nguồn. Bàn phím sáng theo ngón tay, có bài ôn các phím hay sai.
+2. **Từ điển** gồm 300 từ thuộc 15 chủ đề. Thử tìm `ban phim` để xem *keyboard*, phiên âm Anh–Anh và Anh–Mỹ, nghĩa tiếng Việt, emoji minh hoạ và ví dụ song ngữ.
+3. **Học từ** cho phép lưu từ, nghe, luyện chính tả rồi gõ cả câu ví dụ.
+4. **Thử thách** đo tốc độ và độ chính xác trong 15, 30, 60 hoặc 120 giây.
+5. **Tiến bộ** lưu 100 kết quả gần nhất trên thiết bị. Bạn có thể tải thẻ kết quả PNG để chia sẻ.
+
+[![Bài luyện hàng cơ sở với bàn phím tô màu theo ngón](https://github.com/18c11003/NhipKey/releases/download/v0.13.0/learn.png)](https://18c11003.github.io/NhipKey/learn/)
+
+[Hướng dẫn, cách tính điểm và dữ liệu](docs/GUIDE.md#type--learn) · [Kết quả kiểm tra](docs/COMPATIBILITY.md)
 
 ## Smart Productivity · 0.12.0
 

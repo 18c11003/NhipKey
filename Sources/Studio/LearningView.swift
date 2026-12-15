@@ -1,0 +1,93 @@
+// Copyright (C) 2026 18c11003 and NhipKey contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
+import SwiftUI
+import WebKit
+import AVFoundation
+import UniformTypeIdentifiers
+
+struct LearningView: NSViewRepresentable {
+    func makeCoordinator() -> Bridge { Bridge() }
+
+    func makeNSView(context: Context) -> WKWebView {
+        Self.makeWeb(context.coordinator)
+    }
+
+    func updateNSView(_ view: WKWebView, context: Context) {}
+
+    static func dismantleNSView(_ view: WKWebView, coordinator: Bridge) {
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "nhipLearn")
+        coordinator.speech.stopSpeaking(at: .immediate)
+    }
+
+    // Load the same static lessons as Pages, exclusively from the signed bundle.
+    static func makeWeb(_ bridge: Bridge) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let controller = config.userContentController
+        controller.add(bridge, name: "nhipLearn")
+        bridge.injectProgress(into: controller)
+        let view = WKWebView(frame: .zero, configuration: config)
+        view.navigationDelegate = bridge
+        view.loadFileURL(bridge.page, allowingReadAccessTo: bridge.page.deletingLastPathComponent())
+        return view
+    }
+
+    @MainActor final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        static let key = "learnProgress.v1"
+        let page = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Learn/index.html")
+        let speech = AVSpeechSynthesizer()
+
+        func injectProgress(into controller: WKUserContentController) {
+            controller.removeAllUserScripts()
+            let progress = UserDefaults.standard.string(forKey: Bridge.key) ?? ""
+            if let data = try? JSONEncoder().encode(progress), let literal = String(data: data, encoding: .utf8) {
+                controller.addUserScript(WKUserScript(source: "window.nhipProgress = \(literal)",
+                                                      injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            }
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            decisionHandler(action.targetFrame?.isMainFrame == true &&
+                            action.request.url?.standardizedFileURL == page.standardizedFileURL ? .allow : .cancel)
+        }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.frameInfo.isMainFrame, let web = message.webView,
+                  web.url?.standardizedFileURL == page.standardizedFileURL,
+                  let body = message.body as? [String: String], let value = body["value"] else { return }
+            switch body["action"] {
+            case "progress":
+                guard value.utf8.count <= 65536 else { return }
+                UserDefaults.standard.set(value, forKey: Self.key)
+                injectProgress(into: controller)
+            case "speak":
+                guard let lang = body["lang"], ["en-GB", "en-US"].contains(lang),
+                      value.range(of: "^[a-z]{1,40}$", options: .regularExpression) != nil else { return }
+                guard let voice = AVSpeechSynthesisVoice(language: lang) else {
+                    web.evaluateJavaScript("document.getElementById('notice').textContent='Thiếu giọng tiếng Anh trên máy.'")
+                    return
+                }
+                let utterance = AVSpeechUtterance(string: value)
+                utterance.voice = voice
+                utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85
+                speech.stopSpeaking(at: .immediate)
+                speech.speak(utterance)
+            case "png":
+                guard let window = web.window, window.attachedSheet == nil, value.utf8.count < 2_000_000,
+                      let data = Data(base64Encoded: value), data.starts(with: [137,80,78,71,13,10,26,10]),
+                      let image = NSBitmapImageRep(data: data), image.pixelsWide == 1200, image.pixelsHigh == 630 else { return }
+                let panel = NSSavePanel()
+                panel.allowedContentTypes = [.png]
+                panel.nameFieldStringValue = "NhipKey-Type-Learn.png"
+                panel.beginSheetModal(for: window) { result in
+                    guard result == .OK, let url = panel.url else { return }
+                    do { try data.write(to: url, options: .atomic) }
+                    catch { NSApp.presentError(error) }
+                }
+            default: break
+            }
+        }
+    }
+}

@@ -2,6 +2,16 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
+## Type & Learn
+
+Mở **Type & Learn** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+- **10 ngón**. Chọn ABC hoặc EN, đặt tay ở hàng ASDF và JKL kèm phím chấm phẩy. Bấm vào ô nhập, gõ lần lượt các ký tự. Dùng ngón cái cho dấu cách ␣ và giữ Shift ở tay đối diện cho chữ hoa. Phím sai không làm con trỏ tiến lên. Cuối bài có thể luyện riêng tối đa 5 phím hay sai. Bài Telex và VNI chấm đúng chuỗi phím mẫu, kể cả vị trí đặt dấu. Các cách gõ tương đương có thể bị tính sai.
+- **Từ điển**. Tìm `keyboard`, `bàn phím` hoặc `ban phim`. Bấm UK hoặc US để nghe giọng có sẵn trên thiết bị. Một số trình duyệt thiếu giọng cục bộ. Giọng tổng hợp có thể đọc khác phiên âm, đặc biệt khi một từ có nhiều cách đọc.
+- **Học từ**. Chọn **Luyện từ này** hoặc lọc bộ **★ Từ đã lưu**. Sau khi gõ đúng một từ, chọn **Gõ cả câu**. Bộ 300 từ minh hoạ bằng emoji có nghĩa và ví dụ do dự án biên soạn. [Nguồn phiên âm và giấy phép](learn/credits.txt) có trong mục bản quyền của Studio. Đây là bộ từ cơ bản, độc lập với Oxford.
+- **Thử thách**. Đồng hồ chạy từ phím đầu tiên. Gõ cả dấu cách cuối mỗi cụm để sang cụm kế tiếp. WPM bằng số phím đúng chia 5 rồi chia số phút, với thời gian tối thiểu một giây. Độ chính xác là tỷ lệ phím đúng trên số lần thử. Có thể dùng bàn phím ảo nên kết quả chỉ dùng để tự so sánh.
+- **Tiến bộ**. Trình duyệt và Studio lưu riêng danh sách từ, mã bài đã học và tối đa 100 kết quả. Không đồng bộ tài khoản, không lưu chuỗi phím gõ. Xoá dữ liệu trang web hoặc đóng cửa sổ riêng tư có thể làm mất tiến bộ. Dùng **Xoá tiến bộ và từ đã lưu** hai lần trong 5 giây để đặt lại trên thiết bị hiện tại. Ảnh PNG chỉ được xuất khi bạn yêu cầu.
+
 ## Smart Productivity
 
 [Mở Online Playground](https://18c11003.github.io/NhipKey/) trên máy tính hoặc điện thoại. Chọn ABC hoặc EN khi nhập phím gốc. Chọn Telex, VNI, kiểu dấu và một câu mẫu. Nút **Sao chép** đưa kết quả vào clipboard nếu bạn cho phép. JavaScript chạy trong trình duyệt, không ghi lịch sử và không gửi nội dung gõ lên mạng. Bản web dùng từ điển rút gọn, không đọc cấu hình từ máy Mac và có thể khác bộ gõ Swift.

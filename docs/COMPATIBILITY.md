@@ -2,6 +2,13 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.13.0 · Type & Learn
+
+- Chrome trên macOS đã chạy đủ 15 bài bằng sự kiện bàn phím tự động, kiểm tra lỗi và bài ôn, tìm từ không dấu, lưu từ, gõ từ và câu ví dụ, thử thách 15 giây, tải lại, xoá tiến bộ và tải ảnh PNG 1200 × 630. Đã kiểm tra chiều rộng 320, 390, 768 và 1280 px trên Chrome.
+- Đã kiểm tra 300 mục từ khác nhau thuộc 15 chủ đề, các trường bắt buộc và ánh xạ phím cho bài, từ và câu. Chưa có chuyên gia thẩm định toàn bộ phiên âm và bản dịch.
+- Trên Apple Silicon, đã chạy thành phần WebKit của Studio trong ứng dụng thử độc lập, thử tra từ, luyện gõ, khôi phục tiến bộ sau khi tải lại và mở hộp thoại lưu PNG. macOS có hai giọng en-GB và en-US và đã báo đang đọc khi thử giọng Anh. Chưa đánh giá âm thanh bằng tai.
+- Đã chạy lại 66 kiểm tra tiện ích, 48 tổ hợp dấu, 60 ca khôi phục và 7 ca NSTextView. Chưa thử trực tiếp trên thiết bị di động hoặc Mac Intel.
+
 ### v0.12.0 · Smart Productivity
 
 - Online Playground đã khớp 306 ca đối chiếu với Swift trong tập mẫu Telex, VNI và hai cách đặt dấu ở chế độ song ngữ. Thử trang công khai bằng Chrome với chiều rộng 320, 390, 768 và 1280 px. Đã thử câu mẫu, nhập phím, đổi chế độ, giữ nguyên văn bản HTML và kiểm tra không phát sinh yêu cầu mạng khi gõ. Chưa thử trực tiếp trên thiết bị di động.

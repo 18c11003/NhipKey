@@ -25,6 +25,8 @@ bundle() {
         cp "$work/Menu.tiff" "$app/Contents/Resources/"
     else
         mkdir -p "$app/Contents/Helpers"
+        mkdir -p "$app/Contents/Resources/Learn"
+        cp docs/learn/{index.html,learn.css,practice.js,learn.js,words.js,credits.txt} "$app/Contents/Resources/Learn/"
         cp Resources/UpdateKey.txt "$app/Contents/Resources/"
         ditto --norsrc --noextattr dist/NhipKey.app "$app/Contents/Helpers/NhipKey.app"
     fi

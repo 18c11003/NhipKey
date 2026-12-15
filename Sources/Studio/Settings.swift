@@ -54,6 +54,7 @@ extension View {
 }
 
 struct SettingsView: View {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject var model: StudioModel
     private let brand = Color(red: 0.04, green: 0.48, blue: 0.44)
 
@@ -109,7 +110,17 @@ struct SettingsView: View {
                     Text("NhipKey").font(.system(size: 19, weight: .bold, design: .rounded))
                     Text("Studio").font(.callout).foregroundStyle(.secondary)
                 }
-            }.padding(.leading, 5).padding(.bottom, 19)
+            }.padding(.leading, 5).padding(.bottom, 12)
+            Button { openWindow(id: "learn") } label: {
+                HStack {
+                    Image(systemName: "graduationcap.fill")
+                    Text("Type & Learn").fontWeight(.semibold)
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                }
+                .padding(.horizontal, 10).frame(height: 32).foregroundStyle(.white)
+                .background(brand.gradient, in: RoundedRectangle(cornerRadius: 9))
+            }.buttonStyle(.plain).accessibilityLabel("Type & Learn").help("Type & Learn (⇧⌘L)")
             ForEach(SectionPage.allCases, id: \.self) { page in
                 Button { model.page = page } label: {
                     HStack(spacing: 10) {
@@ -119,7 +130,7 @@ struct SettingsView: View {
                         Text(page.rawValue).fontWeight(model.page == page ? .semibold : .regular)
                         Spacer()
                     }
-                    .padding(.horizontal, 10).frame(height: 33)
+                    .padding(.horizontal, 10).frame(height: 30)
                     .background(model.page == page ? Color.primary.opacity(0.095) : .clear,
                                 in: RoundedRectangle(cornerRadius: 9))
                     .contentShape(Rectangle())
