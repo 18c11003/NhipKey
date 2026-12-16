@@ -131,7 +131,8 @@ struct LearningView: NSViewRepresentable {
                 injectProgress(into: controller)
             case "copy":
                 guard value.utf8.count < 650,
-                      value.contains("https://18c11003.github.io/NhipKey/learn/#race/v1-") || value.contains("https://18c11003.github.io/NhipKey/learn/#daily/") else { return }
+                      value.contains("https://18c11003.github.io/NhipKey/learn/#race/v1-") || value.contains("https://18c11003.github.io/NhipKey/learn/#daily/") ||
+                      value.hasSuffix("](https://18c11003.github.io/NhipKey/learn/#journey)") else { return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(value, forType: .string)
             case "export":
@@ -163,7 +164,7 @@ struct LearningView: NSViewRepresentable {
                 guard let window = web.window, window.attachedSheet == nil, value.utf8.count < 2_000_000,
                       let data = Data(base64Encoded: value), data.starts(with: [137,80,78,71,13,10,26,10]),
                       let image = NSBitmapImageRep(data: data), image.pixelsWide == 1200, image.pixelsHigh == 630 else { return }
-                save(data, type: .png, name: "NhipKey-Speak-Listen.png", window: window)
+                save(data, type: .png, name: "NhipKey-Personal-Coach.png", window: window)
             default: break
             }
         }

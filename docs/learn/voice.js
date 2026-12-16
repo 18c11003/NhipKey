@@ -4,6 +4,7 @@
 // recognition transcript to the learning state.
 let phase="idle", voiceURL, take, micStream, meter, media, recognizer, generation=0;
 let deadline, sampleTimer, recordedAt, afterModel, targetSpeech="", takeSeconds=0;
+let takeCounted=false, takeScored=false, selfReported=false;
 const levels=[];
 const practicing=()=>page==="speak"||page==="shadow";
 const voiceNote=text=>$("voiceStatus").textContent=text;
@@ -15,9 +16,18 @@ function voiceUI(next) {
   $("micButton").textContent=busy?(next==="recording"?"■ Dừng ghi":"Huỷ"):"● Ghi âm";
   $("micButton").classList.toggle("hot",busy);
   $("compare").disabled=busy||!take;
-  $("speechCheck").disabled=busy||!!native&&!take;
+  $("speechCheck").disabled=busy||!!native&&(!take||takeScored);
   $("audioTools").hidden=!take;
-  $("micLabel").textContent=next==="recording"?"Đang ghi âm":"Bản thu của bạn";
+  $("solo").disabled=busy||!!take;
+  const solo=$("solo").checked;
+  $("micLabel").textContent=solo?"Tự luyện":next==="recording"?"Đang ghi âm":"Bản thu của bạn";
+  for(const id of ["limit","wave","micButton","compare","speechCheck"]) $(id).hidden=solo;
+  $("testMic").hidden=solo||!native;
+  $("spoken").hidden=$("soloTip").hidden=!solo;
+  $("spoken").disabled=selfReported;
+  $("spoken").textContent=selfReported?"✓ Đã tính lượt":"Tôi đã đọc";
+  $("privacy").textContent=solo?"Tự xác nhận được tính vào Lộ trình. Không ghi âm hoặc chấm điểm khớp lời.":
+    "Bản thu tạm được xoá khi rời bài. "+(native?"Thử mic tự xoá sau 4 giây. Khớp lời dùng bản thu trên thiết bị.":"Khớp lời mở micrô cho một lượt nói mới khi trình duyệt hỗ trợ nhận diện cục bộ.");
 }
 function drawLevel(value) {
   if (Number.isFinite(value)) levels.push(Math.max(0,Math.min(1,Math.sqrt(value)*1.7)));
@@ -47,14 +57,16 @@ function forgetTake() {
   audio.pause();audio.removeAttribute("src");audio.load();
   if (voiceURL) URL.revokeObjectURL(voiceURL);
   voiceURL=take=null;levels.length=0;takeSeconds=0;
+  takeCounted=takeScored=false;
   $("speechResult").replaceChildren();
   voiceUI("idle");drawLevel();voiceNote("");
 }
 function leaveBooth() {
-  if (practicing()) { stopSequence();forgetTake(); }
+  if (practicing()) { stopSequence();forgetTake();selfReported=false; }
   $("booth").hidden=true;
 }
 function prepareVoice(text) {
+  if (text!==targetSpeech) selfReported=false;
   stopVoice();forgetTake();
   targetSpeech=text;
   $("booth").hidden=false;
@@ -88,10 +100,13 @@ function handleTake(blob) {
   voiceUI("idle");
   voiceNote("Đã thu "+takeSeconds.toFixed(1)+" giây · Đổi bài hoặc rời thẻ để xoá.");
   if (levels.some(x=>x>.02)) {
+    takeCounted=true;
     progressTask("speak");markDay();save();
   }
 }
 function reportWords(text) {
+  // Studio reuses the take. The browser listens for a new utterance each time.
+  if (native && (!take || takeScored)) return;
   const {edits,score}=compareWords(targetSpeech,text);
   const panel=$("speechResult");
   panel.replaceChildren(element("strong","Khớp từ "+score+"%"),element("p","Nghe được · "+text));
@@ -103,10 +118,16 @@ function reportWords(text) {
       if(want) diff.append(element("ins",want));
     }
   }
+  suggestPronunciation(edits,panel);
   const t=state.training;
   t.matches.push(score);t.matches=t.matches.slice(-20);
   panel.append(diff,element("p","Trung bình "+t.matches.length+" lượt · "+Math.round(t.matches.reduce((a,b)=>a+b,0)/t.matches.length)+"%"));
-  progressTask("speak");markDay();save();
+  if (!native || !takeCounted) progressTask("speak");
+  if (native) {
+    takeScored=takeCounted=true;
+    voiceUI("idle");
+  }
+  markDay();save();
   voiceNote("Độ khớp từ phụ thuộc vào nhận diện giọng nói, chưa đánh giá từng âm vị.");
 }
 window.voiceEvent=(event,value)=>{
@@ -126,6 +147,7 @@ window.voiceEvent=(event,value)=>{
   else if(event==="text" && phase==="matching") {voiceUI("idle");reportWords(value);}
 };
 async function recordVoice() {
+  if ($("solo").checked) return;
   if (phase==="recording") {
     if (native) audioMessage("finish");else releaseMic();
     return;
@@ -159,6 +181,7 @@ async function recordVoice() {
   }
 }
 async function matchWords() {
+  if ($("solo").checked || phase!=="idle" || (native && (!take || takeScored))) return;
   stopSequence();stopVoice();$("myVoice").pause();
   voiceUI("matching");
   voiceNote("Đang kiểm tra nhận diện ngoại tuyến…");
@@ -184,11 +207,22 @@ async function matchWords() {
   } catch {fail();}
 }
 function setupBooth() {
+  $("solo").checked=false;
+  $("solo").onchange=()=>{
+    stopSequence();stopVoice();afterModel=null;
+    $("speechResult").replaceChildren();voiceNote("");voiceUI("idle");
+  };
+  $("spoken").onclick=()=>{
+    if (!practicing() || !$("solo").checked || selfReported || phase!=="idle") return;
+    selfReported=true;
+    progressTask("speak");markDay();save();voiceUI("idle");
+    voiceNote("Đã tính một lượt nói. Chuyển sang từ hoặc câu tiếp theo để luyện tiếp.");
+  };
   $("model").onclick=()=>{stopSequence();modelSound();};
   $("micButton").onclick=recordVoice;
   if (native) {
-    $("testMic").hidden=false;
     $("testMic").onclick=()=>{
+      if ($("solo").checked) return;
       stopSequence();stopVoice();forgetTake();voiceUI("opening");
       voiceNote("Đang chờ quyền micrô…");
       audioMessage("test");
@@ -210,8 +244,6 @@ function setupBooth() {
       link.href=voiceURL;link.click();
     }
   };
-  $("privacy").textContent="Bản thu tạm được xoá khi rời bài. "+
-    (native?"Thử mic tự xoá sau 4 giây. Khớp lời dùng bản thu trên thiết bị.":"Khớp lời mở micrô cho một lượt nói mới khi trình duyệt hỗ trợ nhận diện cục bộ.");
   window.addEventListener("pagehide",()=>{if(practicing()) leaveBooth();});
   document.addEventListener("visibilitychange",()=>{
     if (document.hidden && practicing()) {stopVoice();stopSequence();if(phase!=="idle") forgetTake();}

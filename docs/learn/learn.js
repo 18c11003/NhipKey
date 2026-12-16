@@ -10,7 +10,7 @@ const pageSize = 60;
 const searchTerms = new Map(words.map(w=>[w[0],norm(w[2])]));
 let offset = 0;
 let page, activeWord = words[0], studying = words[0], queue = [], lastResult;
-const emptyState = () => ({schema:17,training:newTraining(),review:freshReview(),coach:newCoach(),history:[],saved:[],learned:[],lessons:[],reviews:[],days:[],mission:null});
+const emptyState = () => ({schema:18,training:newTraining(),review:freshReview(),coach:newCoach(),history:[],saved:[],learned:[],lessons:[],reviews:[],days:[],mission:null});
 let state = emptyState();
 const warnStorage = () => $("storage").textContent = "Không lưu được tiến bộ lâu dài.";
 try {
@@ -228,6 +228,7 @@ function record(result) {
     markLessons();
   }
   $("next").textContent=page==="race"?"Đua tiếp":page==="master"?"Bài tiếp →":"Từ tiếp →";
+  finishPersonal(result);
   state.history.unshift(result);
   state.history.length=Math.min(100,state.history.length);
   save();
@@ -264,7 +265,7 @@ function share(dailyScore=false) {
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#064643";ctx.fillRect(0,0,1200,630);
   ctx.fillStyle="#d3f4ac";ctx.font="bold 43px sans-serif";
-  ctx.fillText("NhipKey   /   Speak & Listen",70,95);
+  ctx.fillText("NhipKey   /   Personal English Coach",70,95);
   ctx.fillStyle="white";ctx.font="bold 124px sans-serif";
   ctx.fillText(r.wpm+" WPM",65,265);
   ctx.font="bold 46px sans-serif";
@@ -283,18 +284,21 @@ function share(dailyScore=false) {
   canvas.toBlob(blob=>{
     if (!blob) { $("notice").textContent="Không tạo được ảnh."; return; }
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(blob); link.download="NhipKey-Speak-Listen.png"; link.click();
+    link.href=URL.createObjectURL(blob); link.download="NhipKey-Personal-Coach.png"; link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   });
 }
 function go(id) {
   if (page) {stopVoice();leaveBooth();}
   leaveSession(id);
+  drill=null;
+  $("race").classList.remove("short");$("sprintHeader").hidden=true;
+  $("drill").hidden=id!=="drill";
   clearInterval(tick);
   round=null;
   $("erase").dataset.confirm="";
   $("erase").textContent="Xoá tiến bộ và từ đã lưu…";
-  page=pages.includes(id)?id:"master";
+  page=pages.includes(id)||id==="drill"?id:"master";
   $("notice").textContent="";
   for (const b of document.querySelectorAll("[data-page]")) {
     if (b.dataset.page===page) b.setAttribute("aria-current","page");
@@ -305,7 +309,9 @@ function go(id) {
   updateStreak();
   if (page==="race") showCup();
   $("typingTools").hidden=page!=="master";
-  if (page==="speak") showSound();
+  if (page==="drill") return;
+  if (page==="master")updateTypingFocus();
+  if (page==="speak") {showSound();pronunciationReview();}
   else if (page==="shadow") showShadow();
   else if (page==="journey") drawJourney();
   else if (page==="dict") {showRecent();lookup(activeWord);}
@@ -339,6 +345,8 @@ setupTraining();
 setupBooth();
 setupShadow();
 setupCoach();
+setupPersonal();
+setupDrills();
 markLessons();
 makeKeyboard();
 for (const b of document.querySelectorAll("[data-page]")) b.onclick=()=>go(b.dataset.page);
@@ -350,7 +358,7 @@ $("search").oninput=$("topic").onchange=()=>lookup();
 $("deck").onchange=()=>{queue=[];nextWord();};
 $("skip").onclick=nextWord;
 $("lesson").onchange=begin;
-$("reset").onclick=$("retry").onclick=()=>{begin();entry.focus();};
+$("reset").onclick=$("retry").onclick=retryTyping;
 $("next").onclick=()=>{
   if (page==="master") $("lesson").selectedIndex=($("lesson").selectedIndex+1)%lessons.length;
   if (page==="study") nextWord(); else begin();
@@ -371,4 +379,5 @@ $("erase").onclick=()=>{
 };
 if (location.hash.startsWith("#race/")) {go("race");joinBattle(location.hash);}
 else if (location.hash.startsWith("#daily/")) readChallenge(location.hash);
-else go(location.hash.slice(1));
+else if(location.hash==="#sprint")startSprint();
+else go(pages.includes(location.hash.slice(1))?location.hash.slice(1):"master");

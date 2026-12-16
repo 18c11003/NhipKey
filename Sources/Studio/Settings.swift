@@ -114,13 +114,13 @@ struct SettingsView: View {
             Button { openWindow(id: "learn") } label: {
                 HStack {
                     Image(systemName: "graduationcap.fill")
-                    Text("Speak & Listen").fontWeight(.semibold)
+                    Text("Personal English Coach").fontWeight(.semibold)
                     Spacer()
                     Image(systemName: "arrow.up.right")
                 }
                 .padding(.horizontal, 10).frame(height: 32).foregroundStyle(.white)
                 .background(brand.gradient, in: RoundedRectangle(cornerRadius: 9))
-            }.buttonStyle(.plain).accessibilityLabel("Speak & Listen").help("Speak & Listen (⇧⌘L)")
+            }.buttonStyle(.plain).accessibilityLabel("Personal English Coach").help("Personal English Coach (⇧⌘L)")
             ForEach(SectionPage.allCases, id: \.self) { page in
                 Button { model.page = page } label: {
                     HStack(spacing: 10) {

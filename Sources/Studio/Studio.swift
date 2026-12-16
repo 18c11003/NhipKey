@@ -18,7 +18,7 @@ struct NhipKeyStudio: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Speak & Listen…") {
+                Button("Personal English Coach…") {
                     openWindow(id: "learn")
                 }.keyboardShortcut("l", modifiers: [.command, .shift])
                 Button("Tiện ích nhanh…") {
@@ -44,7 +44,7 @@ struct NhipKeyStudio: App {
                 }
             }
         }
-        Window("NhipKey · Speak & Listen", id: "learn") {
+        Window("NhipKey · Personal English Coach", id: "learn") {
             LearningView().frame(minWidth: 740, minHeight: 600)
         }
         .defaultSize(width: 960, height: 780)

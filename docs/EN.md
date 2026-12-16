@@ -1,10 +1,19 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.17.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.17.0/NhipKey-0.17.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.18.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.18.0/NhipKey-0.18.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Speak & Listen · 0.17.0 preview
+## Personal English Coach · 0.18.0 preview
+
+[How fast can you type English?](https://18c11003.github.io/NhipKey/learn/#sprint) Take the 60-second test and share a link or a README badge.
+
+New in this release
+- Identify contrasting sounds and stressed syllables, practise with the microphone off and revisit missing words after local recognition.
+- Try word choice, gap filling and six levels of dictation. Repeat just the missed prompts.
+- Generate QWERTY drills from your key errors, finger groups and missed words.
+- Preview seven days of flashcard reviews. Each card adjusts to your ratings.
+- Practise 30 code snippets and add your progress to GitHub. Badges are snapshots of self-reported results.
 
 [Try touch typing](https://18c11003.github.io/NhipKey/learn/) or [look up a word](https://18c11003.github.io/NhipKey/learn/#dict). In Studio, press **⇧⌘L** for the same lessons offline. Switch to ABC or EN for raw keystrokes. The interface is in Vietnamese.
 

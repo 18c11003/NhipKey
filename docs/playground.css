@@ -78,3 +78,7 @@ footer a{font-size:13px;color:var(--green)}
 @media(max-width:880px){nav span,.brand span{display:none}}
 @media(max-width:355px){nav .star svg{display:none}}
 @media(max-width:950px){nav .learn span{display:none}}
+.sprint{max-width:690px;margin:0 auto 28px;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;border-radius:16px;padding:16px 20px;background:var(--ink);color:#fff}
+.sprint strong{font-size:18px;letter-spacing:-.03em}
+.sprint span{color:#d4ffa8}
+.sprint:hover{background:var(--green)}

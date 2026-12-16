@@ -7,7 +7,7 @@
 <meta name="description" content="Nghe chép tiếng Anh, luyện gõ 10 ngón, ôn Flashcard, tra 30.000 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Speak &amp; Listen · NhipKey</title>
+<title>Personal English Coach · NhipKey</title>
 <link rel="stylesheet" href="learn.css">
 <script defer src="words.js"></script>
 <script defer src="lexicon.js"></script>
@@ -34,14 +34,17 @@
 <script defer src="shadow.js"></script>
 <script defer src="journey.js"></script>
 <script defer src="pace.js"></script>
+<script defer src="personal.js"></script>
+<script defer src="drills.js"></script>
 <script defer src="learn.js"></script>
 <link rel="stylesheet" href="fluent.css">
 <link rel="stylesheet" href="immersion.css">
 <link rel="stylesheet" href="speak.css">
+<link rel="stylesheet" href="personal.css">
 </head>
 <body>
 <header>
-  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Speak &amp; Listen</span></div>
+  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Personal English Coach</span></div>
   <button id="streak" title="Xem thử thách hôm nay"></button>
   <div class="web"><a href="../">Gõ thử</a><a href="https://github.com/18c11003/NhipKey" class="star">☆ Star trên GitHub</a></div>
 </header>
@@ -61,19 +64,39 @@
 </nav>
 <main>
 <button id="remindBanner" hidden>Đến giờ luyện tập · Mở kế hoạch học →</button>
+<section id="drill" hidden>
+  <div class="row"><h1 id="drillName"></h1><button id="leaveDrill">Kết thúc</button></div>
+  <div class="coachStage">
+    <div class="row"><strong id="drillCount"></strong><div class="controls">
+      <select id="drillLang" aria-label="Giọng bài luyện"><option value="en-US">Mỹ · US</option><option value="en-GB">Anh · UK</option></select>
+      <select id="drillTempo" aria-label="Tốc độ đọc bài"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option></select>
+    </div></div>
+    <div id="drillSteps"></div>
+    <div id="drillPrompt"></div>
+    <div id="drillAnswers"></div>
+    <div id="drillFeedback" role="status"></div>
+  </div>
+  <p class="small" id="drillHelp"></p>
+</section>
 <section id="journey" hidden>
   <div class="row"><h1>Hành trình <em>hôm nay</em></h1>
     <select id="purpose" aria-label="Mục tiêu học"><option>English for Developers</option><option>Giao tiếp</option><option>Phỏng vấn</option><option>Phát âm</option><option>Luyện gõ</option><option>Học thuật</option></select></div>
+  <div class="coachStage" id="suggestion"></div>
   <div class="card journeyHero"><div class="row"><h2 id="journeyTitle"></h2><strong id="journeyXP"></strong></div>
     <progress id="dayProgress" value="0" max="5"></progress>
     <div id="tasks"></div></div>
   <div class="card"><div class="row"><h3>30 ngày · English for Developers</h3><span id="daysDone"></span></div><div id="path"></div>
+    <div id="devDay"></div>
+    <div class="controls"><button id="codeDay">Gõ code hôm nay</button><button id="devBadge">Huy hiệu GitHub</button></div>
+    <input id="devMarkdown" aria-label="Markdown cho GitHub" readonly hidden>
     <p class="small">Hoàn thành năm mục cùng ngày theo lộ trình lập trình viên để mở ngày tiếp theo. Tiến độ lưu riêng trên thiết bị.</p></div>
   <div class="card"><h3>Thành tích</h3><div id="medals" class="controls"></div></div>
 </section>
 <section id="speak" hidden>
-  <div class="row"><h1>Pronunciation <em>Studio</em></h1>
+  <div class="row"><h1>Pronunciation <em>Coach</em></h1>
     <select id="material" aria-label="Bài phát âm"><option value="pairs">Cặp âm</option><option value="words">500 từ</option><option value="lines">200 câu</option><option value="picked" hidden>Từ đã chọn</option></select></div>
+  <div class="quick"><span>Luyện tai · 5 câu</span><button id="ear">Phân biệt âm</button><button id="stress">Trọng âm</button><button id="weakSound" hidden>Ôn âm hay nhầm</button></div>
+  <div id="spokenReview" class="controls"></div>
   <div class="controls lessonPicker"><button id="prevSound" aria-label="Bài trước">‹</button><select id="soundChoice" aria-label="Chọn mẫu"></select><button id="nextSound" aria-label="Bài sau">›</button></div>
   <div class="pronounce card"><div id="soundOptions"></div><p id="soundTip"></p></div>
 </section>
@@ -91,12 +114,14 @@
 </section>
 <section id="booth" hidden>
   <div class="card mic">
-    <div class="row"><strong id="micLabel">Bản thu của bạn</strong>
+    <div class="row"><div class="controls"><strong id="micLabel">Bản thu của bạn</strong>
+      <label class="soloChoice"><input type="checkbox" id="solo"> Không dùng mic</label></div>
       <div class="controls"><select id="voiceLang" aria-label="Giọng mẫu"><option value="en-US">Mỹ · US</option><option value="en-GB">Anh · UK</option></select>
         <select id="voiceRate" aria-label="Tốc độ mẫu"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select>
         <select id="limit" aria-label="Thời lượng tối đa"><option value="4">4 giây</option><option value="15">15 giây</option><option value="30">30 giây</option></select></div></div>
     <canvas width="1400" height="130" id="wave" aria-label="Biên độ giọng nói theo thời gian"></canvas>
-    <div class="controls"><button id="model">▶ Nghe mẫu</button><button id="micButton">● Ghi âm</button><button id="compare" disabled>So sánh</button><button id="testMic" hidden>Thử mic 4 giây</button><button id="speechCheck">Khớp lời</button></div>
+    <p id="soloTip" hidden>Nghe mẫu hoặc đọc câu trên màn hình, rồi tự xác nhận sau khi nói.</p>
+    <div class="controls"><button id="model">▶ Nghe mẫu</button><button id="micButton">● Ghi âm</button><button id="compare" disabled>So sánh</button><button id="testMic" hidden>Thử mic 4 giây</button><button id="speechCheck">Khớp lời</button><button id="spoken" hidden>Tôi đã đọc</button></div>
     <div id="audioTools" hidden><audio id="myVoice" controls></audio><div class="controls"><button id="downloadVoice">Lưu bản thu</button><button id="deleteVoice">Xoá bản thu</button></div></div>
     <p id="voiceStatus" role="status"></p><div id="speechResult"></div>
   </div>
@@ -122,6 +147,7 @@
     <h1>Listening <em>Studio</em></h1>
     <select id="kind" aria-label="Kiểu bài nghe"><option value="dialog">Hội thoại</option><option value="local">Tệp cá nhân</option><option value="sentence">Nghe câu</option><option value="word">Nghe từ</option><option value="saved">★ Từ đã lưu</option></select>
   </div>
+  <div class="quick"><span>Thử thách nghe</span><button id="guessWord">Đoán từ</button><button id="gapWord">Điền từ</button><button id="ladder">Hội thoại tăng cấp</button></div>
   <div id="filters" class="controls">
     <select id="subject" aria-label="Tình huống"></select><select id="level" aria-label="Độ khó"></select>
     <select id="scene" aria-label="Đoạn hội thoại"></select>
@@ -164,9 +190,11 @@
 </section>
 <section id="master" hidden>
   <div class="row"><h1>Luyện gõ <em>10 ngón</em></h1><div class="controls"><select id="track" aria-label="Chặng học"></select><select id="lesson" aria-label="Chọn bài"></select></div></div>
+  <div class="quick"><span id="typingFocus"></span><button id="personalKeys">Bài gõ riêng</button><button id="sprint">Đua 60 giây</button></div>
   <div class="row"><p id="objective"></p><span id="pace"></span></div>
 </section>
 <section id="race" hidden>
+  <div id="sprintHeader" class="row" hidden><h1>English <em>60s</em></h1><button id="allRaces">Các thử thách</button></div>
   <div class="card" id="cup"><div class="row"><h2>Daily <em>Challenge</em></h2><span id="cupDate"></span></div>
     <div class="controls" id="events"></div><div id="scores"></div>
     <div id="shareDay" hidden><input readonly id="dailyURL" aria-label="Link kết quả"><div class="controls"><button id="dayCopy">Chép kết quả</button><button id="dayPng">Ảnh PNG</button><button id="badge">Huy hiệu README</button></div></div>
@@ -196,6 +224,8 @@
       <select id="side" aria-label="Chiều học"><option value="audio">Nghe → Từ</option><option value="picture">Hình → Từ</option><option value="gap">Điền từ</option><option value="speak">Đọc thành tiếng</option><option value="en" selected>Anh → Việt</option><option value="vi">Việt → Anh</option></select>
     </div>
   </div>
+  <details id="memoryPlan" class="card"><summary id="memorySummary"></summary><div id="forecast"></div>
+    <p class="small">Lịch ước tính dựa trên đánh giá từng thẻ. Từ hay quên sẽ quay lại sớm hơn.</p></details>
   <div class="row" id="counts"></div>
   <div id="flip" tabindex="-1" class="card" aria-live="polite"></div>
   <div id="rating" class="controls"></div>
@@ -250,7 +280,7 @@
     <div class="row"><strong id="minutes"></strong><select id="goal" aria-label="Mục tiêu mỗi ngày"><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option></select></div>
     <progress id="goalBar" aria-label="Tiến độ hôm nay"></progress>
     <p id="notes"></p><strong id="badges"></strong><div id="plan" class="controls"></div>
-    <details><summary>Nhắc học khi đang mở Speak &amp; Listen</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
+    <details><summary>Nhắc học khi đang mở Personal English Coach</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
   </div>
   <div id="calendar" class="card"></div>
   <div id="totals"></div>

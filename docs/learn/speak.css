@@ -24,8 +24,11 @@ nav button{padding:8px 3px}
 .mic button,.mic select{background:#ffffff12;border-color:#ffffff3d;color:#fff}
 .mic option{color:var(--ink);background:var(--paper)}
 .mic button:hover:not(:disabled){color:#d6f8bb;border-color:#d6f8bb}
-#micButton{background:#d6f8ae;color:#0d453b;border-color:transparent}
-#micButton:hover{color:#083632}
+#micButton,#spoken{background:#d6f8ae;color:#0d453b;border-color:transparent}
+#micButton:hover,#spoken:hover{color:#083632}
+.soloChoice{display:flex;align-items:center;gap:9px;padding:5px 8px;cursor:pointer;font-size:14px}
+#solo{margin:0;accent-color:#d6f8ae;width:16px;height:16px}
+#soloTip{text-align:center;margin:22px auto;color:#d8ede7}
 #micButton.hot{background:#ffbeaa;color:#661905}
 #wave{display:block;width:100%;height:78px;margin:12px 0}
 #voiceStatus,#speechResult{text-align:center;margin-top:10px;color:#d8ede7}

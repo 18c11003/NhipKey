@@ -93,7 +93,7 @@ function checkPrompt(reveal=false) {
     for (const key of wrong) {
       if (!state.saved.includes(key)) state.saved.unshift(key);
       if ($("kind").value!=="local") miss(key,"Nghe");
-      schedule.set(key,[Date.now(),0]);
+      schedule.set(key,[Date.now(),0,nextEase(key,0)]);
     }
     queue=[];
     const c=state.coach;

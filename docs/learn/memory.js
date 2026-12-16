@@ -22,9 +22,9 @@ function restoreMemory(data) {
   if (!Array.isArray(data.reviews)) return;
   for (const row of data.reviews) {
     if (!Array.isArray(row) || !index.has(row[0]) || !Array.isArray(row[1])) continue;
-    const [due,interval]=row[1];
+    const [due,interval,ease]=row[1];
     if (Number.isSafeInteger(due) && Number.isInteger(interval) && interval>=0 && interval<=180)
-      schedule.set(row[0],[due,interval]);
+      schedule.set(row[0],[due,interval,Number.isInteger(ease)&&ease>=130&&ease<=280?ease:200]);
   }
 }
 
@@ -67,14 +67,17 @@ function renderCalendar() {
     button("5 từ hôm nay",()=>go("today")));
 }
 
-// Only the word and its next due time and interval are persisted for each card.
+// Each record holds the next due time, interval and an optional ease factor.
 function dueWords() {
   const now=Date.now();
   return [...schedule].filter(([,v])=>v[0]<=now).sort((a,b)=>a[1][0]-b[1][0]).map(([w])=>index.get(w));
 }
 function intervalFor(word,grade) {
   const days=schedule.get(word)?.[1] || 0;
-  return [0,Math.max(1,Math.ceil(days*1.2)),Math.max(2,days*2),Math.max(4,days*3)]
+  const factor=easeFor(word)/100;
+  const good=Math.max(2,Math.round(days*factor));
+  const hard=Math.min(good,Math.max(1,Math.ceil(days*(factor<1.6?1:1.2))));
+  return [0,hard,good,Math.max(4,Math.round(days*(factor+1)))]
     .map(n=>Math.min(180,n))[grade];
 }
 function rate(w,grade) {
@@ -83,7 +86,7 @@ function rate(w,grade) {
   const due=new Date();
   if (!days) due.setTime(due.getTime()+60000);
   else due.setDate(due.getDate()+days);
-  schedule.set(w[0],[due.getTime(),days]);
+  schedule.set(w[0],[due.getTime(),days,nextEase(w[0],grade)]);
   if (!grade) miss(w[0],"Thẻ");
   progressTask("vocab");
   award(3);
@@ -100,6 +103,7 @@ function openCard(w) {
   go("cards");
 }
 function showCards() {
+  memoryForecast();
   const due=dueWords(), pack=$("pack").value;
   const style=$("side").value;
   const pool=(pack==="due"?due:group("pack")).filter(w=>
@@ -234,6 +238,8 @@ function setupMemory() {
       updateStreak();
       if (page==="today") begin();
       if (page==="stats") stats();
+      if (page==="journey") drawJourney();
+      if (page==="cards") memoryForecast();
     }
     if (page==="cards") {
       const due=dueWords(), count=due.length;

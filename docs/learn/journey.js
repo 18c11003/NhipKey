@@ -54,7 +54,7 @@ function drawJourney() {
   $("journeyXP").textContent=state.coach.xp+" XP · "+state.coach.goal+" phút";
   const controls=$("tasks");controls.replaceChildren();
   const actions={
-    vocab:()=>{$("pack").value=t.purpose===0?"English for Developers":"";go("cards");},
+    vocab:()=>{$("side").value="en";$("pack").value=t.purpose===0?"English for Developers":"";go("cards");},
     listen:()=>{
       $("subject").value="";$("level").value="";$("scope").value="line";$("kind").value="dialog";
       filterScenes();$("scene").value=d;go("listen");
@@ -65,7 +65,7 @@ function drawJourney() {
       startAB=endAB=null;go("shadow");
     }},
     type:()=>{
-      if (weakKeys().length && t.purpose===4) return adaptive();
+      if (t.purpose===4) return ownLesson();
       const id=lessons.findIndex((_,i)=>!state.lessons.includes(i));
       $("lesson").selectedIndex=t.purpose===0 && d>=200?300+d-200:Math.max(0,id);
       go("master");entry.focus();
@@ -82,7 +82,8 @@ function drawJourney() {
   }
   $("dayProgress").value=done;
   $("daysDone").textContent=t.days.length+" / 30";
-  $("path").replaceChildren(...Array.from({length:30},(_,i)=>element("span",i+1,i<t.days.length?"earned":"")));
+  devChallenge();
+  showSuggestion();
   const best=Math.max(0,...state.history.map(r=>r.wpm));
   const awards=[...([50,80,100].filter(v=>best>=v).map(v=>v+" WPM"))];
   if(t.matches.length>=5)awards.push("Speaking Explorer");

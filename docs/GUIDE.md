@@ -2,15 +2,26 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
-## Speak & Listen
+## Personal English Coach
 
-Mở **Speak & Listen** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+Mở **Personal English Coach** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+### Bắt đầu trong hai phút
+
+Vào **Lộ trình → Luyện ngay**. Gợi ý ưu tiên các từ cần đọc lại, cặp âm còn nhầm, thẻ đến hạn rồi đến phím yếu. Người dùng mới bắt đầu bằng bài nghe phân biệt âm. Mỗi máy hoặc trình duyệt có kế hoạch riêng.
+
+- **Luyện nói → Phân biệt âm** chọn một trong hai từ vừa nghe. **Trọng âm** yêu cầu chọn âm tiết được nhấn. Mỗi lượt có năm câu. Kết quả tính vào luyện nghe. Ứng dụng giữ tối đa 20 cặp âm cần ôn và sáu từ mẫu trong từ điển để đọc lại. Khi khớp lời, bấm từ còn thiếu để nghe chậm. Bản thu và lời nhận diện không được lưu trong tiến độ.
+- **Luyện nghe** có bài đoán từ, điền từ và sáu câu hội thoại tăng cấp A1–C2. Bấm **Shift + Enter** để nghe lại trong ô nhập. Chọn **Ôn câu sai** sau lượt tập hoặc **Nói đuổi câu này** để chuyển ngay sang Shadowing. Các mức chỉ mang tính tham khảo.
+- **10 ngón → Bài gõ riêng** sử dụng lỗi trong bài tập, vị trí phím QWERTY và các từ trong sổ lỗi gõ. Ngón được suy ra từ vị trí phím. **Luyện lại** giữ nguyên đề, **Tạo bài mới** cập nhật đề theo kết quả. Tốc độ trong **Đua 60 giây** quy đổi năm ký tự đúng thành một từ. Mốc luyện là gợi ý nội bộ.
+- **Flashcard → Smart Memory** dự kiến lượt ôn trong bảy ngày nếu chưa đánh giá thêm. Cột hôm nay gồm cả thẻ quá hạn. Khi nâng cấp, lịch ôn cũ vẫn giữ nguyên cho đến lượt đánh giá kế tiếp.
+- **Lộ trình → English for Developers** có 30 bài gõ code. Chọn một ngày để luyện, xem kỷ lục theo độ chính xác rồi tốc độ. Ngày học hoàn thành và số bài code đã gõ là hai chỉ số riêng. Mã chỉ dùng làm văn bản mẫu. **Huy hiệu GitHub** tạo Markdown để bạn tự dán vào README. Huy hiệu là ảnh chụp thành tích tự báo cáo tại thời điểm tạo. Khi đăng, điểm trong đường dẫn ảnh sẽ công khai qua Shields.io.
 
 ### Luyện nói
 
 Chọn **Luyện nói → Cặp âm** rồi bấm từng từ để nghe. Có 100 cặp luyện phân biệt âm, 500 từ và 200 câu. Trong từ điển, bạn cũng có thể chọn một từ riêng để tập đọc. Dấu ˈ đứng trước âm tiết mang trọng âm chính. Một số từ chỉ có phiên âm cho một giọng.
 
-- Chọn **Ghi âm** để thu trong tối đa 4, 15 hoặc 30 giây. Bấm **Dừng ghi** nếu đã xong. **So sánh** phát giọng mẫu rồi phát bản thu. Các vạch biểu thị mức âm lượng theo thời gian.
+- Trong **Luyện nói** hoặc **Shadowing**, bật **Không dùng mic** để tự luyện. Đọc mẫu rồi bấm **Tôi đã đọc**. Mỗi lượt tự xác nhận được tính vào **Lộ trình** và không có điểm khớp lời. Để tiếp tục, chọn từ hoặc câu khác. Nếu đang có bản thu, hãy lưu nếu cần rồi xoá bản thu trước khi chuyển chế độ.
+- Chọn **Ghi âm** để thu trong tối đa 4, 15 hoặc 30 giây. Bấm **Dừng ghi** nếu đã xong. **So sánh** phát giọng mẫu rồi phát bản thu. Các vạch biểu thị mức âm lượng theo thời gian. Studio chỉ tính một lượt nói cho mỗi bản thu, kể cả khi bạn dùng **Khớp lời** trên bản thu đó.
 - Bấm **Xoá bản thu** để bỏ ngay. Đổi bài, bắt đầu lượt mới hoặc rời thẻ luyện cũng bỏ bản thu. Studio dùng tệp tạm, trình duyệt dùng bộ nhớ. Nếu bạn chủ động xuất bản thu, bản sao đã xuất do bạn quản lý. Nút **Thử mic 4 giây** riêng trên Mac tự xoá tệp thử khi dừng.
 - **Khớp lời** trong Studio dùng bản thu hiện tại. Trên web, nút này mở mic cho lượt nói mới. Cần quyền tương ứng và nhận diện tiếng Anh trên thiết bị. NhipKey không chuyển sang nhận diện trên máy chủ. Nếu thiếu hỗ trợ, bạn vẫn có thể tự nghe và đối chiếu. Điểm phản ánh từ bị thiếu, thừa hoặc khác so với mẫu. Nhận diện sai cũng ảnh hưởng đến điểm. Tiến bộ chỉ lưu tối đa 20 điểm khớp gần đây, không kèm âm thanh hay bản chép lời.
 
@@ -57,11 +68,11 @@ Tra 30.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không d�
 | Sau khi lật thẻ | Lần đầu | Lần sau |
 | --- | --- | --- |
 | 1 · Học lại | 1 phút | Đặt lại khoảng ôn, thử lại sau 1 phút |
-| 2 · Khó | 1 ngày | Nhân 1,2 và làm tròn lên |
-| 3 · Nhớ | 2 ngày | Nhân 2 |
-| 4 · Dễ | 4 ngày | Nhân 3 |
+| 2 · Khó | 1 ngày | Giữ nguyên hoặc tăng khoảng 20% |
+| 3 · Nhớ | 2 ngày | Nhân hệ số riêng của thẻ |
+| 4 · Dễ | 4 ngày | Nhân hệ số riêng cộng một |
 
-Khoảng ôn tối đa 180 ngày. Hai chiều học dùng cùng lịch cho một từ. Bộ **Đến hạn ôn** hiện thẻ đến hạn trước tiên theo thời gian hẹn. Không có thông báo nền. Muốn xem sớm một thẻ, tìm từ trong **Từ điển** rồi bấm **Flashcard**.
+Hệ số khởi đầu là 2, tăng khi chọn Nhớ hoặc Dễ, giảm khi chọn Khó hoặc Học lại và nằm trong khoảng 1,3 đến 2,8. Khoảng ôn được làm tròn đến ngày, tối đa 180 ngày. Hai chiều học dùng cùng lịch cho một từ. Bộ **Đến hạn ôn** hiện thẻ đến hạn trước tiên theo thời gian hẹn. Không có thông báo nền. Muốn xem sớm một thẻ, tìm từ trong **Từ điển** rồi bấm **Flashcard**.
 
 ### Mỗi ngày
 

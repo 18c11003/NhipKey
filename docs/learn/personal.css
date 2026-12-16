@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.quick,.coachStage,#memoryPlan{margin-block:14px}
+.quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--mint);padding:10px 12px;border-radius:16px}
+.quick span{flex:1 1 145px;font-size:14px;font-weight:600}
+.quick button{padding:9px 12px}
+#listen.contest .quick,#race.short>:not(#sprintHeader,p){display:none}
+#spokenReview:not(:empty){margin-bottom:12px}
+.coachStage{color:white;padding:clamp(16px,3vw,32px);border-radius:24px;background:radial-gradient(ellipse at top right,#1a7163,#083d39 72%);box-shadow:0 9px 22px #153a381a}
+.coachStage h2,.coachStage strong{color:inherit}
+.coachStage .eyebrow,.coachStage p{color:#caeae1}
+.coachStage button,.coachStage select{color:white;border-color:#ffffff42;background:#ffffff12}
+.coachStage option{background:var(--card);color:var(--ink)}
+.coachStage button.primary,.coachStage button.good,.coachStage button:hover:not(:disabled){color:#103b39;background:#d5faac;border-color:#d5faac}
+.coachStage button.bad{background:#ffd3bc;color:#682709}
+.coachStage button:disabled{opacity:.72}
+.coachStage button:is(.good,.bad){opacity:1}
+#drillSteps,#forecast{display:flex;gap:7px;margin:16px auto}
+#drillSteps span{height:6px;flex:1;border-radius:8px;background:#ffffff2b}
+#drillSteps .current{background:#fff}
+#drillSteps .hit{background:#cef79f}
+#drillSteps .missed{background:#ffb092}
+#drillPrompt,#drillFeedback{text-align:center;overflow-wrap:anywhere}
+#drillPrompt{padding:12px 0 18px}
+#drillPrompt h2{font-size:clamp(24px,4vw,37px);max-width:720px;letter-spacing:-.025em;margin:10px auto}
+#drillPrompt button{border-radius:24px;padding:11px 22px}
+#drillAnswers{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#drillAnswers button{flex:1 1 120px;padding:18px 10px;font-size:clamp(18px,3vw,26px);overflow-wrap:anywhere}
+#drillAnswers input{background:#fff;color:#103b39;min-width:130px;flex:2 1 200px;font-size:20px}
+#drillFeedback:not(:empty){margin-top:22px}
+#drillFeedback .controls{justify-content:center;margin-top:14px}
+#drillFeedback strong{font-size:20px}
+#drillFeedback p,#drillPrompt p,#suggestion p{margin-block:6px 14px}
+#suggestion h2{font-size:clamp(23px,3vw,31px);margin:4px 0}
+#suggestion .controls{margin:10px 0 0}
+#forecast span{flex:1;display:grid;align-content:end;justify-items:center;gap:4px;overflow-wrap:anywhere;font-size:13px}
+#forecast progress{width:18px;height:70px;writing-mode:vertical-lr;direction:rtl;margin:0}
+#memoryPlan summary{font-weight:650;cursor:pointer}
+#devDay{margin:18px 0}
+#devDay code{display:block;overflow-wrap:anywhere;padding:10px;background:var(--paper);border-radius:9px;margin-top:6px}
+#devMarkdown,.badgeText{width:100%;margin-top:12px;color:var(--ink);background:var(--card)}
+#path button{padding:6px 0;min-width:0;font:inherit}
+#path button.current{border:2px solid var(--green);padding:5px 0}
+#path button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:600px){
+ #drillAnswers{gap:8px}
+ #drillAnswers button{flex-basis:40%}
+ #forecast{gap:3px}
+ .quick span{flex-basis:100%}
+ #path button{font-size:14px}
+}

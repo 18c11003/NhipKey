@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.18.0 · Personal English Coach
+
+- Chrome trên Mac đã chạy 500 bài gõ, kiểm tra 30 bài code khác nhau, ôn câu sai, trọng âm, nghe điền từ, hội thoại A1–C2 và chuyển sang đúng câu Shadowing. Đã thử năm thẻ ở bốn chiều rộng và đối chiếu Markdown huy hiệu bằng dữ liệu giả lập.
+- WebKit đã kiểm tra phục hồi tiến độ 30.000 thẻ, giọng đọc, bài gõ riêng và tính lượt tự luyện. Đã mô phỏng nhận diện lại trên cùng bản thu, lỗi nhận diện và thử lại. Chưa đo độ chính xác phát âm bằng giọng người thật.
+- Lịch ôn dựa trên quy tắc đánh giá từng thẻ. Chưa đánh giá hiệu quả ghi nhớ dài hạn.
+
 ### v0.17.0 · Speak & Listen
 
 - Chrome trên Mac hoàn thành 500 bài bằng phím tự động. Đã kiểm tra Ghost, lặp A–B, đóng vai B, xếp câu, chuyển sang chính tả, thẻ, lưu lộ trình và tải lại tiến bộ.

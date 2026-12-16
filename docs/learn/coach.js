@@ -3,7 +3,7 @@
 "use strict";
 function newCoach() {
   return {goal:10,day:dayNumber(),seconds:0,xp:0,keys:{},listens:0,correct:0,
-    remember:false,recent:[],remind:"",reminded:0};
+    codeBest:{},confused:[],retryWords:[],remember:false,recent:[],remind:"",reminded:0};
 }
 function restoreCoach(raw) {
   const c=newCoach();
@@ -16,6 +16,10 @@ function restoreCoach(raw) {
   if (c.remember && Array.isArray(raw.recent)) c.recent=raw.recent.filter(k=>index.has(k)).slice(0,12);
   for (const [key,pair] of Object.entries(raw.keys||{}))
     if (key.length===1 && Array.isArray(pair) && pair.length===2 && pair.every(n=>Number.isSafeInteger(n)&&n>=0)) c.keys[key]=pair;
+  if(Array.isArray(raw.confused))c.confused=[...new Set(raw.confused.filter(i=>Number.isInteger(i)&&i>=0&&i<soundPairs.length))].slice(0,20);
+  if(Array.isArray(raw.retryWords))c.retryWords=[...new Set(raw.retryWords.filter(w=>index.has(w)))].slice(0,6);
+  for(const [i,v] of Object.entries(raw.codeBest||{}))
+    if(/^(?:[0-9]|[12][0-9])$/.test(i) && Array.isArray(v) && v.length===2 && v.every(n=>Number.isSafeInteger(n)&&n>=0) && v[1]<=100)c.codeBest[i]=v;
   return c;
 }
 function resetDay() {
@@ -35,19 +39,6 @@ function countKey(expected,correct) {
 function weakKeys() {
   return Object.entries(state.coach.keys).filter(([,v])=>v[1])
     .sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0]||b[1][1]-a[1][1]).slice(0,5).map(e=>e[0]);
-}
-function adaptive() {
-  const keys=weakKeys();
-  const text=keys.map(key=>{
-    if (!/[a-z]/.test(key)) return key===" "?"a s d f":key.repeat(4);
-    const pool=words.slice(0,300).filter(w=>w[0].includes(key));
-    return pool.length?pool[Math.floor(Math.random()*pool.length)][0]:key.repeat(3);
-  }).join(" ");
-  go("master");
-  $("objective").textContent="Bài riêng cho bạn · "+keys.map(k=>k===" "?"Space":k).join(" · ");
-  startRound(text+" "+text,"Luyện phím hay sai");
-  round.custom=true;
-  entry.focus();
 }
 function chart() {
   const days=Number($("span").value), values=Array.from({length:days},()=>[]);
@@ -89,7 +80,7 @@ function coach() {
   if (c.seconds>=c.goal*60) badges.push("✓ Đủ mục tiêu");
   $("badges").textContent=badges.join("   ·   ");
   const plan=$("plan");plan.replaceChildren();
-  if (weak.length) plan.append(button("Luyện phím yếu",adaptive,"primary"));
+  if (weak.length) plan.append(button("Luyện phím yếu",ownLesson,"primary"));
   if (due) plan.append(button("Ôn "+due+" thẻ",()=>{$("pack").value="due";go("cards");}));
   const next=lessons.findIndex((_,i)=>!state.lessons.includes(i));
   if (next>=0) plan.append(button("Học bài "+(next+1),()=>{$("lesson").selectedIndex=next;go("master");}));
@@ -120,14 +111,14 @@ function setupCoach() {
   $("reminder").onchange=()=>{state.coach.remind=$("reminder").value;save();};
   $("disableReminder").onclick=()=>{$("reminder").value=state.coach.remind="";save();};
   let activity=0;
-  for (const id of ["trainer","listen","cards"]) {
+  for (const id of ["trainer","listen","cards","speak","shadow","booth","drill"]) {
     for (const event of ["keydown","pointerdown","input"]) $(id).addEventListener(event,()=>{activity=Date.now();});
   }
   setInterval(()=>{
     const c=state.coach;
     resetDay();
     if (!document.hidden && document.hasFocus() && Date.now()-activity<12000 &&
-        (round&&!round.finished || page==="listen"&&!checked || page==="cards"&&currentCard)) {
+        (round&&!round.finished || page==="listen"&&!checked || page==="cards"&&currentCard || practicing() || page==="drill"&&drill?.at<drill?.deck.length)) {
       c.seconds++;
       if (c.seconds%15===0) save();
     }

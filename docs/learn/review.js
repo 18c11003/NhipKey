@@ -32,7 +32,7 @@ function showReview() {
   const items=[...new Set([...keys,...dueWords().map(w=>w[0]),...state.saved,...dailyWords(dayNumber()).map(w=>w[0])])].slice(0,10);
   const plan=element("div","","controls");
   plan.append(button("Ôn "+items.length+" từ",()=>startReview(items),"primary"),button("Luyện nghe",()=>go("listen")));
-  if (weakKeys().length) plan.append(button("Phím yếu",adaptive));
+  if (weakKeys().length) plan.append(button("Phím yếu",ownLesson));
   if (hardPairs().length) plan.append(button("Tổ hợp chậm",drillPairs));
   $("reviewPlan").replaceChildren(element("h3","Kế hoạch hôm nay · "+state.coach.goal+" phút"),plan);
   startReview(items);
@@ -83,7 +83,7 @@ function setupReview() {
       if (note && ++note[1]>=2) delete state.review.book[key];
     } else {
       miss(key,"Ôn");
-      schedule.set(key,[Date.now(),0]);
+      schedule.set(key,[Date.now(),0,nextEase(key,0)]);
     }
     if (!cupRun) {
       const n=Object.keys(state.review.book).length;
