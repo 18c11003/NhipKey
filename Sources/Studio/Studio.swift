@@ -18,8 +18,8 @@ struct NhipKeyStudio: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Personal English Coach…") {
-                    openWindow(id: "learn")
+                Button("Ultimate Dictionary…") {
+                    LearningWindow.shared.show()
                 }.keyboardShortcut("l", modifiers: [.command, .shift])
                 Button("Tiện ích nhanh…") {
                     model.page = .productivity
@@ -44,10 +44,6 @@ struct NhipKeyStudio: App {
                 }
             }
         }
-        Window("NhipKey · Personal English Coach", id: "learn") {
-            LearningView().frame(minWidth: 740, minHeight: 600)
-        }
-        .defaultSize(width: 960, height: 780)
     }
 }
 

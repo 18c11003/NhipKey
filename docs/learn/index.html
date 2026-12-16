@@ -7,7 +7,7 @@
 <meta name="description" content="Nghe chép tiếng Anh, luyện gõ 10 ngón, ôn Flashcard, tra 30.000 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Personal English Coach · NhipKey</title>
+<title>Ultimate Dictionary · NhipKey</title>
 <link rel="stylesheet" href="learn.css">
 <script defer src="words.js"></script>
 <script defer src="lexicon.js"></script>
@@ -36,15 +36,19 @@
 <script defer src="pace.js"></script>
 <script defer src="personal.js"></script>
 <script defer src="drills.js"></script>
+<script defer src="ultimate.js"></script>
 <script defer src="learn.js"></script>
 <link rel="stylesheet" href="fluent.css">
 <link rel="stylesheet" href="immersion.css">
 <link rel="stylesheet" href="speak.css">
 <link rel="stylesheet" href="personal.css">
+<link rel="stylesheet" href="ultimate.css">
 </head>
 <body>
+<dialog id="quickWord" aria-label="Tra nhanh Anh–Việt"></dialog>
 <header>
-  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Personal English Coach</span></div>
+  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Ultimate Dictionary</span></div>
+  <button id="quickOpen" title="Tra nhanh từ đã chọn hoặc nhập từ mới (⌘K hoặc Ctrl+K)">Tra nhanh</button>
   <button id="streak" title="Xem thử thách hôm nay"></button>
   <div class="web"><a href="../">Gõ thử</a><a href="https://github.com/18c11003/NhipKey" class="star">☆ Star trên GitHub</a></div>
 </header>
@@ -263,6 +267,8 @@
 <section id="dict" hidden>
   <div class="row"><h1>Từ điển <em>Anh–Việt</em></h1><span id="total"></span></div>
   <div class="controls"><input type="search" id="search" placeholder="Tìm trong 30.000 từ · keyboard, bàn phím…" aria-label="Tìm từ" autocomplete="off" spellcheck="false"><select id="topic" aria-label="Chủ đề"></select></div>
+  <div class="controls" id="essentials"><strong>NhipKey Essential</strong></div>
+  <div class="controls" id="setProgress" hidden><span id="setCounts"></span><button id="studySet">Luyện gõ cả bộ</button><button id="reviewSet">Ôn bằng thẻ</button></div>
   <div class="controls" id="recent"></div>
   <div class="split"><div class="results"><div id="list" class="card" aria-label="Danh sách từ"></div>
     <div class="row" id="pager" hidden><button id="prevPage" aria-label="Trang trước">←</button><span id="pageNo"></span><button id="nextPage" aria-label="Trang sau">→</button></div></div><article class="card" id="definition"></article></div>
@@ -280,7 +286,7 @@
     <div class="row"><strong id="minutes"></strong><select id="goal" aria-label="Mục tiêu mỗi ngày"><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option></select></div>
     <progress id="goalBar" aria-label="Tiến độ hôm nay"></progress>
     <p id="notes"></p><strong id="badges"></strong><div id="plan" class="controls"></div>
-    <details><summary>Nhắc học khi đang mở Personal English Coach</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
+    <details><summary>Nhắc học khi đang mở Ultimate Dictionary</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
   </div>
   <div id="calendar" class="card"></div>
   <div id="totals"></div>

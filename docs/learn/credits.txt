@@ -1,6 +1,10 @@
-NhipKey Speak & Listen • 2026 • code GPL-3.0-only
+NhipKey Ultimate Dictionary • 2026 • code GPL-3.0-only
 https://github.com/18c11003/NhipKey
 The original 300 entries, lessons and additional edits are by NhipKey contributors.
+
+The Essential sets are ranked locally from this vocabulary and NhipKey
+lessons. The links to Oxford and Cambridge are optional external lookups.
+The additional word relationships and stress cues are by NhipKey contributors.
 
 Speak & Listen vocabulary • 2026-12-16
 Selected meanings and usage examples from the English-Vietnamese database

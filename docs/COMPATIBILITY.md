@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.19.0 · Ultimate Dictionary
+
+- Chrome trên Mac đã thử tra nhanh, lưu thẻ, khôi phục sau tải lại, chuyển từ cùng họ, mở bộ qua liên kết và đổi giữa luyện gõ với thẻ. Ba bộ có đúng 3.000, 5.000, 10.000 từ khác nhau trong mỗi bộ và lồng nhau. Đã kiểm tra chiều rộng 320, 390, 740 và 1.060 px.
+- WebKit đã thử nhận từ khi trang còn đang tải, tra ngoại tuyến, phát âm, lưu và khôi phục tiến độ. Liên kết ngoài được kiểm tra bằng cách đối chiếu URL đích. Chưa xác minh nội dung từng trang của bên thứ ba hoặc từng nghĩa trong từ điển.
+- Dịch vụ phụ thuộc ứng dụng gửi văn bản và cấu hình phím tắt của macOS.
+
 ### v0.18.0 · Personal English Coach
 
 - Chrome trên Mac đã chạy 500 bài gõ, kiểm tra 30 bài code khác nhau, ôn câu sai, trọng âm, nghe điền từ, hội thoại A1–C2 và chuyển sang đúng câu Shadowing. Đã thử năm thẻ ở bốn chiều rộng và đối chiếu Markdown huy hiệu bằng dữ liệu giả lập.

@@ -54,7 +54,6 @@ extension View {
 }
 
 struct SettingsView: View {
-    @Environment(\.openWindow) private var openWindow
     @ObservedObject var model: StudioModel
     private let brand = Color(red: 0.04, green: 0.48, blue: 0.44)
 
@@ -111,16 +110,16 @@ struct SettingsView: View {
                     Text("Studio").font(.callout).foregroundStyle(.secondary)
                 }
             }.padding(.leading, 5).padding(.bottom, 12)
-            Button { openWindow(id: "learn") } label: {
+            Button { LearningWindow.shared.show() } label: {
                 HStack {
                     Image(systemName: "graduationcap.fill")
-                    Text("Personal English Coach").fontWeight(.semibold)
+                    Text("Ultimate Dictionary").fontWeight(.semibold)
                     Spacer()
                     Image(systemName: "arrow.up.right")
                 }
                 .padding(.horizontal, 10).frame(height: 32).foregroundStyle(.white)
                 .background(brand.gradient, in: RoundedRectangle(cornerRadius: 9))
-            }.buttonStyle(.plain).accessibilityLabel("Personal English Coach").help("Personal English Coach (⇧⌘L)")
+            }.buttonStyle(.plain).accessibilityLabel("Ultimate Dictionary").help("Ultimate Dictionary (⇧⌘L)")
             ForEach(SectionPage.allCases, id: \.self) { page in
                 Button { model.page = page } label: {
                     HStack(spacing: 10) {

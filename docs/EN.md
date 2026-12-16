@@ -1,14 +1,21 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.18.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.18.0/NhipKey-0.18.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.19.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.19.0/NhipKey-0.19.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Personal English Coach · 0.18.0 preview
+## Ultimate Dictionary · 0.19.0 preview
+
+[Explore “develop”](https://18c11003.github.io/NhipKey/learn/#dict/develop) or [start with 3,000 words](https://18c11003.github.io/NhipKey/learn/#essential/3000). Study 3,000, 5,000 or 10,000 words with typing practice and flashcards. These nested sets are ranked by NhipKey using its existing vocabulary, level profiles, examples, IPA coverage and dialogues. No Oxford word lists or dictionary entries are bundled.
+
+The offline dictionary includes 30,000 headwords. Examples, stress guides, symbols and links between words have partial coverage. Only an explicit click opens Oxford or Cambridge in your browser and sends the word to that site.
+
+In the learning window, press **⌘K** or **Ctrl+K** for quick lookup. In a Mac app that supports text Services, select a word and choose **Services → Tra từ với NhipKey**. The Service reads the selection provided by the caller and leaves your clipboard alone. Assign a shortcut in System Settings if needed.
+
+### Personal English Coach
 
 [How fast can you type English?](https://18c11003.github.io/NhipKey/learn/#sprint) Take the 60-second test and share a link or a README badge.
 
-New in this release
 - Identify contrasting sounds and stressed syllables, practise with the microphone off and revisit missing words after local recognition.
 - Try word choice, gap filling and six levels of dictation. Repeat just the missed prompts.
 - Generate QWERTY drills from your key errors, finger groups and missed words.

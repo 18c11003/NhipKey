@@ -2,9 +2,18 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
-## Personal English Coach
+## Ultimate Dictionary
 
-Mở **Personal English Coach** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+Mở **Ultimate Dictionary** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+### Tra nhanh khi đang đọc
+
+- Trong trang học, chọn một từ rồi nhấn **⌘K** hoặc **Ctrl+K**. Bạn cũng có thể bấm **Tra nhanh**, nhập một từ và nhấn **Esc** để đóng. Lưu từ tại đây vẫn giữ bài đang làm. **Flashcard** và **Mở từ điển** sẽ chuyển bài.
+- Từ ứng dụng Mac có hỗ trợ Dịch vụ, chọn một từ tiếng Anh rồi vào menu tên ứng dụng → **Dịch vụ → Tra từ với NhipKey**. Phím đề nghị là **⇧⌘Y**. Nếu bị trùng hoặc chưa bật, vào **Cài đặt hệ thống → Bàn phím → Phím tắt → Dịch vụ → Văn bản** để chọn phím riêng.
+- Dịch vụ nhận tối đa 50 chữ cái A–Z sau khi bỏ khoảng trắng và dấu câu hai đầu. Chỉ phần bạn chủ động gửi qua Dịch vụ được xử lý. Tra nhanh không tự ghi lịch sử hoặc đọc clipboard chung. Hai nút **Oxford ↗** và **Cambridge ↗** gửi từ tới trang bên ngoài khi bạn bấm. Đường dẫn trực tiếp có thể không có mục tương ứng.
+- Trong **Từ điển**, chọn bộ **NhipKey Essential** để xem số từ đã luyện và đã lưu. Bấm **Ôn bằng thẻ** hoặc **Luyện gõ cả bộ**. Đổi về **Tất cả nhóm** để tra toàn bộ 30.000 từ. Chọn ABC hoặc EN khi cần nhập phím gốc.
+- Các bộ lồng nhau được xếp từ kho NhipKey theo nhóm nguồn, trình độ thấp nhất được gắn, tần suất xuất hiện trong hội thoại, ví dụ và phiên âm. Đây là gợi ý học riêng của dự án. Quan hệ họ từ, gần nghĩa, trái nghĩa chỉ áp dụng cho một số nghĩa. Nhãn **Trong ví dụ** chỉ các từ cùng xuất hiện trong câu.
+- Có 21.537 mục có cả hai phiên âm. Các mục còn lại có ít nhất một phiên âm. Nút nghe sử dụng giọng tổng hợp sẵn có. Ký hiệu **ˈ** đứng trước âm tiết mang trọng âm chính trong IPA.
 
 ### Bắt đầu trong hai phút
 

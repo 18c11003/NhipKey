@@ -86,17 +86,15 @@ function wordHead(w,hidden=false) {
   const head=element("div","","wordHead");
   const info=element("div","");
   info.append(element("h2",hidden?w[2]:w[0]),element("p",hidden?w[7]+" · "+w[0].length+" chữ cái":w[2]));
-  if (w[1]) head.append(element("div",w[1],"glyph"));
+  const picture=w[1]||pictureHints.get(w[0]);
+  if (picture) head.append(element("div",picture,"glyph"));
   head.append(info);
   return head;
 }
 function showWord(w) {
   activeWord=w;
   const card=$("definition");
-  const sound=element("div","","controls audio");
-  for (const [accent,ipa] of [["GB",w[3]],["US",w[4]]]) {
-    sound.append(button("▶ "+(accent==="GB"?"UK":"US")+(ipa?" /"+ipa+"/":""),()=>say(w[0],"en-"+accent)));
-  }
+  const sound=pronunciation(w);
   const example=usage(w);
   const controls=element("div","","controls");
   const saved = state.saved.includes(w[0]);
@@ -113,9 +111,9 @@ function showWord(w) {
   controls.append(button("Nghe chép",()=>{
     $("kind").value="word";go("listen");newPrompt(w);playPrompt();
   }));
-  card.replaceChildren(wordHead(w),wordInfo(w),sound);
+  card.replaceChildren(wordHead(w),sound);
   if (example) card.append(example);
-  card.append(controls);
+  card.append(wordInfo(w),referenceLinks(w[0]),controls);
   for (const b of $("list").children) b.classList.toggle("selected",b.dataset.word===w[0]);
 }
 function usage(w) {
@@ -125,6 +123,7 @@ function usage(w) {
   return example;
 }
 function lookup(prefer,requested=0) {
+  showEssentialProgress();
   const q=norm($("search").value.trim());
   const rank=w=>w[0]===q?0:w[0].startsWith(q)?1:searchTerms.get(w[0])===q?2:3;
   const matches=group("topic").filter(w=>w[0].includes(q)||searchTerms.get(w[0]).includes(q));
@@ -379,5 +378,7 @@ $("erase").onclick=()=>{
 };
 if (location.hash.startsWith("#race/")) {go("race");joinBattle(location.hash);}
 else if (location.hash.startsWith("#daily/")) readChallenge(location.hash);
+else if (/^#dict\/[a-z]{1,50}$/.test(location.hash) && index.has(location.hash.slice(6))) findWord(location.hash.slice(6));
+else if (/^#essential\/(3000|5000|10000)$/.test(location.hash)) chooseEssential(Number(location.hash.slice(11)));
 else if(location.hash==="#sprint")startSprint();
 else go(pages.includes(location.hash.slice(1))?location.hash.slice(1):"master");

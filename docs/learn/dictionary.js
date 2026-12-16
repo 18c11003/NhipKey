@@ -43,6 +43,7 @@ function levelOf(w) {
   return [cefrj.get(w),octanove.get(w)].filter(Boolean).join(" · ");
 }
 function setupDictionary() {
+  setupUltimate();
   for (const [name,terms] of Object.entries(collections))
     vocabularySets.set(name,terms.split(" ").filter(w=>index.has(w)));
   for (const level of ["A1","A2","B1","B2","C1","C2"])
@@ -79,17 +80,7 @@ function wordInfo(w) {
   const info=element("div","","wordInfo");
   info.append(element("p",w[7]+(level?" · "+level:""),"small"));
   if (Object.hasOwn(specialist,w[0])) info.append(element("p","Lập trình · "+specialist[w[0]]));
-  const links=Object.hasOwn(relations,w[0])?relations[w[0]]:null;
-  if (links) {
-    const tags=element("div","","controls");
-    links.slice(0,3).forEach((part,i)=>{
-      const related=part.split(" ").filter(key=>index.has(key));
-      if (!related.length) return;
-      tags.append(element("span",["Họ từ","Gần nghĩa","Trái nghĩa"][i],"small"));
-      for (const key of related) tags.append(button(key,()=>findWord(key)));
-    });
-    info.append(element("p","Cụm từ · "+links[3]),tags);
-  }
+  vocabularyMap(info,w[0]);
   dictionaryNotes(info,w[0]);
   return info;
 }
@@ -165,7 +156,6 @@ const contrasts=[
   ["then","than","sau đó · hơn"],["weather","whether","thời tiết · liệu rằng"]
 ];
 function dictionaryNotes(info,key) {
-  if (Object.hasOwn(phrases,key)) info.append(element("p","Cụm động từ · "+phrases[key]));
   const pair=contrasts.find(([a,b])=>a===key||b===key);
   if (pair) {
     const [a,b,meaning]=pair, other=a===key?b:a;

@@ -6,15 +6,45 @@ import WebKit
 import AVFoundation
 import UniformTypeIdentifiers
 
-struct LearningView: NSViewRepresentable {
-    func makeCoordinator() -> Bridge { Bridge() }
+// Services and the Studio button share one progress writer and one lesson.
+@MainActor final class LearningWindow: NSObject, NSWindowDelegate {
+    static let shared = LearningWindow()
+    private var window: NSWindow?
+    private var bridge: LearningView.Bridge?
 
-    func makeNSView(context: Context) -> WKWebView {
-        Self.makeWeb(context.coordinator)
+    func show(_ word: String? = nil) {
+        if window == nil {
+            let controller = LearningView.Bridge()
+            let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 780),
+                                 styleMask: [.titled, .resizable, .closable, .miniaturizable],
+                                 backing: .buffered, defer: false)
+            panel.title = "NhipKey · Ultimate Dictionary"
+            panel.contentMinSize = NSSize(width: 740, height: 600)
+            panel.isRestorable = false
+            panel.isReleasedWhenClosed = false
+            panel.delegate = self
+            panel.contentView = LearningView.makeWeb(controller)
+            panel.center()
+            window = panel
+            bridge = controller
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+        if let word, let web = window?.contentView as? WKWebView {
+            bridge?.lookup(word, in: web)
+        }
     }
 
-    func updateNSView(_ view: WKWebView, context: Context) {}
+    func windowWillClose(_ notification: Notification) {
+        if let web = window?.contentView as? WKWebView, let bridge {
+            LearningView.dismantleNSView(web, coordinator: bridge)
+        }
+        window = nil
+        bridge = nil
+    }
+}
 
+@MainActor enum LearningView {
     static func dismantleNSView(_ view: WKWebView, coordinator: Bridge) {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "nhipLearn")
         coordinator.voice.discard()
@@ -40,6 +70,26 @@ struct LearningView: NSViewRepresentable {
         let page = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Learn/index.html")
         let speech = AVSpeechSynthesizer()
         let voice = VoicePractice()
+
+        private var pendingLookup: String?
+        private var ready = false
+
+        func lookup(_ word: String, in web: WKWebView) {
+            guard ready, web.url?.standardizedFileURL == page.standardizedFileURL else {
+                pendingLookup = word
+                return
+            }
+            web.callAsyncJavaScript("window.quickLookup(word)", arguments: ["word": word],
+                                    in: nil, in: .page, completionHandler: nil)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            ready = true
+            if let word = pendingLookup {
+                pendingLookup = nil
+                lookup(word, in: webView)
+            }
+        }
 
         private weak var player: WKWebView?
         private var active: AVSpeechUtterance?
@@ -92,7 +142,9 @@ struct LearningView: NSViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            ready = false
             voice.discard()
+            webView.reload()
         }
 
         private func save(_ data: Data, type: UTType, name: String, window: NSWindow) {
@@ -111,6 +163,13 @@ struct LearningView: NSViewRepresentable {
                   web.url?.standardizedFileURL == page.standardizedFileURL,
                   let body = message.body as? [String: String], let value = body["value"] else { return }
             switch body["action"] {
+            case "reference":
+                let hosts = ["oxford": "https://www.oxfordlearnersdictionaries.com/definition/english/",
+                             "cambridge": "https://dictionary.cambridge.org/dictionary/english/"]
+                guard let base = hosts[body["provider"] ?? ""], (1...50).contains(value.utf8.count),
+                      value.utf8.allSatisfy({ (97...122).contains($0) }),
+                      let url = URL(string: base + value) else { return }
+                NSWorkspace.shared.open(url)
             case "microphone":
                 voice.web = web
                 switch value {

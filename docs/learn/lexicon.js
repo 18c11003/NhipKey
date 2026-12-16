@@ -1120,7 +1120,7 @@ for (const [word,meaning,uk,us,group,usage="",translation=""] of [
   ["determination", "sự xác định, sự định rõ", "dɪtˌɜːmɪnˈeɪʃən", "dɪˌtɝməˈneɪʃən", "danh từ"],
   ["determine", "định, xác định, định rõ", "dɪtˈɜːmɪn", "dəˈtɝmən", "động từ", "to determine the meaning of words", "xác định nghĩa từ"],
   ["devastating", "tàn phá, phá huỷ, phá phách", "ˈdɛvəstˌeɪtɪŋ", "ˈdɛvəˌsteɪtɪŋ", "tính từ"],
-  ["develop", "phát triển", "dɪvˈɛləp", "dɪˈvɛləp", "Từ thông dụng", "I develop apps for students.", "Tôi phát triển ứng dụng cho học sinh."],
+  ["develop", "phát triển", "dɪˈveləp", "dɪˈvɛləp", "Từ thông dụng", "I develop apps for students.", "Tôi phát triển ứng dụng cho học sinh."],
   ["development", "sự phát triển", "dɪvˈɛləpmənt", "dɪˈvɛləpmənt", "Từ thông dụng"],
   ["developmental", "phát triển, nảy nở", "dɪvˈɛləpmˈɛntəl", "dɪˌvɛləpˈmɛnəl", "tính từ", "developmental diseases", "bệnh phát triển"],
   ["device", "phương sách, phương kế, chước mưu", "dɪvˈaɪs", "dɪˈvaɪs", "danh từ", "a control device", "dụng cụ điều khiển"],

@@ -157,6 +157,16 @@ struct RescueView: View {
         NSApp.servicesProvider = self
     }
 
+    @objc(lookupWord:userData:error:) func lookupWord(_ board: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        let edges = CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters)
+        guard let text = board.string(forType: .string), text.utf8.count <= 128,
+              text.trimmingCharacters(in: edges).range(of: "^[a-zA-Z]{1,50}$", options: .regularExpression) != nil else {
+            error.pointee = "Hãy chọn một từ tiếng Anh, tối đa 50 chữ cái."
+            return
+        }
+        LearningWindow.shared.show(text.trimmingCharacters(in: edges).lowercased())
+    }
+
     @objc(rescueText:userData:error:) func rescueText(_ board: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         guard let text = board.string(forType: .string), !text.isEmpty else {
             error.pointee = "Hãy chọn đoạn văn bản cần chuyển."
