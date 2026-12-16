@@ -2,18 +2,28 @@
 
 [Trang chủ](../README.md) · [Cài đặt](../README.md#bắt-đầu) · [English](EN.md)
 
-## Ultimate Dictionary
+## English Mastery
 
-Mở **Ultimate Dictionary** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+Mở **English Mastery** trong thanh bên Studio, hoặc nhấn **⇧⌘L** khi Studio đang hoạt động. Bài học và từ điển có sẵn trong ứng dụng, không cần cài nguồn nhập. [Bản web](https://18c11003.github.io/NhipKey/learn/) dùng cùng nội dung.
+
+### Học trong năm phút
+
+1. Tìm `developed` và chọn từ gốc `develop`. Nghe ví dụ, xem họ từ và lưu. Bấm **Cụm từ**, **Cụm động từ** hoặc **Thành ngữ** để xem kho riêng. Từ điển hỗ trợ tìm tiếng Việt không dấu. Một số từ có nhiều cách phân tích và dạng gốc chỉ là gợi ý.
+2. Mở **Flashcard** và chọn bộ từ. Thử **Chính tả** hoặc **Họ từ**. Lịch ôn dựa trên [FSRS-6](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm#fsrs-6), mục tiêu nhớ 90%, tối đa 180 ngày. Lịch cũ giữ ngày đến hạn. Các nhóm IELTS và TOEIC do dự án tự chọn theo chủ đề.
+3. Mở **10 ngón**, chọn bài và bật **Bản đồ lỗi**. Phím đỏ có tỷ lệ lỗi từ 15%. Dùng ABC hoặc EN cho bài gõ chuỗi phím Telex và VNI. Số thứ tự 500 bài cũ được giữ nguyên.
+4. Chọn **Luyện nghe → Immersive English**. Thử bài mẫu hoặc mở PDF có lớp chữ, tối đa 15 MB, 50 trang và 50.000 ký tự. Không có OCR. Chọn **Bắt đầu đọc** rồi nghe, chép hoặc gõ từng câu. Với MP4, chọn tệp phụ đề SRT/VTT khớp thời gian. Khả năng phát phụ thuộc định dạng mà hệ điều hành và trình duyệt hỗ trợ. Tệp được xử lý cục bộ.
+5. Mở **Thử thách** để chơi năm phần. Phần nói cho bạn tự xác nhận từng câu, không ghi âm hoặc chấm phát âm. Ảnh kỷ niệm sau 30 ngày dựa trên tiến độ cá nhân. Điểm chia sẻ qua liên kết do người chơi tự báo cáo.
+
+Nút **EN** đổi nhãn điều hướng. Nội dung hướng dẫn chính vẫn bằng tiếng Việt. Có thể chọn giao diện sáng hoặc tối. Một số nghĩa và phiên âm còn cần hiệu đính. Nhãn ước tính đánh dấu phiên âm tạo bằng máy. Hình gợi nhớ dùng emoji riêng ở 327 mục và biểu tượng theo nhóm chủ đề ở các mục khác. [Nguồn và giấy phép](learn/credits.txt).
 
 ### Tra nhanh khi đang đọc
 
 - Trong trang học, chọn một từ rồi nhấn **⌘K** hoặc **Ctrl+K**. Bạn cũng có thể bấm **Tra nhanh**, nhập một từ và nhấn **Esc** để đóng. Lưu từ tại đây vẫn giữ bài đang làm. **Flashcard** và **Mở từ điển** sẽ chuyển bài.
 - Từ ứng dụng Mac có hỗ trợ Dịch vụ, chọn một từ tiếng Anh rồi vào menu tên ứng dụng → **Dịch vụ → Tra từ với NhipKey**. Phím đề nghị là **⇧⌘Y**. Nếu bị trùng hoặc chưa bật, vào **Cài đặt hệ thống → Bàn phím → Phím tắt → Dịch vụ → Văn bản** để chọn phím riêng.
 - Dịch vụ nhận tối đa 50 chữ cái A–Z sau khi bỏ khoảng trắng và dấu câu hai đầu. Chỉ phần bạn chủ động gửi qua Dịch vụ được xử lý. Tra nhanh không tự ghi lịch sử hoặc đọc clipboard chung. Hai nút **Oxford ↗** và **Cambridge ↗** gửi từ tới trang bên ngoài khi bạn bấm. Đường dẫn trực tiếp có thể không có mục tương ứng.
-- Trong **Từ điển**, chọn bộ **NhipKey Essential** để xem số từ đã luyện và đã lưu. Bấm **Ôn bằng thẻ** hoặc **Luyện gõ cả bộ**. Đổi về **Tất cả nhóm** để tra toàn bộ 30.000 từ. Chọn ABC hoặc EN khi cần nhập phím gốc.
+- Trong **Từ điển**, chọn bộ **NhipKey Essential** để xem số từ đã luyện và đã lưu. Bấm **Ôn bằng thẻ** hoặc **Luyện gõ cả bộ**. Đổi về **Tất cả nhóm** để tra toàn bộ 50.000 từ. Chọn ABC hoặc EN khi cần nhập phím gốc.
 - Các bộ lồng nhau được xếp từ kho NhipKey theo nhóm nguồn, trình độ thấp nhất được gắn, tần suất xuất hiện trong hội thoại, ví dụ và phiên âm. Đây là gợi ý học riêng của dự án. Quan hệ họ từ, gần nghĩa, trái nghĩa chỉ áp dụng cho một số nghĩa. Nhãn **Trong ví dụ** chỉ các từ cùng xuất hiện trong câu.
-- Có 21.537 mục có cả hai phiên âm. Các mục còn lại có ít nhất một phiên âm. Nút nghe sử dụng giọng tổng hợp sẵn có. Ký hiệu **ˈ** đứng trước âm tiết mang trọng âm chính trong IPA.
+- Có 41.537 mục có cả hai phiên âm. Các mục còn lại có ít nhất một phiên âm. Nút nghe sử dụng giọng tổng hợp sẵn có. Ký hiệu **ˈ** đứng trước âm tiết mang trọng âm chính trong IPA.
 
 ### Bắt đầu trong hai phút
 
@@ -50,7 +60,7 @@ Mở **Luyện nghe → Hội thoại**. Có 400 đoạn gồm 200 đoạn 5 câ
 
 Với **Tệp cá nhân**, chọn MP3 hoặc WAV và phụ đề SRT hoặc VTT dạng UTF-8 tối đa 2 MB. Mỗi đoạn cần dòng thời gian, lời tiếng Anh tối đa 350 ký tự và có thể thêm dòng tiếng Việt bên dưới. Dùng ▶ trong bảng xanh để phát theo mốc phụ đề. Không tự nhận dạng lời nói. Tệp ở trên thiết bị trong phiên học, từ sai của tệp cá nhân không vào sổ lỗi.
 
-Có thể chọn nghe câu mẫu, nghe từ đơn trong 30.000 từ hoặc nghe từ đã lưu. Chọn giọng UK hoặc US và tốc độ 0,5×, 0,75×, 1× hoặc 1,25×. Bấm ▶ để nghe, **Shift + Enter** để phát lại và **Enter** để chấm. Cần giọng tiếng Anh cục bộ tương ứng. Nếu trình duyệt thiếu giọng, thử Studio trên Mac.
+Có thể chọn nghe câu mẫu, nghe từ đơn trong 50.000 từ hoặc nghe từ đã lưu. Chọn giọng UK hoặc US và tốc độ 0,5×, 0,75×, 1× hoặc 1,25×. Bấm ▶ để nghe, **Shift + Enter** để phát lại và **Enter** để chấm. Cần giọng tiếng Anh cục bộ tương ứng. Nếu trình duyệt thiếu giọng, thử Studio trên Mac.
 
 **Gợi ý** hiện chữ cái đầu. **Xem đáp án** bỏ qua lượt chấm. Điểm tính theo số từ cần thêm, xoá hoặc thay thế, bỏ qua chữ hoa và hầu hết dấu câu. Từ còn thiếu hoặc gõ sai có trong từ điển sẽ được lưu và đưa về lịch ôn ngay. Bấm **Ôn lỗi nghe** để mở bộ thẻ đến hạn. Nội dung câu trả lời không được lưu.
 
@@ -64,15 +74,15 @@ Trong **10 ngón**, chọn **Đo trình độ** để nhận đề xuất sau m�
 
 Trong **Thử thách → Daily Challenge**, chọn gõ tiếng Anh hoặc code 60 giây, nghe 5 câu hay đoán 10 từ. Đề theo ngày địa phương. Khi có điểm, chép liên kết cho bạn bè, xuất PNG hoặc lấy Markdown để dán vào README. Huy hiệu dùng dịch vụ ảnh Shields.io khi người khác xem README, chỉ chứa điểm. Liên kết chứa ngày và điểm tự báo cáo. Mở liên kết trong trình duyệt hoặc dán vào ô mã mời. Khi xem đề ngày cũ, điểm thi lại chỉ tồn tại trong phiên.
 
-Trong **Tiến bộ**, đặt mục tiêu 5, 10, 15 hoặc 30 phút. Xem độ chính xác theo phím, bài luyện riêng và tốc độ trong 7 hoặc 30 ngày. Nhắc học chỉ hoạt động khi trang học đang mở. Trong **10 ngón**, chọn một trong 31 nhóm với tổng cộng 500 bài. Bật **Ẩn bàn phím** để tập nhớ vị trí phím.
+Trong **Tiến bộ**, đặt mục tiêu 5, 10, 15 hoặc 30 phút. Xem độ chính xác theo phím, bài luyện riêng và tốc độ trong 7 hoặc 30 ngày. Nhắc học chỉ hoạt động khi trang học đang mở. Trong **10 ngón**, chọn một trong 41 nhóm với tổng cộng 1.000 bài. Bật **Ẩn bàn phím** để tập nhớ vị trí phím.
 
 Trong **Thử thách**, gửi liên kết trước khi thi để chia sẻ đề hoặc sau khi kết thúc để kèm điểm. Mở liên kết trên web hoặc dán vào ô nhập mã trong Studio. Mã chứa đề, chế độ, thời lượng và có thể kèm số phím đúng cùng độ chính xác. Điểm do người chơi chia sẻ, không qua xác minh máy chủ.
 
 ### Từ điển và Flashcard
 
-Lọc theo chủ đề hoặc trình độ. Có 15.000 câu hoặc cụm từ mẫu riêng biệt trên 6.389 mục và 7.198 mục khớp nhãn từ A1 đến C2 theo từ loại. Nhãn gắn với từ tiếng Anh, có thể khác nghĩa đang hiển thị. Mở phần **Từ đã lưu** để bật lịch sử 12 từ gần nhất hoặc chuyển danh sách từ bằng CSV một cột không tiêu đề hoặc mảng JSON, tối đa 500 KB. Khi nhập, ứng dụng gộp các từ đã biết vào danh sách, bỏ qua từ ngoài bộ và bản trùng. Tệp chỉ chứa từ tiếng Anh, lịch ôn vẫn ở thiết bị cũ.
+Lọc theo chủ đề hoặc trình độ. Có 15.000 mục có câu hoặc cụm từ mẫu và 7.198 mục khớp nhãn từ A1 đến C2 theo từ loại. Nhãn gắn với từ tiếng Anh, có thể khác nghĩa đang hiển thị. Mở phần **Từ đã lưu** để bật lịch sử 12 từ gần nhất hoặc chuyển danh sách từ bằng CSV một cột không tiêu đề hoặc mảng JSON, tối đa 500 KB. Khi nhập, ứng dụng gộp các từ đã biết vào danh sách, bỏ qua từ ngoài bộ và bản trùng. Tệp chỉ chứa từ tiếng Anh, lịch ôn vẫn ở thiết bị cũ.
 
-Tra 30.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
+Tra 50.000 từ bằng tiếng Anh hoặc tiếng Việt có dấu hay không dấu. Danh sách chia theo trang 60 từ. Tìm `challenge`, bấm **Flashcard**, nghĩ nghĩa rồi nhấn **Space**. Chọn **Việt → Anh** để tự đoán từ tiếng Anh. Nút **☆ Lưu từ** dùng chung danh sách với **Học từ**. Lọc **Có ví dụ song ngữ** để luyện các mục có ngữ cảnh. Mỗi từ chỉ trình bày một số nghĩa chọn lọc. Một số nghĩa, ví dụ hoặc phiên âm từ nguồn mở có thể cũ hoặc chưa chính xác.
 
 | Sau khi lật thẻ | Lần đầu | Lần sau |
 | --- | --- | --- |

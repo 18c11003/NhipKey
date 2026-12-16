@@ -19,7 +19,7 @@ function initPace(r) {
 }
 function paceKey(r,c,correct) {
   const ms=Math.round(elapsed()*1000),sec=Math.floor(ms/1000);
-  const n=c===" "?4:fingerOf(c);
+  const n=c===" "?(fingerOf(r.text[r.pos-1]||"f")<5?5:4):fingerOf(c);
   if(n>=0) {
     r.perFinger[n][0]++;
     if(correct)r.perFinger[n][1]++;
@@ -43,6 +43,11 @@ function finishPace(result) {
   const r=round, total=Math.max(1,elapsed());
   if(r.course!==null && r.times.length===r.text.length && (!r.best||r.times.at(-1)<r.best.at(-1)))
     state.training.ghosts[r.course]=r.times;
+  if (r.vocabulary) {
+    const links=element("div","","controls");
+    for (const term of r.vocabulary) links.append(button(term,()=>quickLookup(term)));
+    $("detail").append(links);
+  }
   const samples=Array.from({length:Math.min(600,Math.max(1,Math.floor(total)))},(_,i)=>r.perSecond[i]||0);
   const mean=samples.reduce((a,b)=>a+b,0)/samples.length;
   const sd=Math.sqrt(samples.reduce((n,v)=>n+(v-mean)**2,0)/samples.length);

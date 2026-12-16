@@ -1,16 +1,18 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.19.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.19.0/NhipKey-0.19.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.20.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.20.0/NhipKey-0.20.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
-## Ultimate Dictionary · 0.19.0 preview
+## English Mastery · 0.20.0 preview
 
-[Explore “develop”](https://18c11003.github.io/NhipKey/learn/#dict/develop) or [start with 3,000 words](https://18c11003.github.io/NhipKey/learn/#essential/3000). Study 3,000, 5,000 or 10,000 words with typing practice and flashcards. These nested sets are ranked by NhipKey using its existing vocabulary, level profiles, examples, IPA coverage and dialogues. No Oxford word lists or dictionary entries are bundled.
+[Look up **develop**](https://18c11003.github.io/NhipKey/learn/#dict/develop) or press **⇧⌘L** in NhipKey Studio. Press **⌘K** in a lesson for quick lookup. The macOS Services menu also accepts selected English words in supporting apps.
 
-The offline dictionary includes 30,000 headwords. Examples, stress guides, symbols and links between words have partial coverage. Only an explicit click opens Oxford or Cambridge in your browser and sends the word to that site.
-
-In the learning window, press **⌘K** or **Ctrl+K** for quick lookup. In a Mac app that supports text Services, select a word and choose **Services → Tra từ với NhipKey**. The Service reads the selection provided by the caller and leaves your clipboard alone. Assign a shortcut in System Settings if needed.
+- Search 50,000 entries, 5,000 word combinations, 1,000 multiword verbs and 500 idioms or expressions. Estimated IPA is labelled. Visual cues use emoji and topic symbols. Oxford and Cambridge links open external sites. [Data credits](learn/credits.txt).
+- Review eight flashcard formats on a local FSRS-6 schedule. Practise spelling and word families. Topic lists are project selections.
+- Explore 1,000 touch typing lessons and a keyboard error heatmap.
+- [Read a text PDF](https://18c11003.github.io/NhipKey/learn/#reader), TXT or Markdown locally. Practise with MP4 and matching SRT/VTT captions.
+- Complete five daily challenges and export a 30-day keepsake. Speaking is self-reported. Progress is local to each app or browser.
 
 ### Personal English Coach
 
@@ -22,7 +24,7 @@ In the learning window, press **⌘K** or **Ctrl+K** for quick lookup. In a Mac 
 - Preview seven days of flashcard reviews. Each card adjusts to your ratings.
 - Practise 30 code snippets and add your progress to GitHub. Badges are snapshots of self-reported results.
 
-[Try touch typing](https://18c11003.github.io/NhipKey/learn/) or [look up a word](https://18c11003.github.io/NhipKey/learn/#dict). In Studio, press **⇧⌘L** for the same lessons offline. Switch to ABC or EN for raw keystrokes. The interface is in Vietnamese.
+[Try touch typing](https://18c11003.github.io/NhipKey/learn/) or [look up a word](https://18c11003.github.io/NhipKey/learn/#dict). In Studio, press **⇧⌘L** for the same lessons offline. Switch to ABC or EN for raw keystrokes. Navigation labels can switch to English. Instructions are in Vietnamese.
 
 - [Practise pronunciation](https://18c11003.github.io/NhipKey/learn/#speak) with 100 word pairs, 500 words and 200 sentences. Record and compare with a local voice. Recordings are temporary unless you export them. Word matching requires on-device recognition. Studio uses the recording and the browser asks you to speak again. Scores measure word overlap after alignment, not pronunciation quality.
 - [Shadow a dialogue](https://18c11003.github.io/NhipKey/learn/#shadow), loop lines A–B, take the second role or rebuild a sentence.
@@ -30,8 +32,8 @@ In the learning window, press **⌘K** or **Ctrl+K** for quick lookup. In a Mac 
 - [Listen and type](https://18c11003.github.io/NhipKey/learn/#listen) using 3,000 lines in 400 dialogues based on 30 patterns, local MP3/WAV with SRT/VTT captions, individual words or saved vocabulary. Replay with Shift + Enter and check with Enter. Missed words go into your review queue.
 - Filter by level where available (7,198 headwords). Import or export saved words as CSV or JSON.
 - Set a daily goal, practise weak keys and compare 7 or 30 days of typing speed. Reminders work while the learning page is open.
-- Practise with 500 QWERTY lessons, personal best replays, per-second rhythm charts, finger prompts and drills for missed keys.
-- Search 30,000 entries by English or Vietnamese, with IPA for one or both accents, local speech where available, 15,000 distinct bilingual examples or phrases across 6,389 entries and 300 emoji illustrations.
+- Practise with 1,000 QWERTY lessons, personal best replays, per-second rhythm charts, finger prompts and drills for missed keys.
+- Search 50,000 entries by English or Vietnamese, with IPA for one or both accents, local speech where available, examples or phrases for 15,000 entries and 327 word-specific emoji.
 - [Review missed words](https://18c11003.github.io/NhipKey/learn/#review) in four modes. Two consecutive correct answers retire a word from the notebook.
 - [Play the daily challenge](https://18c11003.github.io/NhipKey/learn/#race) with English, code, dictation and vocabulary. Share self-reported results via a URL, PNG or README badge.
 - [Flip a flashcard](https://18c11003.github.io/NhipKey/learn/#cards) with Space, then rate recall with 1–4 to schedule the next review. Choose English, Vietnamese, listening, picture, cloze or read-aloud prompts.

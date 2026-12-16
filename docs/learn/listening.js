@@ -7,6 +7,7 @@ let sentences=[...new Map(words.filter(w=>/^[A-Z].+[.?!]$/.test(w[5]) && tokens(
 let promptWord=null, transcript="", translation="", checked=false, startedListening=0;
 
 function stopVoice() {
+  stopReading();
   haltPlayback();
   if (native) native.postMessage({action:"stop",value:""});
   else window.speechSynthesis?.cancel();
@@ -56,9 +57,7 @@ function compareWords(expected,actual) {
   return {edits:edits.reverse(),score:Math.round(100*(1-cost[a.length][b.length]/Math.max(a.length,b.length,1)))};
 }
 function headword(token) {
-  const stems=[token,token.replace(/s$/,""),token.replace(/es$/,""),token.replace(/ies$/,"y"),
-    token.replace(/(ed|ing)$/,""),token.replace(/(ed|ing)$/,"e")];
-  return stems.find(w=>index.has(w));
+  return index.has(token)?token:baseForm(token);
 }
 function checkPrompt(reveal=false) {
   if (checked || !transcript) return;
@@ -93,7 +92,7 @@ function checkPrompt(reveal=false) {
     for (const key of wrong) {
       if (!state.saved.includes(key)) state.saved.unshift(key);
       if ($("kind").value!=="local") miss(key,"Nghe");
-      schedule.set(key,[Date.now(),0,nextEase(key,0)]);
+      queueMistake(key);
     }
     queue=[];
     const c=state.coach;

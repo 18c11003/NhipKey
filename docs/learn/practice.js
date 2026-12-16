@@ -101,6 +101,7 @@ function startRound(text,label,seconds=0) {
   $("hint").hidden = false;
   entry.value = "";
   initPace(round);
+  if(page==="master") heatmap();
   drawKeys();
   metrics();
 }
@@ -140,6 +141,7 @@ function press(char) {
   paceKey(r,expected,correct);
   trackTransition(r,expected,correct);
   countKey(expected,correct);
+  if(!correct&&page==="master") heatmap();
   if (correct) {
     r.hits++;
     if (++r.pos === r.text.length) {

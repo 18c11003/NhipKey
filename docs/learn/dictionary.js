@@ -43,7 +43,7 @@ function levelOf(w) {
   return [cefrj.get(w),octanove.get(w)].filter(Boolean).join(" · ");
 }
 function setupDictionary() {
-  setupUltimate();
+  setupUltimate();prepareDecks();buildContrastDeck();prepareCues();
   for (const [name,terms] of Object.entries(collections))
     vocabularySets.set(name,terms.split(" ").filter(w=>index.has(w)));
   for (const level of ["A1","A2","B1","B2","C1","C2"])
@@ -58,7 +58,7 @@ function setupDictionary() {
   $("csv").onclick=()=>exportList("csv");
   $("json").onclick=()=>exportList("json");
   $("search").onkeydown=e=>{
-    if (e.key==="Enter" && !e.isComposing && $("list").children.length) rememberWord(activeWord);
+    if (e.key==="Enter" && !e.isComposing && !$("wordResults").hidden && $("list").children.length) rememberWord(activeWord);
   };
 }
 function showRecent() {
@@ -72,7 +72,7 @@ function rememberWord(w) {
 function findWord(key) {
   const w=index.get(key);
   if (!w) return;
-  $("topic").value="";$("search").value=key;activeWord=w;
+  currentBank="words";$("topic").value="";$("search").value=key;activeWord=w;
   go("dict");rememberWord(w);
 }
 function wordInfo(w) {
@@ -117,15 +117,15 @@ async function importList() {
   const file=$("importFile").files[0];
   if (!file) return;
   try {
-    if (file.size>512000) throw Error();
+    if (file.size>1500000) throw Error();
     const keys=parseList(await file.text());
     if (!keys.length) throw Error();
     const before=state.saved.length;
     state.saved=[...new Set([...state.saved,...keys])];
     queue=[];save();
-    $("search").value="";$("topic").value="saved";lookup();
+    currentBank="words";$("search").value="";$("topic").value="saved";lookup();
     $("listStatus").textContent="Đã thêm "+(state.saved.length-before)+" từ mới. Bỏ qua từ trùng và từ ngoài bộ.";
-  } catch { $("listStatus").textContent="Cần tệp CSV một cột hoặc mảng JSON chứa từ tiếng Anh trong bộ, tối đa 500 KB."; }
+  } catch { $("listStatus").textContent="Cần tệp CSV một cột hoặc mảng JSON chứa từ tiếng Anh trong bộ, tối đa 1,5 MB."; }
   $("importFile").value="";
 }
 function exportList(format) {

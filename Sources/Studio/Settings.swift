@@ -113,13 +113,13 @@ struct SettingsView: View {
             Button { LearningWindow.shared.show() } label: {
                 HStack {
                     Image(systemName: "graduationcap.fill")
-                    Text("Ultimate Dictionary").fontWeight(.semibold)
+                    Text("English Mastery").fontWeight(.semibold)
                     Spacer()
                     Image(systemName: "arrow.up.right")
                 }
                 .padding(.horizontal, 10).frame(height: 32).foregroundStyle(.white)
                 .background(brand.gradient, in: RoundedRectangle(cornerRadius: 9))
-            }.buttonStyle(.plain).accessibilityLabel("Ultimate Dictionary").help("Ultimate Dictionary (⇧⌘L)")
+            }.buttonStyle(.plain).accessibilityLabel("English Mastery").help("English Mastery (⇧⌘L)")
             ForEach(SectionPage.allCases, id: \.self) { page in
                 Button { model.page = page } label: {
                     HStack(spacing: 10) {

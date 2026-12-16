@@ -8,7 +8,9 @@ function restoreReview(raw) {
     if (/^[ -~]{2}$/.test(pair)&&valid(v,3)&&v[0]>0) r.pairs[pair]=v;
   for (const [key,v] of Object.entries(raw?.book||{}))
     if (index.has(key)&&Array.isArray(v)&&valid(v.slice?.(0,2),2)&&["Gõ","Nghe","Thẻ","Ôn"].includes(v[2])) r.book[key]=v;
-  if (valid(raw?.cup?.scores,5)&&Number.isSafeInteger(raw.cup.day)) r.cup=raw.cup;
+  const cup=raw?.cup;
+  if ((valid(cup?.scores,5)||valid(cup?.scores,6))&&Number.isSafeInteger(cup.day))
+    r.cup={day:cup.day,scores:[...cup.scores.slice(0,5),Math.min(3,cup.scores[5]||0)],done:(cup.done||0)&31};
   return r;
 }
 function miss(key,source) {
@@ -83,7 +85,7 @@ function setupReview() {
       if (note && ++note[1]>=2) delete state.review.book[key];
     } else {
       miss(key,"Ôn");
-      schedule.set(key,[Date.now(),0,nextEase(key,0)]);
+      queueMistake(key);
     }
     if (!cupRun) {
       const n=Object.keys(state.review.book).length;

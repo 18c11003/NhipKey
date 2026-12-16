@@ -100,7 +100,7 @@ function specialCard(card,w,revealed) {
   if(mode==="audio"){
     title.textContent="Bạn nghe thấy từ gì?";
     card.append(button("▶ Nghe",()=>say(w[0],"en-US")));
-  } else if(mode==="picture")title.textContent=w[1]||w[2];
+  } else if(mode==="picture")title.textContent=w[1]||pictureHints.get(w[0])||w[2];
   else if(mode==="gap")title.textContent=w[5]?.replace(new RegExp("\\b"+w[0]+"\\b","gi"),"____")||w[2];
   else card.append(button("Luyện nói",()=>practiceWord(w)));
   card.append(button("Lật thẻ",()=>renderCard(true),"primary"));

@@ -18,7 +18,7 @@ struct NhipKeyStudio: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Ultimate Dictionary…") {
+                Button("English Mastery…") {
                     LearningWindow.shared.show()
                 }.keyboardShortcut("l", modifiers: [.command, .shift])
                 Button("Tiện ích nhanh…") {

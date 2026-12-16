@@ -6,11 +6,11 @@
     <key>CFBundleName</key><string>NhipKey Studio</string>
     <key>CFBundleExecutable</key><string>NhipKeyStudio</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>21</string>
-    <key>CFBundleShortVersionString</key><string>0.19.0</string>
+    <key>CFBundleVersion</key><string>22</string>
+    <key>CFBundleShortVersionString</key><string>0.20.0</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>CFBundleIconFile</key><string>NhipKey.icns</string>
-    <key>NSMicrophoneUsageDescription</key><string>Dùng micrô khi bạn chọn ghi âm hoặc thử mic trong Ultimate Dictionary.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Dùng micrô khi bạn chọn ghi âm hoặc thử mic trong English Mastery.</string>
     <key>NSSpeechRecognitionUsageDescription</key><string>So khớp lời bạn vừa ghi với câu mẫu bằng nhận diện trên thiết bị khi được hỗ trợ.</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSHumanReadableCopyright</key><string>© 2026 18c11003 and NhipKey contributors. GPL-3.0-only. No warranty.</string>

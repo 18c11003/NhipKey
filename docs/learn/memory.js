@@ -16,15 +16,17 @@ function restoreMemory(data) {
   const m=data.mission;
   if (m && Number.isInteger(m.day) && Array.isArray(m.done)) {
     // Keep today's v0.14 set until the next local midnight.
-    const size=m.size===5000 || !data.schema ? 5000 : data.schema===15 || m.size===10000 ? 10000 : data.schema===16 || m.size===20000 ? 20000 : words.length;
+    const size=m.size===5000 || !data.schema ? 5000 : data.schema===15 || m.size===10000 ? 10000 : data.schema===16 || m.size===20000 ? 20000 : data.schema<20 || m.size===30000 ? 30000 : words.length;
     state.mission={day:m.day,size,done:dailyWords(m.day,size).map(w=>w[0]).filter(w=>m.done.includes(w))};
   }
   if (!Array.isArray(data.reviews)) return;
   for (const row of data.reviews) {
     if (!Array.isArray(row) || !index.has(row[0]) || !Array.isArray(row[1])) continue;
-    const [due,interval,ease]=row[1];
+    const [due,interval,ease,s,d,last]=row[1];
+    const memory=s>=.01 && s<=36500 && d>=1 && d<=10 && Number.isFinite(s) &&
+      Number.isFinite(d) && Number.isSafeInteger(last) ? [s,d,last] : [];
     if (Number.isSafeInteger(due) && Number.isInteger(interval) && interval>=0 && interval<=180)
-      schedule.set(row[0],[due,interval,Number.isInteger(ease)&&ease>=130&&ease<=280?ease:200]);
+      schedule.set(row[0],[due,interval,Number.isInteger(ease)&&ease>=130&&ease<=280?ease:200,...memory]);
   }
 }
 
@@ -72,21 +74,13 @@ function dueWords() {
   const now=Date.now();
   return [...schedule].filter(([,v])=>v[0]<=now).sort((a,b)=>a[1][0]-b[1][0]).map(([w])=>index.get(w));
 }
-function intervalFor(word,grade) {
-  const days=schedule.get(word)?.[1] || 0;
-  const factor=easeFor(word)/100;
-  const good=Math.max(2,Math.round(days*factor));
-  const hard=Math.min(good,Math.max(1,Math.ceil(days*(factor<1.6?1:1.2))));
-  return [0,hard,good,Math.max(4,Math.round(days*(factor+1)))]
-    .map(n=>Math.min(180,n))[grade];
-}
 function rate(w,grade) {
   if (w!==currentCard || page!=="cards") return;
   const days=intervalFor(w[0],grade);
   const due=new Date();
   if (!days) due.setTime(due.getTime()+60000);
   else due.setDate(due.getDate()+days);
-  schedule.set(w[0],[due.getTime(),days,nextEase(w[0],grade)]);
+  schedule.set(w[0],[due.getTime(),days,nextEase(w[0],grade),...nextMemory(w[0],grade)]);
   if (!grade) miss(w[0],"Thẻ");
   progressTask("vocab");
   award(3);
@@ -103,11 +97,11 @@ function openCard(w) {
   go("cards");
 }
 function showCards() {
-  memoryForecast();
+  memoryForecast();vocabMeter();
   const due=dueWords(), pack=$("pack").value;
   const style=$("side").value;
   const pool=(pack==="due"?due:group("pack")).filter(w=>
-    style==="picture"?Boolean(w[1]):style==="gap"?Boolean(w[5]&&new RegExp("\\b"+w[0]+"\\b","i").test(w[5])):true);
+    style==="family"?wordGraph.get(w[0])?.[0].size:style==="picture"?Boolean(w[1]||pictureHints.get(w[0])):style==="gap"?Boolean(w[5]&&new RegExp("\\b"+w[0]+"\\b","i").test(w[5])):true);
   const fresh=pool.filter(w=>!schedule.has(w[0]));
   const members=new Set(pool);
   const firstDue=due.find(w=>members.has(w));
@@ -132,7 +126,7 @@ function showCards() {
     return;
   }
   renderCard(false);
-  $("flip").focus({preventScroll:true});
+  ($("flip").querySelector("input")||$("flip")).focus({preventScroll:true});
 }
 function renderCard(revealed) {
   const w=currentCard, reverse=$("side").value==="vi";
@@ -147,12 +141,14 @@ function renderCard(revealed) {
     }));
   const card=$("flip");
   card.replaceChildren(tools,element("h2",reverse?w[2]:w[0]));
+  if (!revealed && ["family","spell"].includes($("side").value)) return smartCard(card,w,$("side").value);
   if (specialCard(card,w,revealed)) return;
   if (!reverse || revealed) {
     const voices=element("div","","controls");
     voices.append(button("▶ UK"+(w[3]?" /"+w[3]+"/":""),()=>say(w[0],"en-GB")),
       button("▶ US"+(w[4]?" /"+w[4]+"/":""),()=>say(w[0],"en-US")));
     card.append(voices);
+    if (masteryWords.get(w[0])?.[4]) card.append(element("small","Có phiên âm ước tính tự động"));
   }
   if (!revealed) {
     card.append(button("Lật thẻ",()=>renderCard(true),"primary"));
@@ -221,7 +217,7 @@ function setupMemory() {
     if (page!=="cards" || !currentCard || event.ctrlKey || event.metaKey ||
         event.altKey || event.isComposing || event.repeat) return;
     const editing=event.target.closest("select,input,textarea");
-    if (editing && event.key!==" ") return;
+    if (editing && (event.key!==" " || event.target.closest("input,textarea"))) return;
     if (event.key===" " && !$("rating").childElementCount) {
       if (event.target.closest("select,button:not(#cards .primary)")) return;
       event.preventDefault();

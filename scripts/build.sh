@@ -26,7 +26,7 @@ bundle() {
     else
         mkdir -p "$app/Contents/Helpers"
         mkdir -p "$app/Contents/Resources/Learn"
-        cp docs/learn/{index.html,learn.css,ultimate.js,ultimate.css,fluent.css,immersion.css,speak.css,personal.css,personal.js,drills.js,voice.js,shadow.js,journey.js,pace.js,vocabulary.js,conversation.js,immersion-words.js,usage.js,dialogues.js,studio.js,review.js,challenge.js,courses.js,practice.js,memory.js,learn.js,words.js,lexicon.js,extended.js,credits.txt,cefrj.js,octanove.js,academy.js,battle.js,coach.js,dictionary.js,listening.js} "$app/Contents/Resources/Learn/"
+        cp docs/learn/{index.html,learn.css,mastery.css,mastery-words.js,examples.js,senses.js,collocations.js,idioms.js,phrases.js,super.js,smart.js,typing-pro.js,reader.js,mastery.js,ultimate.js,ultimate.css,fluent.css,immersion.css,speak.css,personal.css,personal.js,drills.js,voice.js,shadow.js,journey.js,pace.js,vocabulary.js,conversation.js,immersion-words.js,usage.js,dialogues.js,studio.js,review.js,challenge.js,courses.js,practice.js,memory.js,learn.js,words.js,lexicon.js,extended.js,credits.txt,cefrj.js,octanove.js,academy.js,battle.js,coach.js,dictionary.js,listening.js} "$app/Contents/Resources/Learn/"
         cp Resources/UpdateKey.txt "$app/Contents/Resources/"
         ditto --norsrc --noextattr dist/NhipKey.app "$app/Contents/Helpers/NhipKey.app"
     fi

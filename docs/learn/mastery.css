@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+:root[data-theme=dark]{color-scheme:dark;--ink:#ebf9ef;--green:#81dfbf;--muted:#b7cec7;--paper:#0d2322;--card:#143331;--line:#35534f;--mint:#23534a;--red:#ff9b84}
+:root[data-theme=light]{color-scheme:light;--ink:#103b39;--green:#006b5f;--muted:#526d69;--paper:#f6f8f3;--card:#fff;--line:#d7e3dc;--mint:#e2f3e8;--red:#a33321}
+#theme,#navLanguage{padding:7px 9px;min-width:36px}
+#navLanguage{margin-left:auto}
+#quickOpen{margin-left:0}
+header{gap:8px}
+#phrasesPanel{margin-top:10px}
+#bankChoice,#heatTools .controls,#readingBody .controls{gap:6px}
+#bankChoice button,#heatTools button,#readingBody button{padding:7px 10px}
+#bankChoice [aria-pressed=true],#keyHeat[aria-pressed=true],#repeatLine[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#lemma:not(:empty),#phraseResults,#readingBody,#readerPractice:not(:empty){margin-top:14px}
+#lemma button{border:none;background:var(--mint);color:var(--green)}
+.phraseLine{display:grid;align-items:center;grid-template-columns:1fr 1.3fr auto;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px;overflow-wrap:anywhere}
+.phraseLine button:first-child{text-align:left;border:0;background:var(--paper);color:var(--green)}
+.sensePanel:not(:empty){padding-top:10px;font-size:15px}
+.sensePanel p{margin-top:6px}
+.sensePanel small{display:inline-block;margin-right:10px;color:var(--green);font-weight:600}
+.sensePanel>button{margin-top:12px}
+#definition>.controls:last-child{gap:7px}
+#definition>.controls:last-child button{padding:10px}
+#vocabMeter{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+#vocabMeter div{background:var(--mint);border-radius:14px;color:var(--green);padding:12px 15px}
+#vocabMeter div:nth-child(2){background:#e3edff;color:#2b5290}
+#vocabMeter div:last-child{background:#ffead6;color:#834315}
+#vocabMeter strong{font-size:25px;display:block;line-height:1.1}
+#vocabMeter span{font-size:13px;font-weight:600}
+#flip .controls{width:100%}
+#heatTools{margin:8px 0 12px}
+#heatInfo{color:var(--muted);font-size:13px;padding:7px}
+.keyrow .warm:not(.wrong,.on){background:#ffd487}
+.keyrow .hot:not(.wrong,.on){background:#fa917e}
+#hands .digit{transition:fill .1s,translate .12s}
+#hands .lit{translate:0 -4px}
+#readingRoom{margin:0 0 15px}
+#readingRoom summary{color:var(--green);font-size:16px}
+#readingRoom .controls,#readingRoom p{margin-block:10px}
+#readingInput{display:block;box-sizing:border-box;width:100%;resize:vertical;background:var(--paper);color:var(--ink);font:inherit;padding:15px;border:1px solid var(--line);border-radius:14px}
+#readingLines{border-radius:16px;background:var(--mint);padding:14px}
+#readingLines p{font:400 22px/1.7 Georgia,serif;overflow-wrap:anywhere}
+#readingLines p button{font:inherit;background:none;border:none;color:inherit;padding:0}
+#readingLines p button:hover{text-decoration:underline}
+#readingLines.conceal p{visibility:hidden}
+#readingStatus,#readerPractice{overflow-wrap:anywhere}
+#readingStatus{color:var(--green);font-size:14px}
+#subtitle.noVi p,.contest :is(#readingRoom,#cueTools){display:none}
+#personal #audio{width:100%;height:52px;max-width:100%;border-radius:13px;background:#0d2929}
+#personal #audio.videoFile{height:auto;max-height:360px}
+#masteryDays{padding:15px;background:var(--mint);border-radius:14px;margin:12px 0}
+#masteryDays progress{display:block;width:100%;height:9px;margin:8px 0 0;accent-color:var(--green)}
+@media(min-width:1200px){
+  body:not(.zen){max-width:1250px;display:grid;grid-template-columns:162px minmax(0,1fr);gap:0 26px}
+  header,footer{grid-column:1/-1}
+  nav{position:sticky;top:14px;align-self:start;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:10px 0;border-bottom:none}
+  nav button{text-align:left;padding:11px 14px}
+  main{min-width:0;border-top:1px solid var(--line);padding-top:16px}
+}
+@media(max-width:620px){
+  #vocabMeter div{padding:10px}
+  #vocabMeter span{font-size:11px}
+  .phraseLine{grid-template-columns:1fr auto;gap:6px}
+  .phraseLine span{grid-column:1;grid-row:2}
+  #bankChoice button,#heatTools button{font-size:12px;padding:7px}
+  #navLanguage{margin:0}
+  #readingRoom{padding:13px}
+  #readingRoom input[type=file]{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){#hands .digit{transition:none}}

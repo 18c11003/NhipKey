@@ -87,6 +87,7 @@ function boothFinished() {
   return true;
 }
 function speechFailed() {
+  stopReading();
   afterModel=null;
   if (practicing()) stopSequence();
 }

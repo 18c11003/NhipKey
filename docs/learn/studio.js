@@ -19,6 +19,7 @@ function filterScenes() {
   openListening();
 }
 function openListening() {
+  $("cuePractice").replaceChildren();
   stopVoice();
   $("filters").hidden=$("kind").value!=="dialog";
   $("personal").hidden=!personal();
@@ -26,7 +27,7 @@ function openListening() {
   $("accent").hidden=personal();
   $("scope").hidden=!isStudio();
   document.querySelector(".transport").hidden=!isStudio();
-  $("subtitle").hidden=true;
+  $("subtitle").hidden=$("cueTools").hidden=true;
   $("hear").setAttribute("aria-label","Nghe lại");
   $("nowPlaying").textContent="NGHE CHÉP · ENGLISH";
   if (!isStudio()) return newPrompt();
@@ -46,6 +47,7 @@ function openListening() {
   cuePrompt();
 }
 function cuePrompt() {
+  $("cuePractice").replaceChildren();
   stopVoice();
   transcript=timeline[cursor]?.[0]||"";
   translation=timeline[cursor]?.[1]||"";
@@ -58,9 +60,10 @@ function cuePrompt() {
   $("clue").textContent=transcript?"Nghe rồi nhập phần đang phát. Enter để chấm.":"Chọn phụ đề và tệp âm thanh tương ứng.";
   $("subtitle").hidden=$("cc").getAttribute("aria-pressed")!=="true";
   $("subtitle").replaceChildren();
+  $("cueTools").hidden=!transcript;
   for (const token of transcript.split(/(\b[a-z]+\b)/i)) {
     const w=/^[a-z]+$/i.test(token)&&headword(token.toLowerCase());
-    $("subtitle").append(w?button(token,()=>findWord(w)):document.createTextNode(token));
+    $("subtitle").append(w?button(token,()=>{stopVoice();quickLookup(w);}):document.createTextNode(token));
   }
   $("subtitle").append(element("p",translation));
   for (const id of ["hear","answer","grade","giveHint","reveal","forward","previous"])
@@ -109,6 +112,7 @@ function mediaError() {
   $("localStatus").textContent="Không phát được đoạn này. Kiểm tra tệp và thời gian phụ đề.";
 }
 function speechEnded() {
+  if (readingAloud) return finishReading();
   if (boothFinished()) return;
   if (!playing) return;
   haltPlayback();
@@ -169,6 +173,7 @@ function setupStudio() {
     stopVoice();
     if (sourceURL) URL.revokeObjectURL(sourceURL);
     sourceURL=URL.createObjectURL(file);
+    $("audio").classList.toggle("videoFile",/\.mp4$/i.test(file.name));
     $("audio").src=sourceURL;
     $("audio").onerror=mediaError;
     $("localStatus").textContent=localCues.length?localCues.length+" đoạn":"Chọn phụ đề SRT hoặc VTT để nghe chép.";
@@ -179,7 +184,7 @@ function setupStudio() {
     if (!file) return;
     try {localCues=file.size<=2000000?parseCues(await file.text()):[];}
     catch {localCues=[];}
-    $("localStatus").textContent=localCues.length?localCues.length+" đoạn · "+(sourceURL?"Sẵn sàng":"Chọn thêm MP3 hoặc WAV"):"Cần SRT hoặc VTT tiếng Anh, tối đa 2 MB.";
+    $("localStatus").textContent=localCues.length?localCues.length+" đoạn · "+(sourceURL?"Sẵn sàng":"Chọn thêm MP3, WAV hoặc MP4"):"Cần SRT hoặc VTT tiếng Anh, tối đa 2 MB.";
     if (page==="listen" && personal()) openListening();
   };
   filterScenes();

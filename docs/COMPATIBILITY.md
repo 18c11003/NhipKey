@@ -2,6 +2,12 @@
 
 [Trang chủ](../README.md) · [Hướng dẫn](GUIDE.md)
 
+### v0.20.0 · English Mastery
+
+- Chrome trên Mac với hồ sơ thử riêng. Đã tra từ biến đổi, kiểm tra các kho cụm từ, thẻ ôn, bản đồ lỗi và bài số 1.000. Đã đọc PDF mẫu, phát video MP4 mẫu với phụ đề, luyện gõ câu và xuất ảnh 30 ngày bằng tiến độ mô phỏng.
+- WebKit trên Mac với kho tiến độ thử. Đã kiểm tra chuyển dữ liệu cũ, lưu và nạp lại lịch 50.000 từ, tra từ qua dịch vụ và luyện nghe.
+- Số mục và kiểm tra cấu trúc dữ liệu không bảo đảm mọi nghĩa, phiên âm hoặc gợi ý hình đều chính xác. Chưa kiểm tra mọi định dạng video, PDF hoặc mọi phiên bản macOS.
+
 ### v0.19.0 · Ultimate Dictionary
 
 - Chrome trên Mac đã thử tra nhanh, lưu thẻ, khôi phục sau tải lại, chuyển từ cùng họ, mở bộ qua liên kết và đổi giữa luyện gõ với thẻ. Ba bộ có đúng 3.000, 5.000, 10.000 từ khác nhau trong mỗi bộ và lồng nhau. Đã kiểm tra chiều rộng 320, 390, 740 và 1.060 px.

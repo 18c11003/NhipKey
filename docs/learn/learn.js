@@ -10,7 +10,7 @@ const pageSize = 60;
 const searchTerms = new Map(words.map(w=>[w[0],norm(w[2])]));
 let offset = 0;
 let page, activeWord = words[0], studying = words[0], queue = [], lastResult;
-const emptyState = () => ({schema:18,training:newTraining(),review:freshReview(),coach:newCoach(),history:[],saved:[],learned:[],lessons:[],reviews:[],days:[],mission:null});
+const emptyState = () => ({schema:20,masteryDays:[],training:newTraining(),review:freshReview(),coach:newCoach(),history:[],saved:[],learned:[],lessons:[],reviews:[],days:[],mission:null});
 let state = emptyState();
 const warnStorage = () => $("storage").textContent = "Không lưu được tiến bộ lâu dài.";
 try {
@@ -20,6 +20,10 @@ try {
     for (const field of ["saved","learned","lessons","history"]) {
       if (!Array.isArray(data[field])) throw Error("Invalid data");
     }
+    if (Array.isArray(data.masteryDays))
+      state.masteryDays=[...new Set(data.masteryDays.filter(n=>Number.isSafeInteger(n)&&n>0&&n<=dayNumber()))].slice(-30);
+    if (["light","dark","system"].includes(data.theme)) state.theme=data.theme;
+    state.english=data.english===true;
     state.coach=restoreCoach(data.coach);
     state.review=restoreReview(data.review);
     state.training=restoreTraining(data.training);
@@ -88,6 +92,11 @@ function wordHead(w,hidden=false) {
   info.append(element("h2",hidden?w[2]:w[0]),element("p",hidden?w[7]+" · "+w[0].length+" chữ cái":w[2]));
   const picture=w[1]||pictureHints.get(w[0]);
   if (picture) head.append(element("div",picture,"glyph"));
+  else if (!hidden && topicCues.has(w[0])) {
+    const [icon,name]=topicCues.get(w[0]);
+    head.append(element("div",icon,"glyph"));
+    info.append(element("small","Gợi ý chủ đề · "+name,"small"));
+  }
   head.append(info);
   return head;
 }
@@ -113,7 +122,7 @@ function showWord(w) {
   }));
   card.replaceChildren(wordHead(w),sound);
   if (example) card.append(example);
-  card.append(wordInfo(w),referenceLinks(w[0]),controls);
+  card.append(wordInfo(w),sensePanel(w),referenceLinks(w[0]),controls);
   for (const b of $("list").children) b.classList.toggle("selected",b.dataset.word===w[0]);
 }
 function usage(w) {
@@ -123,12 +132,14 @@ function usage(w) {
   return example;
 }
 function lookup(prefer,requested=0) {
+  if (searchBank()) return;
   showEssentialProgress();
   const q=norm($("search").value.trim());
-  const rank=w=>w[0]===q?0:w[0].startsWith(q)?1:searchTerms.get(w[0])===q?2:3;
-  const matches=group("topic").filter(w=>w[0].includes(q)||searchTerms.get(w[0]).includes(q));
+  const root=showRoot(q);
+  const rank=w=>w[0]===q?0:w[0]===root?1:w[0].startsWith(q)?2:searchTerms.get(w[0])===q?3:4;
+  const matches=group("topic").filter(w=>w[0]===root||w[0].includes(q)||searchTerms.get(w[0]).includes(q));
   if (q) matches.sort((a,b)=>rank(a)-rank(b)||Number(!!b[1])-Number(!!a[1])||a[0].localeCompare(b[0]));
-  $("total").textContent = matches.length.toLocaleString("vi-VN") + " / 30.000 từ";
+  $("total").textContent = matches.length.toLocaleString("vi-VN") + " / 50.000 từ";
   const at=matches.indexOf(prefer);
   offset=at>=0 ? Math.floor(at/pageSize)*pageSize : requested;
   $("pager").hidden=matches.length<=pageSize;
@@ -233,8 +244,10 @@ function record(result) {
   save();
 }
 function markLessons() {
+  const passed=new Set(state.lessons);
   Array.from($("lesson").options).forEach((opt,i)=>{
-    opt.textContent=(state.lessons.includes(i)?"✓ ":"")+(i+1)+". "+lessons[i][0];
+    const text=(passed.has(i)?"✓ ":"")+(i+1)+". "+lessons[i][0];
+    if (opt.textContent!==text) opt.textContent=text;
   });
 }
 function stats() {
@@ -264,13 +277,14 @@ function share(dailyScore=false) {
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#064643";ctx.fillRect(0,0,1200,630);
   ctx.fillStyle="#d3f4ac";ctx.font="bold 43px sans-serif";
-  ctx.fillText("NhipKey   /   Personal English Coach",70,95);
+  ctx.fillText("NhipKey   /   English Mastery",70,95);
   ctx.fillStyle="white";ctx.font="bold 124px sans-serif";
   ctx.fillText(r.wpm+" WPM",65,265);
   ctx.font="bold 46px sans-serif";
   if (daily) {
     ctx.fillText(scoreboard(scores),70,355,1060);
-    ctx.font="36px sans-serif";ctx.fillText("Daily Challenge   /   "+$("cupDate").textContent,70,445);
+    ctx.font="36px sans-serif";ctx.fillText("Daily Challenge   /   "+$("cupDate").textContent,70,435);
+    ctx.font="28px sans-serif";ctx.fillText(state.masteryDays.length+"/30 days   ·   "+state.lessons.length+" lessons   ·   "+state.learned.length+" words   ·   Self-reported",70,493);
   } else {
   ctx.fillText(r.accuracy+"% chính xác   ·   "+r.hits+" phím đúng",70,350);
   ctx.font="36px sans-serif";ctx.fillText(r.label+"   /   "+r.duration+" giây",70,431,1060);
@@ -278,17 +292,17 @@ function share(dailyScore=false) {
   if (r.code) ctx.fillText("Thi cùng đề · "+r.code,70,492);
   }
   ctx.fillStyle="#d3f4ac";ctx.font="bold 35px sans-serif";
-  ctx.fillText("18c11003.github.io/NhipKey/learn/",70,560);
+  ctx.fillText("github.com/18c11003/NhipKey",70,560);
   if (native) return native.postMessage({action:"png",value:canvas.toDataURL("image/png").split(",")[1]});
   canvas.toBlob(blob=>{
     if (!blob) { $("notice").textContent="Không tạo được ảnh."; return; }
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(blob); link.download="NhipKey-Personal-Coach.png"; link.click();
+    link.href=URL.createObjectURL(blob); link.download="NhipKey-English-Mastery.png"; link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   });
 }
 function go(id) {
-  if (page) {stopVoice();leaveBooth();}
+  if (page) {stopReading();stopVoice();leaveBooth();}
   leaveSession(id);
   drill=null;
   $("race").classList.remove("short");$("sprintHeader").hidden=true;
@@ -307,7 +321,7 @@ function go(id) {
   $("trainer").hidden=true;
   updateStreak();
   if (page==="race") showCup();
-  $("typingTools").hidden=page!=="master";
+  $("typingTools").hidden=$("heatTools").hidden=page!=="master";
   if (page==="drill") return;
   if (page==="master")updateTypingFocus();
   if (page==="speak") {showSound();pronunciationReview();}
@@ -345,6 +359,7 @@ setupBooth();
 setupShadow();
 setupCoach();
 setupPersonal();
+setupMastery();
 setupDrills();
 markLessons();
 makeKeyboard();
@@ -376,7 +391,8 @@ $("erase").onclick=()=>{
   queue=[];save();markLessons();stats();el.dataset.confirm="";
   el.textContent="Xoá tiến bộ và từ đã lưu…";
 };
-if (location.hash.startsWith("#race/")) {go("race");joinBattle(location.hash);}
+if (location.hash==="#reader") {go("listen");$("readingRoom").open=true;}
+else if (location.hash.startsWith("#race/")) {go("race");joinBattle(location.hash);}
 else if (location.hash.startsWith("#daily/")) readChallenge(location.hash);
 else if (/^#dict\/[a-z]{1,50}$/.test(location.hash) && index.has(location.hash.slice(6))) findWord(location.hash.slice(6));
 else if (/^#essential\/(3000|5000|10000)$/.test(location.hash)) chooseEssential(Number(location.hash.slice(11)));

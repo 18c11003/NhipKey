@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Nghe chép tiếng Anh, luyện gõ 10 ngón, ôn Flashcard, tra 30.000 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Nghe chép tiếng Anh, luyện gõ 10 ngón, ôn Flashcard, tra 50.000 từ Anh–Việt có IPA, học từ vựng và thử tốc độ gõ Telex, VNI, tiếng Anh và mã nguồn.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Ultimate Dictionary · NhipKey</title>
+<title>English Mastery · NhipKey</title>
 <link rel="stylesheet" href="learn.css">
 <script defer src="words.js"></script>
 <script defer src="lexicon.js"></script>
@@ -37,17 +37,31 @@
 <script defer src="personal.js"></script>
 <script defer src="drills.js"></script>
 <script defer src="ultimate.js"></script>
+<script defer src="mastery-words.js"></script>
+<script defer src="examples.js"></script>
+<script defer src="senses.js"></script>
+<script defer src="collocations.js"></script>
+<script defer src="idioms.js"></script>
+<script defer src="phrases.js"></script>
+<script defer src="super.js"></script>
+<script defer src="smart.js"></script>
+<script defer src="typing-pro.js"></script>
+<script defer src="reader.js"></script>
+<script defer src="mastery.js"></script>
 <script defer src="learn.js"></script>
 <link rel="stylesheet" href="fluent.css">
 <link rel="stylesheet" href="immersion.css">
 <link rel="stylesheet" href="speak.css">
 <link rel="stylesheet" href="personal.css">
 <link rel="stylesheet" href="ultimate.css">
+<link rel="stylesheet" href="mastery.css">
 </head>
 <body>
 <dialog id="quickWord" aria-label="Tra nhanh Anh–Việt"></dialog>
 <header>
-  <div class="logo"><b>n<i>.</i></b> NhipKey <span>Ultimate Dictionary</span></div>
+  <div class="logo"><b>n<i>.</i></b> NhipKey <span>English Mastery</span></div>
+  <button id="navLanguage" title="Ngôn ngữ điều hướng · Navigation language">EN</button>
+  <button id="theme" aria-label="Giao diện sáng hoặc tối" title="Sáng / tối">◐</button>
   <button id="quickOpen" title="Tra nhanh từ đã chọn hoặc nhập từ mới (⌘K hoặc Ctrl+K)">Tra nhanh</button>
   <button id="streak" title="Xem thử thách hôm nay"></button>
   <div class="web"><a href="../">Gõ thử</a><a href="https://github.com/18c11003/NhipKey" class="star">☆ Star trên GitHub</a></div>
@@ -147,6 +161,18 @@
     <p class="small">Chỉ lưu từ trong bộ bài học và thống kê phím. Hai lần ôn đúng liên tiếp sẽ đưa từ ra khỏi sổ.</p></div>
 </section>
 <section id="listen" hidden>
+  <details id="readingRoom" class="card">
+    <summary>Immersive English · Học từ tài liệu của bạn</summary>
+    <p class="small">Nhập tiếng Anh hoặc chọn TXT, Markdown hay PDF có lớp văn bản. Xử lý trên máy, tối đa 50 trang và 50.000 ký tự.</p>
+    <div class="controls"><input type="file" id="documentFile" accept=".txt,.md,.pdf" aria-label="Tài liệu học"><button id="openPDF" hidden>Chọn PDF</button><button id="demoText">Dùng bài mẫu</button></div>
+    <textarea id="readingInput" rows="3" maxlength="50000" placeholder="Paste your English text here…" aria-label="Văn bản tiếng Anh"></textarea>
+    <div class="controls"><button class="primary" id="readNow">Bắt đầu đọc</button><button id="clearReading">Xoá tài liệu</button><span id="readingStatus" role="status"></span></div>
+    <div id="readingBody" hidden>
+      <div id="readingLines"></div>
+      <div class="controls"><button id="readVoice">▶ Nghe câu</button><button id="repeatLine" aria-pressed="false">Lặp câu</button><button id="hideLine" aria-pressed="false">Ẩn câu</button><button id="readShadow">Shadowing</button><button id="readType">Luyện gõ</button><button id="readDictate">Nghe chép</button></div>
+      <div id="readerPractice"></div>
+    </div>
+  </details>
   <div class="row">
     <h1>Listening <em>Studio</em></h1>
     <select id="kind" aria-label="Kiểu bài nghe"><option value="dialog">Hội thoại</option><option value="local">Tệp cá nhân</option><option value="sentence">Nghe câu</option><option value="word">Nghe từ</option><option value="saved">★ Từ đã lưu</option></select>
@@ -157,9 +183,9 @@
     <select id="scene" aria-label="Đoạn hội thoại"></select>
   </div>
   <div class="card" id="personal" hidden>
-    <div class="controls"><label>MP3 / WAV <input type="file" accept=".mp3,.wav" id="recording"></label>
+    <div class="controls"><label>MP3 / WAV / MP4 <input type="file" accept=".mp3,.wav,.mp4" id="recording"></label>
     <label>SRT / VTT <input type="file" accept=".srt,.vtt" id="subtitles"></label></div>
-    <audio id="audio" preload="metadata" controls></audio>
+    <video id="audio" preload="metadata" playsinline controls></video>
     <p class="small" id="localStatus">Chọn cả hai tệp để chấm theo phụ đề, dòng đầu tiếng Anh. Tệp chỉ dùng trong phiên này.</p>
   </div>
   <div class="card soundCard">
@@ -178,7 +204,7 @@
       <button id="previous" aria-label="Câu trước">‹</button><span id="position"></span><button id="forward" aria-label="Câu sau">›</button>
       <select id="scope" aria-label="Phạm vi"><option value="line">Từng câu</option><option value="chunk">Từng cụm</option><option value="all">Cả đoạn</option></select>
       <button id="loop" aria-pressed="false">↻ Lặp</button><button id="cc" aria-pressed="false">CC Song ngữ</button></div>
-    <div id="subtitle" hidden></div>
+    <div class="controls" id="cueTools" hidden><button id="toggleVi" aria-pressed="true">Nghĩa Việt</button><button id="cueType">Gõ câu này</button><button id="cueShadow">Đọc theo</button></div><div id="cuePractice"></div><div id="subtitle" hidden></div>
     <p id="clue" role="status"></p>
   </div>
   <div class="card">
@@ -200,7 +226,7 @@
 <section id="race" hidden>
   <div id="sprintHeader" class="row" hidden><h1>English <em>60s</em></h1><button id="allRaces">Các thử thách</button></div>
   <div class="card" id="cup"><div class="row"><h2>Daily <em>Challenge</em></h2><span id="cupDate"></span></div>
-    <div class="controls" id="events"></div><div id="scores"></div>
+    <div id="masteryDays"></div><div class="controls" id="events"></div><div id="scores"></div>
     <div id="shareDay" hidden><input readonly id="dailyURL" aria-label="Link kết quả"><div class="controls"><button id="dayCopy">Chép kết quả</button><button id="dayPng">Ảnh PNG</button><button id="badge">Huy hiệu README</button></div></div>
     <p class="small">Cùng đề theo ngày · Điểm tự báo cáo · Thi lại để cải thiện thành tích</p></div>
   <div class="row"><h1>Đua <em>tốc độ</em></h1>
@@ -225,9 +251,10 @@
 <section id="cards" hidden>
   <div class="row"><h1>Flash<em>card</em></h1>
     <div class="controls"><select id="pack" aria-label="Chọn bộ thẻ"></select>
-      <select id="side" aria-label="Chiều học"><option value="audio">Nghe → Từ</option><option value="picture">Hình → Từ</option><option value="gap">Điền từ</option><option value="speak">Đọc thành tiếng</option><option value="en" selected>Anh → Việt</option><option value="vi">Việt → Anh</option></select>
+      <select id="side" aria-label="Chiều học"><option value="audio">Nghe → Từ</option><option value="picture">Hình → Từ</option><option value="gap">Điền từ</option><option value="spell">Chính tả</option><option value="family">Họ từ</option><option value="speak">Đọc thành tiếng</option><option value="en" selected>Anh → Việt</option><option value="vi">Việt → Anh</option></select>
     </div>
   </div>
+  <div id="vocabMeter"></div>
   <details id="memoryPlan" class="card"><summary id="memorySummary"></summary><div id="forecast"></div>
     <p class="small">Lịch ước tính dựa trên đánh giá từng thẻ. Từ hay quên sẽ quay lại sớm hơn.</p></details>
   <div class="row" id="counts"></div>
@@ -244,6 +271,7 @@
   <div class="controls" id="typingTools"><label><input type="checkbox" id="ghost" checked> Ghost</label><button id="place">Đo trình độ</button><button id="zen">Tập trung</button>
     <select id="face" aria-label="Phông chữ"><option value="mono">Mono</option><option value="sans">Sans</option><option value="serif">Serif</option></select>
     <label><input type="checkbox" id="clicks"> Âm phím</label></div>
+  <div id="heatTools" hidden><div class="controls"><button id="keyHeat" aria-pressed="false">Bản đồ lỗi</button><button id="targetKeys">Luyện phím yếu</button><button id="typeSaved">Gõ từ đã lưu</button><button id="practiceDue">Gõ từ đến hạn</button></div><div id="heatInfo" hidden></div></div>
   <div id="exercise" class="card">
     <div class="row metrics"><span id="step"></span><div><b id="speed">0</b> WPM &nbsp; <b id="accuracy">100%</b> &nbsp; <b id="time">0 s</b></div></div>
     <progress value="0" max="1" id="progress" aria-label="Tiến độ"></progress>
@@ -266,11 +294,16 @@
 </section>
 <section id="dict" hidden>
   <div class="row"><h1>Từ điển <em>Anh–Việt</em></h1><span id="total"></span></div>
-  <div class="controls"><input type="search" id="search" placeholder="Tìm trong 30.000 từ · keyboard, bàn phím…" aria-label="Tìm từ" autocomplete="off" spellcheck="false"><select id="topic" aria-label="Chủ đề"></select></div>
+  <div class="controls"><input type="search" id="search" placeholder="Tìm trong 50.000 từ · keyboard, bàn phím…" aria-label="Tìm từ" autocomplete="off" spellcheck="false"><select id="topic" aria-label="Chủ đề"></select></div>
   <div class="controls" id="essentials"><strong>NhipKey Essential</strong></div>
   <div class="controls" id="setProgress" hidden><span id="setCounts"></span><button id="studySet">Luyện gõ cả bộ</button><button id="reviewSet">Ôn bằng thẻ</button></div>
+  <div id="phrasesPanel">
+    <div class="controls" id="bankChoice"><button data-bank="words">Từ đơn</button><button data-bank="collocations">Cụm từ</button><button data-bank="verbs">Cụm động từ</button><button data-bank="idioms">Thành ngữ</button></div>
+    <div id="lemma" class="controls"></div>
+  </div>
   <div class="controls" id="recent"></div>
-  <div class="split"><div class="results"><div id="list" class="card" aria-label="Danh sách từ"></div>
+  <div id="phraseResults" class="card" hidden></div>
+  <div id="wordResults" class="split"><div class="results"><div id="list" class="card" aria-label="Danh sách từ"></div>
     <div class="row" id="pager" hidden><button id="prevPage" aria-label="Trang trước">←</button><span id="pageNo"></span><button id="nextPage" aria-label="Trang sau">→</button></div></div><article class="card" id="definition"></article></div>
   <details class="card"><summary>Từ đã lưu · Nhập, xuất và lịch sử tra từ</summary>
     <div class="controls"><label>Nhập CSV hoặc JSON <input type="file" id="importFile" accept=".json,.csv"></label><button id="csv">Xuất CSV</button><button id="json">Xuất JSON</button></div>
@@ -286,7 +319,7 @@
     <div class="row"><strong id="minutes"></strong><select id="goal" aria-label="Mục tiêu mỗi ngày"><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option></select></div>
     <progress id="goalBar" aria-label="Tiến độ hôm nay"></progress>
     <p id="notes"></p><strong id="badges"></strong><div id="plan" class="controls"></div>
-    <details><summary>Nhắc học khi đang mở Ultimate Dictionary</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
+    <details><summary>Nhắc học khi đang mở English Mastery</summary><div class="controls"><input type="time" aria-label="Giờ nhắc" id="reminder"><button id="disableReminder">Tắt nhắc</button></div></details>
   </div>
   <div id="calendar" class="card"></div>
   <div id="totals"></div>

@@ -62,7 +62,7 @@ function setupUltimate() {
 }
 function chooseEssential(size) {
   $("search").value="";
-  $("topic").value=essentialName(size);
+  currentBank="words";$("topic").value=essentialName(size);
   activeWord=index.get(vocabularySets.get($("topic").value)[0]);
   if(page==="dict") lookup(); else go("dict");
 }
@@ -224,6 +224,8 @@ function pronunciation(w) {
   for (const [accent,ipa] of [["GB",w[3]],["US",w[4]]]) {
     group.append(button("▶ "+(accent==="GB"?"UK":"US")+(ipa?" /"+ipa+"/":""),()=>say(w[0],"en-"+accent)));
   }
+  const estimate=masteryWords.get(w[0])?.[4];
+  if (estimate) group.append(element("small","IPA ước tính bằng eSpeak NG · "+["","UK","US","UK và US"][estimate],"small"));
   return group;
 }
 const referenceSites={
@@ -260,21 +262,22 @@ function quickLookup(value) {
       body.append(element("p","Hãy nhập một từ tiếng Anh."));
       return;
     }
-    const w=index.get(term);
+    const w=index.get(headword(term));
+    if (w && term!==w[0]) body.append(element("p","Từ gốc · "+w[0],"small"));
     if (w) {
       body.append(wordHead(w),pronunciation(w));
       if (w[5]) body.append(usage(w));
       const controls=element("div","","controls");
-      const saveWord=button(state.saved.includes(term)?"★ Đã lưu":"☆ Lưu từ",()=>{
-        if (!state.saved.includes(term)) {
-          state.saved.unshift(term);queue=[];save();
+      const saveWord=button(state.saved.includes(w[0])?"★ Đã lưu":"☆ Lưu từ",()=>{
+        if (!state.saved.includes(w[0])) {
+          state.saved.unshift(w[0]);queue=[];save();
           saveWord.textContent="★ Đã lưu";saveWord.disabled=true;
           if (page==="dict") lookup(activeWord);
         }
       });
-      saveWord.disabled=state.saved.includes(term);
+      saveWord.disabled=state.saved.includes(w[0]);
       controls.append(saveWord,button("Flashcard",()=>{dialog.close();openCard(w);}),
-        button("Mở từ điển",()=>{dialog.close();findWord(term);},"primary"));
+        button("Mở từ điển",()=>{dialog.close();findWord(w[0]);},"primary"));
       body.append(controls);
     } else body.append(element("p","Chưa có từ này trong từ điển ngoại tuyến."));
     body.append(referenceLinks(term));

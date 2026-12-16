@@ -3,6 +3,7 @@
 
 import SwiftUI
 import WebKit
+import PDFKit
 import AVFoundation
 import UniformTypeIdentifiers
 
@@ -18,7 +19,7 @@ import UniformTypeIdentifiers
             let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 780),
                                  styleMask: [.titled, .resizable, .closable, .miniaturizable],
                                  backing: .buffered, defer: false)
-            panel.title = "NhipKey · Ultimate Dictionary"
+            panel.title = "NhipKey · English Mastery"
             panel.contentMinSize = NSSize(width: 740, height: 600)
             panel.isRestorable = false
             panel.isReleasedWhenClosed = false
@@ -132,8 +133,8 @@ import UniformTypeIdentifiers
             guard frame.isMainFrame, webView.url?.standardizedFileURL == page.standardizedFileURL,
                   let window = webView.window, window.attachedSheet == nil else { completionHandler(nil); return }
             let panel = NSOpenPanel()
-            panel.allowedContentTypes = [.json, .commaSeparatedText, .mp3, .wav] +
-                ["srt", "vtt"].compactMap { UTType(filenameExtension: $0) }
+            panel.allowedContentTypes = [.json, .commaSeparatedText, .mp3, .wav, .mpeg4Movie, .plainText] +
+                ["srt", "vtt", "md"].compactMap { UTType(filenameExtension: $0) }
             panel.allowsMultipleSelection = false
             panel.canChooseDirectories = false
             panel.beginSheetModal(for: window) { result in
@@ -163,6 +164,29 @@ import UniformTypeIdentifiers
                   web.url?.standardizedFileURL == page.standardizedFileURL,
                   let body = message.body as? [String: String], let value = body["value"] else { return }
             switch body["action"] {
+            case "pdf":
+                guard let window = web.window, window.attachedSheet == nil else { return }
+                let panel = NSOpenPanel()
+                panel.allowedContentTypes = [.pdf]
+                panel.beginSheetModal(for: window) { [weak web] result in
+                    guard result == .OK, let url = panel.url else { return }
+                    Task {
+                        let text = await Task.detached(priority: .userInitiated) {
+                            guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                                  size <= 15_000_000, let pdf = PDFDocument(url: url), !pdf.isLocked else { return "" }
+                            var text = ""
+                            for i in 0..<min(pdf.pageCount, 50) {
+                                if let line = pdf.page(at: i)?.string {
+                                    text += String(line.prefix(50000)) + "\n"
+                                    if text.utf8.count >= 50000 { break }
+                                }
+                            }
+                            return String(text.prefix(50000))
+                        }.value
+                        web?.callAsyncJavaScript("receiveDocument(text)", arguments: ["text": text],
+                                                  in: nil, in: .page, completionHandler: nil)
+                    }
+                }
             case "reference":
                 let hosts = ["oxford": "https://www.oxfordlearnersdictionaries.com/definition/english/",
                              "cambridge": "https://dictionary.cambridge.org/dictionary/english/"]
@@ -185,7 +209,7 @@ import UniformTypeIdentifiers
                       value.utf8.count < 1_000_000, let data = Data(base64Encoded: value) else { return }
                 save(data, type: .mpeg4Audio, name: "NhipKey.m4a", window: window)
             case "progress":
-                guard value.utf8.count <= 3_145_728 else { return }
+                guard value.utf8.count <= 8_388_608 else { return }
                 UserDefaults.standard.set(value, forKey: Self.key)
                 injectProgress(into: controller)
             case "copy":
@@ -197,7 +221,7 @@ import UniformTypeIdentifiers
             case "export":
                 guard let window = web.window, window.attachedSheet == nil,
                       let format = body["format"], ["csv", "json"].contains(format),
-                      value.utf8.count <= 512_000 else { return }
+                      value.utf8.count <= 1_500_000 else { return }
                 save(Data(value.utf8), type: format == "csv" ? .commaSeparatedText : .json,
                      name: "NhipKey." + format, window: window)
             case "stop":
@@ -223,7 +247,7 @@ import UniformTypeIdentifiers
                 guard let window = web.window, window.attachedSheet == nil, value.utf8.count < 2_000_000,
                       let data = Data(base64Encoded: value), data.starts(with: [137,80,78,71,13,10,26,10]),
                       let image = NSBitmapImageRep(data: data), image.pixelsWide == 1200, image.pixelsHigh == 630 else { return }
-                save(data, type: .png, name: "NhipKey-Personal-Coach.png", window: window)
+                save(data, type: .png, name: "NhipKey-English-Mastery.png", window: window)
             default: break
             }
         }

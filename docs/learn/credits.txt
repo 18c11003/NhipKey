@@ -1,10 +1,25 @@
-NhipKey Ultimate Dictionary • 2026 • code GPL-3.0-only
+NhipKey English Mastery • 2026 • code GPL-3.0-only
 https://github.com/18c11003/NhipKey
 The original 300 entries, lessons and additional edits are by NhipKey contributors.
 
 The Essential sets are ranked locally from this vocabulary and NhipKey
 lessons. The links to Oxford and Cambridge are optional external lookups.
 The additional word relationships and stress cues are by NhipKey contributors.
+
+English Mastery • 0.20.0
+The FVDP selection described below also covers mastery-words.js, senses.js,
+examples.js, collocations.js, idioms.js and phrases.js. Additional wording,
+examples and topic sets by NhipKey contributors. No OALD content included.
+IPA supplements use the ipa-dict sources described below and estimates
+from eSpeak NG 1.52 (https://github.com/espeak-ng/espeak-ng).
+In mastery-words.js value[4] flags estimates (UK bit 1, US bit 2).
+Review scheduling implements the published FSRS-6 formulas locally.
+https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm#fsrs-6
+
+The web reader uses Mozilla PDF.js, pdfjs-dist 6.5.438, unmodified
+pdf.min.mjs and pdf.worker.min.mjs, Apache License 2.0.
+https://github.com/mozilla/pdf.js/releases/tag/v6.5.438
+See docs/vendor/pdfjs/LICENSE. Studio uses macOS PDFKit.
 
 Speak & Listen vocabulary • 2026-12-16
 Selected meanings and usage examples from the English-Vietnamese database
