@@ -155,6 +155,16 @@ struct RescueView: View {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.servicesProvider = self
+        // A replacement at the same path can leave the previous Services menu cached.
+        // Register only the installed copy, never a preview on a mounted disk image.
+        let defaults = UserDefaults.standard
+        if InputInstaller.inPlace,
+           let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+           defaults.string(forKey: "registeredServicesBuild") != build,
+           LSRegisterURL(Bundle.main.bundleURL as CFURL, true) == noErr {
+            NSUpdateDynamicServices()
+            defaults.set(build, forKey: "registeredServicesBuild")
+        }
     }
 
     @objc(lookupWord:userData:error:) func lookupWord(_ board: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
