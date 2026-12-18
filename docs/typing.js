@@ -5,7 +5,23 @@ const rows = "aáàảãạ ăắằẳẵặ âấầẩẫậ eéèẻẽẹ �
 const vowels = new Map(rows.map(row => [row[0], row]));
 const hats = {a:"â", e:"ê", o:"ô"}, horns = {a:"ă", o:"ơ", u:"ư"};
 const undo = {â:"a", ê:"e", ô:"o", ă:"a", ơ:"o", ư:"u"};
-const english = new Set(("a an ux os aws the this that these those was were for how why work world she he they are we what where would have with can you your from into his her our about must but will after before fix bug github commit branch git push pull merge request build tests test user users id app code post get put reset release review send message hello thank thanks please team meeting file files docs document key keys text login open check save copy paste pass fail start stop true false null class const let var func swift npm python java scripts next latest error status server client host api tools mac windows chrome google apple word go if else try new email address source update data foo bar baz task tasks job jobs to do done go good great best first last time now today free fast see help sign log in out on yes no not need want access process issues support book boot see function return write web site website design system format image video call home name my it all every use mode smart smarttyping bilingual english developer coffee too love software typing version features key keyboard online hello cool chatgpt slack sleep add changes please deploy release request response day week year news work project feature object option build read nice very am and web editor meet food book google").split(" "));
+const english = new Set(`
+  a an ux os aws the this that these those was were for how why work world she he they are we what
+  where would have with can you your from into his her our about must but will after before fix bug
+  github commit branch git push pull merge request build tests test user users id app code post get
+  put reset release review send message hello thank thanks please team meeting file files docs
+  document key keys text login open check save copy paste pass fail start stop true false null class
+  const let var func swift npm python java scripts next latest error status server client host api
+  tools mac windows chrome google apple word go if else try new email address source update data foo
+  baz task tasks job jobs to do done good great best first last time now today free fast see help sign
+  log in out on yes no not need want access process issues support book boot function return write web
+  site website design system format image video call home name my it all every use mode smart
+  smarttyping bilingual english developer coffee too love software typing version features keyboard
+  online cool chatgpt slack sleep add changes deploy response day week year news project feature
+  object option read nice very am and editor meet food i me mine being by at using won win wing
+  working wrong warm warn worst writing basic during person music ghost freeze delete express degree
+  sentence chess mess kiss past term turn trust resume cheese perform swim twist
+`.trim().split(/\s+/));
 const clusters = new Set("ai ao au ay âu ây eo êu ia iê iu iêu oa oă oe oi oo ôi ơi oai oao oay oeo ua uâ uê ui uô uơ uy ưa ưi ưu ươ uai uây uôi uya uyê uyu ươi ươu yê yêu uêu uay".split(" "));
 const onsets = new Set(" b c ch d đ g gh gi h k kh l m n ng ngh nh p ph q qu r s t th tr v x".split(" "));
 
@@ -42,12 +58,38 @@ function shape(key, letters, telex) {
   return 1;
 }
 
-function word(raw, {vni, smart, modern}, previous) {
+const usPrompts = new Set(`
+  about among ask between by call contact email find follow for from give help join let like meet
+  message of on pay save see send show support tell to visit watch with reach welcome remind teach
+  allow told gave showed sent asked called helped joined invited found paid
+`.trim().split(/\s+/));
+const ambiguous = new Set("as is or of has own".split(" "));
+const contextual = new Set(`
+  gas tax bar car bus far caps saw hours ours his pass boss loss air sir dear ass arm barn beer bee
+  boom boost born burn cast chair chef chest core cow dawn deer door dust hair law moon nose pair
+  queen rose tree mix rest six town seen theme seem roof poor sense refer lose
+`.trim().split(/\s+/));
+const borrowed = new Set(`
+  an app api bug build branch chat check code commit config data deploy design error feature fix
+  function git issue link log mail meeting merge message patch project pull push release report
+  request review server task team test testing tool update use version web website
+`.trim().split(/\s+/));
+const vietnamese = new Set("anh em ta nay mai cho khi xem xin nam hay vui sao ai trong ra mong tin toi ban dang lam hom hai xe".split(" "));
+const determiners = new Set("a an the my your our this save open export import".split(" "));
+
+function word(raw, {vni, smart, modern}, previous, language) {
   if (raw.length > 32 || !(vni ? /^[a-z][a-z0-9]*$/i : /^[a-z]+$/i).test(raw)) return raw;
   const lower = raw.toLowerCase(), telex = !vni;
-  const afterVietnamese = /[^\x00-\x7f]/.test(previous) || ["em","anh","tôi","cho","xin"].includes(previous);
-  if (smart && (english.has(lower) || (!afterVietnamese && ["as","is","or","of","has","us","own"].includes(lower)) || /[a-z][A-Z]./.test(raw) ||
-      (lower === "gif" && (english.has(previous) || raw === "GIF") && previous !== "là"))) return raw;
+  // A second s cancels the accent and leaves one literal s, as in the IME.
+  if (telex && lower === "uss") return raw[0] + raw[2];
+  if (smart && /[a-z][A-Z]./.test(raw)) return raw;
+  if (smart && telex && (english.has(lower) || borrowed.has(lower) ||
+      (language !== "vi" && ambiguous.has(lower)) ||
+      (language === "en" && contextual.has(lower)) ||
+      (lower === "bus" && (previous === "xe" || previous === "đi")) ||
+      (lower === "cos" && determiners.has(previous)) ||
+      (lower === "us" && (raw === "US" || usPrompts.has(previous))) ||
+      (lower === "gif" && (language === "en" || (raw === "GIF" && language !== "vi"))))) return raw;
   const letters = [], caps = [], positions = [];
   let tone = 0, horn = false;
   for (const original of raw) {
@@ -86,15 +128,29 @@ function word(raw, {vni, smart, modern}, previous) {
 }
 
 function compose(text, options) {
-  let previous = "", count = 0;
+  let previous = "", language = "", gap = 0, count = 0;
+  function reset() { previous = language = ""; gap = 0; }
   const result = text.replace(/[`][^`]*[`]?|\s+|[^\s`]+/gu, token => {
-    if (/\n|\r/.test(token)) previous = "";
-    if (token.startsWith("`") || /[@_/#=\\]|[a-z0-9]\.[a-z]{2}/i.test(token)) {
-      previous = ""; return token;
+    if (/\s/.test(token[0])) {
+      if (/[^ ]/.test(token)) reset();
+      return token;
     }
-    return token.replace(/[\p{L}\p{N}\p{M}]+/gu, raw => {
-      const output = word(raw,options,previous);
+    if (token.startsWith("`") || /[@_/#=\\]|[a-z0-9]\.[a-z]{2}/i.test(token)) {
+      reset(); return token;
+    }
+    return token.replace(/[\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}]+/gu, raw => {
+      if (!/^[\p{L}\p{N}]/u.test(raw)) { reset(); return raw; }
+      const output = word(raw, options, previous, language);
       previous = output.toLowerCase();
+      if (output !== raw || /[^\x00-\x7f]/.test(output) || vietnamese.has(previous)) {
+        language = "vi"; gap = 0;
+      } else if (language === "vi" && borrowed.has(previous) && gap < 2) {
+        gap++;
+      } else if (english.has(previous) || borrowed.has(previous) || ambiguous.has(previous) ||
+                 determiners.has(previous) || usPrompts.has(previous) ||
+                 (language === "en" && contextual.has(previous))) {
+        language = "en"; gap = 0;
+      } else if (++gap > 2) language = "";
       if (output !== raw) count++;
       return output;
     });

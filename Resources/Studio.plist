@@ -6,8 +6,8 @@
     <key>CFBundleName</key><string>NhipKey Studio</string>
     <key>CFBundleExecutable</key><string>NhipKeyStudio</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>22</string>
-    <key>CFBundleShortVersionString</key><string>0.20.0</string>
+    <key>CFBundleVersion</key><string>23</string>
+    <key>CFBundleShortVersionString</key><string>0.21.0</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>CFBundleIconFile</key><string>NhipKey.icns</string>
     <key>NSMicrophoneUsageDescription</key><string>Dùng micrô khi bạn chọn ghi âm hoặc thử mic trong English Mastery.</string>

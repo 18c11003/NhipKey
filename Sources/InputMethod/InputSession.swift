@@ -229,6 +229,12 @@ final class InputSession {
                 }
                 return false
             }
+            // Only a second physical press should escape a Telex tone.
+            // Auto-repeat would otherwise add a hidden key restored at @.
+            if event.isARepeat, composer.layout == .telex, prefix.tone != 0,
+               raw.last == key, composer.layout.tones.contains(key.lowercased()) {
+                return true
+            }
             if raw.utf8.count == Composer.limit {
                 finish(raw, in: client)
                 longToken = true

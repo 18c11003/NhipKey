@@ -36,7 +36,40 @@ enum Lexicon {
     static func words(_ text: String) -> Set<String> {
         Set(text.lowercased().split { $0.isWhitespace || $0 == "," }.map(String.init))
     }
-    static let english = words("""
+
+    // Build once. Each key and each word boundary needs only one lookup,
+    // even where a word is both a code token and an English cue.
+    struct Hints: OptionSet {
+        let rawValue: UInt16
+        static let english = Hints(rawValue: 1 << 0)
+        static let code = Hints(rawValue: 1 << 1)
+        static let ambiguous = Hints(rawValue: 1 << 2)
+        static let contextual = Hints(rawValue: 1 << 3)
+        static let determiner = Hints(rawValue: 1 << 4)
+        static let usPrompt = Hints(rawValue: 1 << 5)
+        static let vietnamese = Hints(rawValue: 1 << 6)
+        static let borrowed = Hints(rawValue: 1 << 7)
+        static let preview = Hints(rawValue: 1 << 8)
+        static let busPrompt = Hints(rawValue: 1 << 9)
+    }
+
+    private static let entries: [String: Hints] = {
+        var entries = [String: Hints]()
+        func add(_ hints: Hints, _ text: String) {
+            for word in words(text) {
+                entries[word, default: []].formUnion(hints)
+                // English prefixes are hints only for marked text. On commit,
+                // "ser" can still become "sẻ" even though "server" starts with it.
+                if !hints.isDisjoint(with: [.english, .contextual]) {
+                    var prefix = word
+                    while prefix.count > 1 {
+                        prefix.removeLast()
+                        entries[prefix, default: []].insert(.preview)
+                    }
+                }
+            }
+        }
+        add(.english, """
         the this that these those then when where why how what which who was were will would could
         should can have had do does did but and with without from your you our their his her its
         they there here about after before between all any been some more most much only very
@@ -71,23 +104,12 @@ enum Lexicon {
         latest stable crash freezes troubleshooting soft hard branches
         offline monday friday schedule invite invoice template example performance
         readme export import request response service system project development database
+        i me my mine he she we it am are be being to in by at a an must using
+        won win wing world web working wrong warm warn worst writing
+        basic during person music ghost freeze delete express degree sentence
+        chess mess kiss past term turn trust resume cheese perform swim twist
         """)
-    // Ambiguous Telex sequences. Prefer the Vietnamese reading after Vietnamese prose.
-    static let ambiguous = words("as is of or has us own")
-    // These can also be Vietnamese keystrokes (có, hà, gì). Only
-    // protect the English reading after a matching phrase or English clause.
-    static let contextual = words("gif gas tax bar car bus far caps saw has hours ours his pass boss loss air sir dear ass")
-    static let determiners = words("a an the my your our this save open export import")
-    static let vietnamesePrompts = words("là làm có ăn gì cái biết nói muốn hỏi")
-    static let vietnamese = words("""
-        tôi mình bạn anh chị em chúng ta các người này ấy đó hôm nay ngày mai giờ đang đã sẽ
-        là và ở có cho của với nhé ạ rồi không được đến từ vào ra để một hai những cái trong
-        trên dưới nếu khi thì về làm xem viết chữ gõ thử lỗi giúp cần muốn phải đúng sửa thêm
-        chào xin chúc cảm ơn buổi sáng chiều tối đường phố tiếng việt nam gì nhé ăn gửi
-        bên đâu thế sao chắc hỏi đang đợi học nghỉ ai luôn vừa khi nào cũng thấy biết chuyện
-        máy tính bàn phím ứng dụng mã nguồn mở đây rất tốt quá đẹp yêu hay còn vui lòng
-        """)
-    static let code = words("""
+        add(.code, """
         bar foo baz git npm npx pnpm yarn brew pip swiftc xcodebuild cd ls cat echo bash zsh sudo make curl
         ssh node python kubectl gradle mvn grep tail less diff stash fetch rebase log origin
         switch checkout add tag show rm mv cp zip tar mkdir chmod ps touch kill head pwd env
@@ -100,6 +122,33 @@ enum Lexicon {
         db dao row src dist bin dev tmp users root lib opt etc usr prod staging ref hash token
         header body params proxy cache auth session count size width height index offset limit
         """)
+        // Prefer Vietnamese for these keys in Vietnamese prose, including "cảm ơn".
+        add(.ambiguous, "as is of or has own")
+        add(.contextual, """
+        gas tax bar car bus far caps saw hours ours his pass boss loss air sir dear ass
+        arm barn beer bee boom boost born burn cast chair chef chest core cow dawn deer door
+        dust hair law moon nose pair queen rose tree mix rest six town seen theme seem roof poor sense refer lose
+        """)
+        add(.determiner, "a an the my your our this save open export import")
+        add(.usPrompt, """
+        about among ask between by call contact email find follow for from give help join let like
+        meet message of on pay save see send show support tell to visit watch with reach welcome
+        remind teach allow told gave showed sent asked called helped joined invited found paid
+        """)
+        add(.vietnamese, "anh em ta nay mai cho khi xem xin nam hay vui sao ai trong ra mong tin toi ban dang lam hom hai")
+        add([.vietnamese, .busPrompt], "xe đi")
+        add(.borrowed, "an") // Also unaccented Vietnamese in "hôm nay an gif".
+        // Short technical insertions should not turn "bạn đang fix bug gì"
+        // into an English clause. Explicit cues like "the" still switch immediately.
+        add([.borrowed, .english], """
+        app api bug build branch chat check code commit config data deploy design error feature
+        fix function git issue link log mail meeting merge message patch project pull push release
+        report request review server task team test testing tool update use version web website
+        """)
+        return entries
+    }()
+
+    static func hints(for lower: String) -> Hints { entries[lower] ?? [] }
 }
 
 /// State between words is limited to context flags. Both Studio and the IMK session
@@ -107,29 +156,28 @@ enum Lexicon {
 struct WritingContext {
     private enum Language { case unknown, english, vietnamese }
     private var previous = Language.unknown
-    // Carry language across up to two unknown words (e.g. proper names).
+    // Carry language across up to two unknown words or technical insertions.
     // Retain grammatical hints only, never the input text.
     private var gap = 0
-    private var expectsEnglish = false
-    private var expectsVietnamese = false
+    private var prompt: Lexicon.Hints = []
     private(set) var literal = false
 
-    func preserve(_ raw: String, composer: Composer, before boundary: Character? = nil) -> Bool {
+    func preserve(_ raw: String, lower: String, composer: Composer, final: Bool, before boundary: Character?) -> Bool {
         guard composer.mode != .vietnamese else { return false }
         if literal { return true }
-        let lower = raw.lowercased()
-        if composer.exceptions.contains(lower) { return true }
+        if !composer.exceptions.isEmpty && composer.exceptions.contains(lower) { return true }
         if let boundary, "@_/\\".contains(boundary) { return true }
         if composer.mode == .developer {
             if let boundary, "([=+$".contains(boundary) || boundary.isNumber { return true }
         }
-        if composer.preferred.contains(lower) { return false }
+        if !composer.preferred.isEmpty && composer.preferred.contains(lower) { return false }
+        let hints = Lexicon.hints(for: lower)
         if composer.mode == .developer {
-            if Lexicon.code.contains(lower) { return true }
+            if hints.contains(.code) { return true }
             if ["US", "FAQ", "VS"].contains(raw) { return true }
         }
         // A capital after a lowercase letter is a stronger signal than initial capitals.
-        if let capital = raw.utf8.drop(while: { !(97...122).contains($0) }).firstIndex(where: { (65...90).contains($0) }) {
+        if raw != lower, let capital = raw.utf8.drop(while: { !(97...122).contains($0) }).firstIndex(where: { (65...90).contains($0) }) {
             // Shift may still be down on the last Telex tone key. Interior
             // capitals (getUserID, fooBar) remain a signal for identifiers.
             let trailingTone = composer.layout == .telex && raw.utf8.index(after: capital) == raw.utf8.endIndex
@@ -137,13 +185,13 @@ struct WritingContext {
             if !trailingTone || composer.mode == .developer { return true }
         }
         guard composer.layout == .telex else { return false }
-        if expectsVietnamese && lower == "gif" { return false }
-        if expectsEnglish && (lower == "cos" || Lexicon.contextual.contains(lower) || Lexicon.ambiguous.contains(lower)) { return true }
-        if previous == .english && Lexicon.contextual.contains(lower) { return true }
-        if Lexicon.english.contains(lower) { return true }
-        if Lexicon.ambiguous.contains(lower) { return previous != .vietnamese }
+        if lower == "us" { return prompt.contains(.usPrompt) || raw == "US" || (!final && previous == .english) }
         if lower == "gif" { return previous == .english || (raw == "GIF" && previous != .vietnamese) }
-        return false
+        if lower == "cos" { return prompt.contains(.determiner) }
+        if lower == "bus" && prompt.contains(.busPrompt) { return true }
+        if hints.contains(.english) { return true }
+        if hints.contains(.ambiguous) { return previous != .vietnamese }
+        return previous == .english && (hints.contains(.contextual) || (!final && hints.contains(.preview)))
     }
 
     mutating func end(_ raw: String, rendered: String, before boundary: Character?, mode: TypingMode) {
@@ -152,14 +200,14 @@ struct WritingContext {
         if boundary == " " {
             if literal { self = Self(); previous = .english }
             else if !raw.isEmpty {
-                let lower = raw.lowercased()
-                expectsEnglish = Lexicon.determiners.contains(lower)
-                expectsVietnamese = Lexicon.vietnamesePrompts.contains(rendered.lowercased())
-                if rendered != raw || Lexicon.vietnamese.contains(lower) {
+                prompt = Lexicon.hints(for: rendered.lowercased())
+                if rendered != raw || prompt.contains(.vietnamese) {
                     previous = .vietnamese
                     gap = 0
-                } else if expectsEnglish || Lexicon.english.contains(lower) || Lexicon.code.contains(lower) ||
-                            Lexicon.ambiguous.contains(lower) {
+                } else if previous == .vietnamese && prompt.contains(.borrowed) && gap < 2 {
+                    gap += 1
+                } else if !prompt.isDisjoint(with: [.determiner, .english, .code, .ambiguous, .usPrompt]) ||
+                            (previous == .english && prompt.contains(.contextual)) {
                     previous = .english
                     gap = 0
                 } else if gap < 2 {

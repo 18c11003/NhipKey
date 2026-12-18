@@ -106,13 +106,15 @@ struct Composer {
     func render(_ state: Prefix, raw: String, final: Bool, context: WritingContext = .init(),
                 before boundary: Character? = nil) -> String {
         guard state.modified else { return raw }
-        if context.preserve(raw, composer: self, before: boundary) { return raw }
+        let lower = mode == .vietnamese ? raw : raw.lowercased()
+        if context.preserve(raw, lower: lower, composer: self, final: final, before: boundary) { return raw }
+        let forced = mode != .vietnamese && !preferred.isEmpty && preferred.contains(lower)
         var letters = state.letters
         let tone = state.tone
         // A stray Telex w in "giúp" produces the invalid rhyme "ứp".
         // Limit this repair to the closed gi- syllable in bilingual modes.
-        if final, layout == .telex, mode != .vietnamese, tone == 1,
-           letters == ["g", "i", "ư", "p"], !preferred.contains(raw.lowercased()) {
+        if layout == .telex, mode != .vietnamese, tone == 1,
+           letters == ["g", "i", "ư", "p"], !forced {
             letters[2] = "u"
         }
         // Both "uow" and "uwo" occur in everyday Telex.
@@ -123,14 +125,26 @@ struct Composer {
             letters[letters.count - 2] = "u"
         }
         let indices = nucleus(letters, state.vowels)
-        if final && restore && (mode == .vietnamese || preferred.isEmpty || !preferred.contains(raw.lowercased())) {
-            // Repeated tone keys escape the modifier in "ass". Preserve words
-            // such as "class" or "access" when the prefix is not a syllable.
-            if state.literal, let last = letters.last, let escapedTone = Self.telexTones[last], layout == .telex {
-                let stem = Array(letters.dropLast())
-                if !plausible(stem, nucleus(stem, state.vowels), escapedTone) { return raw }
-            } else if !state.literal && !plausible(letters, indices, tone) { return raw }
-            if layout == .telex && ["test", "user", "use"].contains(raw.lowercased()) { return raw }
+        if restore && !forced {
+            if state.literal && layout == .telex && (final || mode != .vietnamese) {
+                // Validate the stem before accepting a repeated key ("ass", "baaa").
+                // A late shape key in "banana" must not silently swallow a vowel.
+                let escapedTone = letters.last.flatMap { Self.telexTones[$0] }
+                if escapedTone != nil || (mode != .vietnamese && lower != "ddd") {
+                    let stem = Array(letters.dropLast())
+                    let vowels = state.vowels.filter { $0 < stem.count }
+                    if !plausible(stem, nucleus(stem, vowels), escapedTone ?? tone) { return raw }
+                }
+            } else if final {
+                if !state.literal && !plausible(letters, indices, tone) { return raw }
+                if mode == .vietnamese, layout == .telex, ["test", "user", "use"].contains(raw.lowercased()) { return raw }
+            } else if layout == .telex, let first = indices.first, let last = indices.last {
+                // Separate vowel groups or impossible consonants cannot be fixed
+                // by a late tone. Allow unfinished nuclei and stops (e.g. tiep + es).
+                if last - first + 1 != indices.count { return raw }
+                if mode != .vietnamese &&
+                    (!validOnset(letters, first) || !validEnding(letters, last, tone: nil)) { return raw }
+            }
         }
         if tone > 0, let target = toneIndex(letters, indices) {
             letters[target] = Self.vowels[letters[target]]![tone]
@@ -233,10 +247,43 @@ struct Composer {
         return false
     }
 
-    private static let onsets: Set<String> = [
-        "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n",
-        "ng", "ngh", "nh", "p", "ph", "q", "qu", "r", "s", "t", "th", "tr", "v", "x"
-    ]
+    // Check consonants without constructing strings for each key.
+    private func validOnset(_ letters: [Character], _ length: Int) -> Bool {
+        switch length {
+        case 0: return true
+        case 1:
+            switch letters[0] {
+            case "b", "c", "d", "đ", "g", "h", "k", "l", "m", "n", "p", "q", "r", "s", "t", "v", "x": return true
+            default: return false
+            }
+        case 2:
+            switch (letters[0], letters[1]) {
+            case ("c","h"), ("g","h"), ("g","i"), ("k","h"), ("n","g"),
+                 ("n","h"), ("p","h"), ("q","u"), ("t","h"), ("t","r"): return true
+            default: return false
+            }
+        case 3: return letters[0] == "n" && letters[1] == "g" && letters[2] == "h"
+        default: return false
+        }
+    }
+
+    private func validEnding(_ letters: [Character], _ lastVowel: Int, tone: Int?) -> Bool {
+        let start = lastVowel + 1
+        switch letters.count - start {
+        case 0: return true
+        case 1:
+            switch letters[start] {
+            case "m", "n": return true
+            case "c", "p", "t": return tone == nil || tone == 1 || tone == 5
+            default: return false
+            }
+        case 2:
+            if letters[start] == "n" { return letters[start+1] == "g" || letters[start+1] == "h" }
+            return letters[start] == "c" && letters[start+1] == "h" && (tone == nil || tone == 1 || tone == 5)
+        default: return false
+        }
+    }
+
     private static let clusters: Set<String> = [
         "ai","ao","au","ay","âu","ây","eo","êu","ia","iê","iu","iêu","oa","oă","oe","oi","oo",
         "ôi","ơi","oai","oao","oay","oeo","ua","uâ","uê","ui","uô","uơ","uy","ưa","ưi","ưu",
@@ -246,13 +293,9 @@ struct Composer {
     // This is a conservative syllable filter, not a dictionary.
     private func plausible(_ letters: [Character], _ positions: ArraySlice<Int>, _ tone: Int) -> Bool {
         guard let first = positions.first, let last = positions.last else { return letters == ["đ"] }
-        guard last - first + 1 == positions.count,
-              Self.onsets.contains(String(letters[..<first])),
-              positions.count == 1 || Self.clusters.contains(String(letters[first...last]))
-        else { return false }
-        let end = String(letters[(last+1)...])
-        if ["c", "ch", "p", "t"].contains(end) { return tone == 1 || tone == 5 }
-        return ["", "m", "n", "ng", "nh"].contains(end)
+        return last - first + 1 == positions.count && validOnset(letters, first) &&
+            validEnding(letters, last, tone: tone) &&
+            (positions.count == 1 || Self.clusters.contains(String(letters[first...last])))
     }
 
     func text(_ input: String) -> String {

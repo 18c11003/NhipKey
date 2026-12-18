@@ -150,7 +150,7 @@ Gõ `tieengs` rồi Space ở VI · Telex. Khi thấy “tiếng ”, nhấn **�
 
 ### Song ngữ, chỉ báo và dấu thanh
 
-- **Smart English 2.0** hoạt động trong Smart Bilingual và Developer Mode. Tín hiệu ngôn ngữ có thể đi qua tối đa hai từ chưa biết. Thử `this NhipKey beta is great` và `app laf gif`. Dùng từ điển cá nhân để ưu tiên cách gõ của bạn. Đây là các quy tắc cục bộ, có thể đoán sai.
+- **Smart English 2.0** hoạt động trong Smart Bilingual và Developer Mode. Khi gõ Telex, NhipKey giữ ngữ cảnh qua tối đa hai tên riêng, từ chưa biết hoặc thuật ngữ xen giữa câu. Ví dụ, `banj ddang fix bug gif` thành **bạn đang fix bug gì**, còn `please save the gif` giữ nguyên. Trong câu tiếng Anh, bộ gõ có thể tạm giữ nguyên `ser` trong lúc bạn gõ `server`. Nếu dừng ở `ser` và nhấn Space, bạn vẫn nhận được **sẻ**. Nếu bộ gõ đoán sai, nhấn Esc trước khi kết thúc từ để giữ phím gốc hoặc dùng từ điển cá nhân.
 - **Hiện VI/EN khi đổi ngôn ngữ** hiển thị trong 0,65 giây cạnh dấu nháy hoặc gần chuột khi không lấy được vị trí. Có thể tắt riêng.
 - **Vị trí dấu thanh** cho phép chọn độc lập hòa/hoà, khỏe/khoẻ, thủy/thuỷ. Chọn **Chung** để dùng thiết lập “Đặt dấu kiểu mới” hiện có. Áp dụng cho Telex và VNI khi cụm nguyên âm đứng cuối âm tiết. Các từ như “hoàng”, “quá” vẫn theo quy tắc âm tiết.
 
