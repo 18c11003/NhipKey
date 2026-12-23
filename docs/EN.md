@@ -4,6 +4,10 @@
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
+## Integrate or contribute
+
+Use [NhipKeyCore and the Web SDK](SDK.md) for offline Telex and VNI input. SDK 0.21.1 is based on the 0.21.0 app. [Find a first contribution](../CONTRIBUTING.md) or [report an SDK issue](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml).
+
 ## Bilingual typing · 0.21.0 preview
 
 With Telex in Smart Bilingual or Developer Mode, `banj ddang fix bug gif` becomes **bạn đang fix bug gì**. English phrases like `please save the gif` and `we saw his car` stay intact. Local context helps reduce temporary accent changes while you type. [Smart Typing](#smart-typing)

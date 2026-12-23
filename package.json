@@ -1,0 +1,14 @@
+{
+  "name": "nhipkey",
+  "version": "0.21.1",
+  "description": "Offline Vietnamese Telex and VNI composition for JavaScript with English context hints",
+  "license": "GPL-3.0-only",
+  "repository": { "type": "git", "url": "git+https://github.com/18c11003/NhipKey.git" },
+  "homepage": "https://18c11003.github.io/NhipKey/",
+  "bugs": "https://github.com/18c11003/NhipKey/issues",
+  "keywords": ["vietnamese", "telex", "vni", "input-method"],
+  "main": "./docs/typing.js",
+  "types": "./docs/typing.d.ts",
+  "files": ["docs/typing.js", "docs/typing.d.ts", "docs/SDK.md", "LICENSE"],
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" }
+}

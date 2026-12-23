@@ -1,6 +1,9 @@
 // Copyright (C) 2026 18c11003 and NhipKey contributors
 // SPDX-License-Identifier: GPL-3.0-only
-// Browser preview of Composer.swift. No DOM, network, storage or clipboard access.
+// Shared by the Playground, the browser script and the npm package.
+(function () {
+"use strict";
+
 const rows = "aáàảãạ ăắằẳẵặ âấầẩẫậ eéèẻẽẹ êếềểễệ iíìỉĩị oóòỏõọ ôốồổỗộ ơớờởỡợ uúùủũụ ưứừửữự yýỳỷỹỵ".split(" ");
 const vowels = new Map(rows.map(row => [row[0], row]));
 const hats = {a:"â", e:"ê", o:"ô"}, horns = {a:"ă", o:"ơ", u:"ư"};
@@ -127,7 +130,9 @@ function word(raw, {vni, smart, modern}, previous, language) {
   return letters.map((letter,i) => caps[i] ? letter.toUpperCase() : letter).join("");
 }
 
-function compose(text, options) {
+function compose(text, {vni = false, smart = true, modern = false} = {}) {
+  if (typeof text !== "string") throw new TypeError("Expected a string of keystrokes");
+  const options = {vni, smart, modern};
   let previous = "", language = "", gap = 0, count = 0;
   function reset() { previous = language = ""; gap = 0; }
   const result = text.replace(/[`][^`]*[`]?|\s+|[^\s`]+/gu, token => {
@@ -157,4 +162,24 @@ function compose(text, options) {
   });
   return {result,count};
 }
-if (typeof module !== "undefined") module.exports = compose;
+// Leave the source, caret and browser undo stack alone. Never render user text as HTML.
+function bindPreview(input, output, options) {
+  if (input === output || output.contains(input) || input.type === "password") {
+    throw new TypeError("Use a separate preview and a non-password input");
+  }
+  function update() {
+    output.textContent = compose(input.value, options).result;
+  }
+  update();
+  input.addEventListener("input", update);
+  return () => input.removeEventListener("input", update);
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = compose;
+  module.exports.compose = compose;
+  module.exports.bindPreview = bindPreview;
+} else {
+  globalThis.NhipKey = Object.assign(compose, {compose, bindPreview});
+}
+})();

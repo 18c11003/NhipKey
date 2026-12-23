@@ -8,6 +8,12 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
 
+## Dùng NhipKey trong ứng dụng của bạn
+
+[**Swift Package và Web SDK**](docs/SDK.md) · [**Bắt đầu đóng góp**](CONTRIBUTING.md) · [Báo lỗi SDK](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml)
+
+Dùng `NhipKey().compose("chaof banj")` trong Swift hoặc `compose("chaof banj").result` trong JavaScript để nhận **chào bạn** ngay trên máy. Bản SDK 0.21.1 dùng engine của ứng dụng 0.21.0. Bạn có thể [cài gói npm từ GitHub](https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz) hoặc dùng trực tiếp tệp [typing.js](docs/typing.js).
+
 ## Gõ song ngữ · 0.21.0
 
 Trong **Smart Bilingual** hoặc **Developer Mode**, thử gõ Telex `banj ddang fix bug gif` để viết **bạn đang fix bug gì**. Với `please save the gif` hay `we saw his car`, NhipKey giữ nguyên tiếng Anh. Bộ gõ dùng ngữ cảnh ngay trên máy để hạn chế đổi dấu tạm thời khi bạn đang gõ. [Cách xử lý khi đoán sai](docs/GUIDE.md#chọn-chế-độ-gõ)

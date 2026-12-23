@@ -1,0 +1,34 @@
+name: SDK integration / Tích hợp SDK
+description: Report a reproducible Swift or JavaScript integration problem.
+title: "[SDK] "
+body:
+  - type: dropdown
+    id: sdk
+    attributes:
+      label: SDK
+      options:
+        - NhipKeyCore (Swift)
+        - Web SDK (JavaScript or TypeScript)
+        - Both engines
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: SDK version, OS, Swift or browser or Node version
+      placeholder: NhipKeyCore 0.21.1, macOS 15, Swift 6
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example / Ví dụ tái hiện
+      description: Include raw keys, options and steps. Use invented text only. Omit secrets and private data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results / Kết quả mong muốn và thực tế
+    validations:
+      required: true
