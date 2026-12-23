@@ -26,6 +26,10 @@ struct Composer {
     var mode: TypingMode = .vietnamese
     var exceptions = Set<String>()
     var preferred = Set<String>()
+    var toneSpelling = false
+    var standaloneEnglish = false
+    var englishPhrases = true
+    var readsEnglishPhrases: Bool { englishPhrases && layout == .telex && mode == .smart }
     static let limit = 32
 
     private func isShapeKey(_ key: Character) -> Bool {
@@ -105,7 +109,12 @@ struct Composer {
 
     func render(_ state: Prefix, raw: String, final: Bool, context: WritingContext = .init(),
                 before boundary: Character? = nil) -> String {
-        guard state.modified else { return raw }
+        if !state.modified {
+            guard toneSpelling, final, mode != .developer, !context.spellingHints.isEmpty,
+                  let boundary, " .,!?;:".contains(boundary),
+                  !exceptions.contains(raw.lowercased()), !preferred.contains(raw.lowercased()) else { return raw }
+            return ToneSpelling.corrected(raw, hints: context.spellingHints)
+        }
         let lower = mode == .vietnamese ? raw : raw.lowercased()
         if context.preserve(raw, lower: lower, composer: self, final: final, before: boundary) { return raw }
         let forced = mode != .vietnamese && !preferred.isEmpty && preferred.contains(lower)
@@ -126,6 +135,12 @@ struct Composer {
         }
         let indices = nucleus(letters, state.vowels)
         if restore && !forced {
+            // Apply this stricter check only to known English spellings. The
+            // permissive parser must still accept unfinished Vietnamese and
+            // late Telex keys. A valid syllable (car → cả) wins in VI.
+            if mode != .vietnamese, layout == .telex,
+               incompatibleRhyme(letters, indices, literal: state.literal),
+               EnglishWords.contains(lower) { return raw }
             if state.literal && layout == .telex && (final || mode != .vietnamese) {
                 // Validate the stem before accepting a repeated key ("ass", "baaa").
                 // A late shape key in "banana" must not silently swallow a vowel.
@@ -155,7 +170,13 @@ struct Composer {
             capitals &= capitals - 1
             letters[i] = Character(letters[i].uppercased())
         }
-        return String(letters)
+        let value = String(letters)
+        // A new letter can still change the syllable. Correct only at a word
+        // boundary, never on a focus change or inside a code identifier.
+        guard toneSpelling, final, mode != .developer, tone == 3 || tone == 4 || !context.spellingHints.isEmpty,
+              let boundary, " .,!?;:".contains(boundary), !state.literal,
+              !preferred.contains(raw.lowercased()), !exceptions.contains(raw.lowercased()) else { return value }
+        return ToneSpelling.corrected(value, hints: context.spellingHints)
     }
 
     private static let thuo = Array("thươ")
@@ -290,6 +311,28 @@ struct Composer {
         "ươ","uai","uây","uôi","uya","uyê","uyu","ươi","ươu","yê","yêu","uêu","uay"
     ]
 
+    // Some vowel groups are complete rhymes: adding a second ending
+    // produces forms like "aón" (arson) or "baín" (basin).
+    private func incompatibleRhyme(_ letters: [Character], _ positions: ArraySlice<Int>, literal: Bool) -> Bool {
+        guard let first = positions.first, let last = positions.last else { return false }
+        if literal {
+            // Keep doubled final keys in English words (buff, truss).
+            // Retain the usual short Telex escapes, including ass and uss.
+            return letters.count >= 3 && !validEnding(letters, last, tone: nil)
+        }
+        if last == letters.count - 1 {
+            return letters[last] == "ă" || letters[last] == "â"
+        }
+        guard last > first else { return false }
+        switch letters[last] {
+        case "i", "y": return letters[last - 1] != "u" || letters[last] != "y"
+        case "o": return letters[last - 1] != "o"
+        case "u": return true
+        case "a": return letters[last - 1] != "o"
+        default: return false
+        }
+    }
+
     // This is a conservative syllable filter, not a dictionary.
     private func plausible(_ letters: [Character], _ positions: ArraySlice<Int>, _ tone: Int) -> Bool {
         guard let first = positions.first, let last = positions.last else { return letters == ["đ"] }
@@ -302,11 +345,32 @@ struct Composer {
         var result = ""
         var pending = ""
         var context = WritingContext()
+        var previous: String?
+        var opening: EnglishOpening?
         func flush(before boundary: Character?) {
+            if let candidate = opening, let next = candidate.confirmation(pending, before: boundary, composer: self) {
+                result.removeLast(candidate.rendered.count + 1)
+                result += candidate.raw + " " + next
+                context.acceptEnglish(next, before: boundary, embedded: candidate.embedded)
+                opening = nil
+                previous = nil
+                pending = ""
+                return
+            }
             let value = pending.isEmpty || pending.utf8.count > Self.limit ? pending :
-                render(parse(pending), raw: pending, final: true, context: context, before: boundary)
+                render(parse(pending), raw: pending, final: true, context: context, before: boundary ?? " ")
+            let eligible = toneSpelling && mode != .developer && !pending.isEmpty &&
+                !preferred.contains(pending.lowercased()) && !exceptions.contains(pending.lowercased())
+            if eligible, let previous, " .,!?;:".contains(boundary ?? " "),
+               let first = ToneSpelling.first(previous, before: value) {
+                result.removeLast(previous.count + 1)
+                result += first + " "
+            }
+            previous = eligible && boundary == " " && ToneSpelling.canStartPair(value) ? value : nil
+            opening = boundary == " " ? EnglishOpening(pending, rendered: value, in: context, composer: self) : nil
             result += value
-            context.end(pending, rendered: value, before: boundary, mode: mode)
+            context.end(pending, rendered: value, before: boundary, mode: mode, spelling: toneSpelling,
+                        englishPhrases: readsEnglishPhrases)
             pending = ""
         }
         for c in input {

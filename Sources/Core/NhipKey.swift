@@ -17,6 +17,9 @@ public struct NhipKey {
         case .vietnamese: engine.mode = .vietnamese
         case .developer: engine.mode = .developer
         }
+        // The streaming SDK cannot replace an earlier committed token.
+        // Keep its results consistent with compose(_:) for the same keys.
+        engine.englishPhrases = false
         engine.exceptions = Set(literalWords.map { $0.lowercased() })
         engine.preferred = Set(vietnameseWords.map { $0.lowercased() })
         composer = engine

@@ -15,7 +15,10 @@ extension StudioModel {
 
     var previewComposer: Composer {
         Composer(layout: layout, modern: modern, toneOverrides: keyboard.dictionary(forKey: "toneOverrides") as? [String: Bool] ?? [:], restore: restore, mode: mode,
-                 exceptions: Lexicon.words(savedLiteral), preferred: Lexicon.words(savedVietnamese))
+                 exceptions: Lexicon.words(savedLiteral), preferred: Lexicon.words(savedVietnamese),
+                 toneSpelling: mode != .developer && !keyboard.bool(forKey: KeyboardOptions.disableToneSpelling),
+                 standaloneEnglish: keyboard.bool(forKey: KeyboardOptions.standaloneEnglish),
+                 englishPhrases: !keyboard.bool(forKey: KeyboardOptions.disableEnglishPhrases))
     }
 
     func saveRules() {

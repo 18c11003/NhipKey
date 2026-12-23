@@ -9,6 +9,13 @@ enum KeyboardOptions {
     static let changed = Notification.Name(studioID + ".settingsChanged")
     static let shortcut = "switchShortcut"
     static let macros = "textMacros"
+    static let disableToneSpelling = "disableToneSpelling"
+    static let disableLiteralShortcut = "disableLiteralShortcut"
+    static let disableEnglishPhrases = "disableEnglishPhrases"
+    static let standaloneEnglish = "standaloneEnglish"
+    static let disableInline = "disableInline"
+    static let inlineApps = "inlineApps"
+    static let systemComposition = "systemComposition"
     static let disableMacros = "disableMacros"
 
     static func notify(_ defaults: UserDefaults) {

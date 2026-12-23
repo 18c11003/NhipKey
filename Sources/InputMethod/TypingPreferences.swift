@@ -56,6 +56,10 @@ final class TypingPreferences {
     let autoTerminal: Bool
     let showIndicator: Bool
     let quickRecovery: Bool
+    let quietComposition: Bool
+    let inlineEnabled: Bool
+    private var inlineOverrides: [String: Bool]
+    private let toneSpelling: Bool
     let toneOverrides: [String: Bool]
     private(set) var detectedTerminal: String?
     private var detectedEnglish = true
@@ -73,6 +77,9 @@ final class TypingPreferences {
     private let studio = UserDefaults(suiteName: KeyboardOptions.studioID)
     let shortcut: SwitchShortcut
     private let macros: [String: TextMacro]
+    let literalShortcut: Bool
+    private let englishPhrases: Bool
+    private let standaloneEnglish: Bool
     private(set) var holdFn: Bool
     private var layouts: [String: String]
     private(set) var remember: Bool
@@ -88,11 +95,18 @@ final class TypingPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        literalShortcut = !defaults.bool(forKey: KeyboardOptions.disableLiteralShortcut)
+        englishPhrases = !defaults.bool(forKey: KeyboardOptions.disableEnglishPhrases)
+        standaloneEnglish = defaults.bool(forKey: KeyboardOptions.standaloneEnglish)
         smartContext = defaults.bool(forKey: "smartContext")
         browserMode = TypingMode(rawValue: defaults.string(forKey: "browserMode") ?? "") ?? .smart
         editorMode = TypingMode(rawValue: defaults.string(forKey: "editorMode") ?? "") ?? .developer
         autoTerminal = defaults.bool(forKey: "autoTerminal")
         showIndicator = !defaults.bool(forKey: "hideModeIndicator")
+        inlineEnabled = !defaults.bool(forKey: KeyboardOptions.disableInline)
+        inlineOverrides = defaults.dictionary(forKey: KeyboardOptions.inlineApps) as? [String: Bool] ?? [:]
+        quietComposition = !defaults.bool(forKey: KeyboardOptions.systemComposition)
+        toneSpelling = !defaults.bool(forKey: KeyboardOptions.disableToneSpelling)
         quickRecovery = !defaults.bool(forKey: "disableQuickRecovery")
         toneOverrides = defaults.dictionary(forKey: "toneOverrides") as? [String: Bool] ?? [:]
         terminalEnglish = (defaults.dictionary(forKey: "terminalEnglish") as? [String: Bool] ?? [:])
@@ -202,7 +216,7 @@ final class TypingPreferences {
     }
 
     var configuredApps: Set<String> {
-        englishApps.union(modes.keys).union(layouts.keys).union(guardedOverrides.keys).union(macroExclusions).union(terminalEnglish.keys)
+        englishApps.union(modes.keys).union(layouts.keys).union(guardedOverrides.keys).union(macroExclusions).union(terminalEnglish.keys).union(inlineOverrides.keys)
     }
 
     func guardOverride(in id: String) -> Bool? { guardedOverrides[id] }
@@ -217,12 +231,30 @@ final class TypingPreferences {
         return guardedOverrides[id] ?? Self.guardedApps.contains(id)
     }
 
+    static func canUseInline(_ id: String) -> Bool {
+        !id.isEmpty && TextClient(id) != .word &&
+            AppContext.identify(id) != .terminal && !codeApps.contains(id)
+    }
+
+    func inlineChoice(_ id: String) -> Bool {
+        if let choice = inlineOverrides[id] { return choice }
+        return TextClient(id) == .spotlight ||
+            ["com.apple.TextEdit", "com.apple.Safari", "com.apple.SafariTechnologyPreview",
+             "com.google.Chrome", "com.google.Chrome.beta"].contains(id)
+    }
+
+    func inlineTyping(in id: String?) -> Bool {
+        guard inlineEnabled, let id, inlineChoice(id) else { return false }
+        return Self.canUseInline(id) && !terminalMode(in: id)
+    }
+
     func allowsMacros(in id: String) -> Bool {
         id != KeyboardOptions.studioID && !isTerminal(id) && !macroExclusions.contains(id)
     }
 
     func saveProfile(_ id: String, english: Bool, layout: Layout?, mode: TypingMode?,
-                     macros: Bool, guarded: Bool) {
+                     macros: Bool, guarded: Bool, inline: Bool? = nil) {
+        if let inline { inlineOverrides[id] = inline }
         layouts[id] = layout?.rawValue
         modes[id] = mode?.rawValue
         if english { englishApps.insert(id) } else { englishApps.remove(id) }
@@ -240,6 +272,7 @@ final class TypingPreferences {
         modes.removeValue(forKey: id)
         layouts.removeValue(forKey: id)
         guardedOverrides.removeValue(forKey: id)
+        inlineOverrides.removeValue(forKey: id)
         macroExclusions.remove(id)
         persistProfiles()
     }
@@ -252,14 +285,21 @@ final class TypingPreferences {
         defaults.set(layouts, forKey: "layoutsByApp")
         defaults.set(englishApps.sorted(), forKey: "directApps")
         defaults.set(guardedOverrides, forKey: "guardedApps")
+        defaults.set(inlineOverrides, forKey: KeyboardOptions.inlineApps)
         defaults.set(macroExclusions.sorted(), forKey: "macroExclusions")
     }
 
     func composer(in id: String?) -> Composer {
         let local = id.flatMap { layouts[$0] }.flatMap(Layout.init(rawValue:))
+        let selected = mode(in: id)
+        let spelling = toneSpelling && selected != .developer && TextClient(id) != .spotlight &&
+            AppContext.identify(id ?? "") != .terminal && !terminalMode(in: id)
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
                         modern: modern, toneOverrides: toneOverrides, restore: restore,
-                        mode: mode(in: id), exceptions: exceptions, preferred: preferred)
+                        mode: selected, exceptions: exceptions, preferred: preferred, toneSpelling: spelling,
+                        standaloneEnglish: standaloneEnglish,
+                        englishPhrases: englishPhrases && !terminalMode(in: id) &&
+                            AppContext.identify(id ?? "") != .terminal)
     }
 
     func setEnglish(_ value: Bool, in id: String?) {

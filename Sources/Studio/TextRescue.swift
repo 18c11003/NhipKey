@@ -7,12 +7,13 @@ import Foundation
 /// words can be accepted separately and unchanged text stays byte-for-byte intact.
 struct TextRescue {
     enum Tool: String, CaseIterable {
-        case telex = "Telex", vni = "VNI", plain = "Bỏ dấu", slug = "Tạo slug"
+        case telex = "Telex", vni = "VNI", spelling = "Chính tả", plain = "Bỏ dấu", slug = "Tạo slug"
 
         var example: String {
             switch self {
             case .telex: return "Minhf ddax fix bug, banj review giups nhes!\nXem `user_id` trong https://example.org/chaof"
             case .vni: return "Mi2nh d9a4 fix bug, ba5n review giu1p nhe1!\nXem `user_id` trong https://example.org/cha2o"
+            case .spelling: return "Sữa lỗi chính tã, chia sẽ trãi nghiệm. Nghỉ ngơi và uống sữa."
             case .plain, .slug: return "Đà Nẵng • Cẩm nang du lịch 2026"
             }
         }
@@ -40,6 +41,9 @@ struct TextRescue {
             } else {
                 converted = plain
             }
+        case .spelling:
+            converted = nil
+            scan(composer, spelling: true)
         case .telex, .vni:
             converted = nil
             var engine = composer
@@ -77,8 +81,19 @@ struct TextRescue {
         return result
     }()
 
-    private mutating func scan(_ engine: Composer) {
+    private mutating func scan(_ engine: Composer, spelling: Bool = false) {
+        // Defer one word in review mode so a following word can disambiguate
+        // it. Ranges always point into the unmodified source.
+        var pending: Range<String.Index>?
+        var hints = [String: String]()
+        func review(_ range: Range<String.Index>, next: String?, hints: [String: String]) -> Change? {
+            let raw = String(source[range])
+            let value = ToneSpelling.corrected(raw, hints: hints, next: next)
+            guard value != raw else { return nil }
+            return Change(id: changes.count, range: range, replacement: value)
+        }
         var context = WritingContext()
+        var opening: (candidate: EnglishOpening, range: Range<String.Index>)?
         var code = false
         var index = source.startIndex
         while index < source.endIndex {
@@ -111,18 +126,47 @@ struct TextRescue {
                 repeat { source.formIndex(after: &i) }
                 while i < index && (source[i].isLetter || source[i].isNumber)
                 let raw = String(source[first..<i])
+                if spelling {
+                    if let previous = pending {
+                        let adjacent = source[previous.upperBound..<first].allSatisfy { $0 == " " }
+                        let edit = review(previous, next: adjacent ? raw : nil, hints: hints)
+                        if let edit { changes.append(edit) }
+                        hints = adjacent ? ToneSpelling.following(edit?.replacement ?? String(source[previous])) : [:]
+                    }
+                    pending = first..<i
+                    continue
+                }
                 guard raw.utf8.count <= Composer.limit, raw.first?.isLetter == true,
                       raw.allSatisfy({ engine.layout.accepts($0, continuing: true) }) else {
                     context = WritingContext()
                     continue
                 }
                 let boundary: Character? = i == index ? " " : source[i]
+                if let saved = opening, changes.last?.range == saved.range,
+                   source[saved.range.upperBound..<first] == " ",
+                   let next = saved.candidate.confirmation(raw, before: boundary, composer: engine) {
+                    changes.removeLast()
+                    if next != raw {
+                        changes.append(Change(id: changes.count, range: first..<i, replacement: next))
+                    }
+                    context.acceptEnglish(next, before: boundary, embedded: saved.candidate.embedded)
+                    opening = nil
+                    continue
+                }
+                opening = nil
                 let value = engine.render(engine.parse(raw), raw: raw, final: true, context: context, before: boundary)
                 if value != raw && value.contains(where: { !$0.isASCII }) {
                     changes.append(Change(id: changes.count, range: first..<i, replacement: value))
                 }
-                context.end(raw, rendered: value, before: boundary, mode: engine.mode)
+                if boundary == " ", let start = EnglishOpening(raw, rendered: value, in: context, composer: engine) {
+                    opening = (start, first..<i)
+                }
+                context.end(raw, rendered: value, before: boundary, mode: engine.mode,
+                            englishPhrases: engine.readsEnglishPhrases)
             }
+        }
+        if let pending, let last = review(pending, next: nil, hints: hints) {
+            changes.append(last)
         }
     }
 

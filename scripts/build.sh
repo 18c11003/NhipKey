@@ -10,6 +10,16 @@ work=$(mktemp -d)
 export CLANG_MODULE_CACHE_PATH="$PWD/.build/cache"
 xcrun swift scripts/Icon.swift "$work"
 
+# Build the offline typing index once, using only English headwords from
+# the existing Learn data. Keep the original data and attribution in Learn.
+LC_ALL=C sed -nE 's/^[[:space:]]*\["([a-z]+)",.*/\1/p' \
+    docs/learn/{words,lexicon,extended,vocabulary,immersion-words,mastery-words}.js \
+    | LC_ALL=C sort -u > "$work/NhipKeyEnglish.txt"
+if [[ $(wc -l < "$work/NhipKeyEnglish.txt") -lt 50000 ]]; then
+    echo "Incomplete English typing index. Check the Learn data format." >&2
+    exit 1
+fi
+
 bundle() {
     local target="$1" name="$2" executable="$3"
     local sources=(Sources/Core/*.swift Sources/"$target"/*.swift)
@@ -18,11 +28,11 @@ bundle() {
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     cp "Resources/$target.plist" "$app/Contents/Info.plist"
     plutil -lint "$app/Contents/Info.plist"
-    cp LICENSE "$app/Contents/Resources/"
+    cp LICENSE "$work/NhipKeyEnglish.txt" "$app/Contents/Resources/"
     cat NOTICE.txt LICENSE > "$app/Contents/Resources/NOTICE.txt"
     cp "$work/NhipKey.icns" "$app/Contents/Resources/"
     if [[ "$target" == InputMethod ]]; then
-        cp "$work/Menu.tiff" "$app/Contents/Resources/"
+        cp "$work/Menu.tiff" docs/learn/credits.txt "$app/Contents/Resources/"
     else
         mkdir -p "$app/Contents/Helpers"
         mkdir -p "$app/Contents/Resources/Learn"

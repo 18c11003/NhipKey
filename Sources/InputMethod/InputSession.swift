@@ -10,10 +10,18 @@ final class InputSession {
     private var prefix = Composer.Prefix()
     private var macroBoundary = true
     private var longToken = false
+    // One-word passthrough keeps neither the text nor any client range.
+    private var literalStart: TimeInterval?
+    private var literalLength = 0
     private var context = WritingContext()
     private var guarded = false
     private var checkSelection = true
     private var mixedNormalization = false
+    // A committed word has no marked range. Keep its own UTF-16 span only
+    // while it is being typed. Never infer an offset from the current caret.
+    private var inline: InlineWord?
+    private var previous: InlineWord?
+    private var expectedWordStart: Int?
     private var markedStart: Int?
     private var decomposedLength = 0
     private var markedLength = 0
@@ -37,9 +45,13 @@ final class InputSession {
     private func rememberSpace(_ value: String, at time: TimeInterval) {
         guard let start = markedStart, start >= 0, start < NSNotFound - Composer.limit - 1,
               value != raw, !value.isEmpty else { return }
+        remember(value, original: raw, start: start, at: time)
+    }
+
+    private func remember(_ value: String, original: String, start: Int, at time: TimeInterval) {
         let expected = value + " "
         recovery = Recovery(range: NSRange(location: start, length: expected.utf16.count),
-                            expected: expected, original: raw + " ", timestamp: time)
+                            expected: expected, original: original + " ", timestamp: time)
         let task = DispatchWorkItem { [weak self] in self?.forgetRecovery() }
         expiry = task
         DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: task)
@@ -98,6 +110,7 @@ final class InputSession {
     }
 
     private func resetWord() {
+        inline = nil
         raw = ""
         prefix = .init()
         markedLength = 0
@@ -107,6 +120,10 @@ final class InputSession {
     }
 
     func reset() {
+        literalStart = nil
+        literalLength = 0
+        expectedWordStart = nil
+        previous = nil
         forgetRecovery()
         resetWord()
         macroBoundary = true
@@ -117,8 +134,35 @@ final class InputSession {
     func handle(_ event: NSEvent, client: IMKTextInput, settings: @autoclosure () -> Composer, direct: Bool,
                 macros: [String: TextMacro] = [:], guarded: Bool = false, deferredRanges: Bool = false,
                 checkSelection: Bool = true, mixedNormalization: Bool = false,
-                quickRecovery: Bool = false) -> Bool {
+                quietComposition: Bool = false, inlineTyping: Bool = false,
+                completesSearch: Bool = false, searchPanel: Bool = false, quickRecovery: Bool = false,
+                allowLiteralShortcut: Bool = false) -> Bool {
         guard !updatingClient else { return false }
+        if allowLiteralShortcut, !direct, raw.isEmpty, !longToken, !context.literal,
+           event.keyCode == 49, event.modifierFlags.intersection(SwitchShortcut.relevant) == [.option, .shift] {
+            if !event.isARepeat {
+                reset()
+                literalStart = event.timestamp
+            }
+            return true
+        }
+        if let start = literalStart {
+            if !direct, allowLiteralShortcut, (0...4).contains(event.timestamp - start),
+               event.modifierFlags.isDisjoint(with: [.command, .control, .option, .function]) {
+                if event.keyCode == 51, literalLength > 0 {
+                    literalLength -= 1
+                    literalStart = literalLength == 0 ? nil : event.timestamp
+                    return false
+                }
+                if let chars = event.characters, chars.utf8.count == 1,
+                   let letter = chars.first, letter.isLetter || letter.isNumber {
+                    literalLength += 1
+                    literalStart = event.timestamp
+                    return false
+                }
+            }
+            reset()
+        }
         if let saved = recovery {
             forgetRecovery()
             if quickRecovery, !direct, !event.isARepeat, event.keyCode == 53,
@@ -136,7 +180,16 @@ final class InputSession {
         // A new field or caret position invalidates all context, even during a
         // URL or a long token. Leave navigation and selection to the host.
         switch event.keyCode {
-        case 36, 48, 76, 115, 116, 119, 121, 123...126:
+        case 36, 76:
+            // A search is often submitted with Return rather than a space.
+            // Do not revise an earlier word on focus loss or navigation.
+            updatingClient = true
+            let accepted = resolveEnglish(previous, before: nil, event: event, in: client)
+            updatingClient = false
+            if !accepted { commit(client) }
+            reset()
+            return false
+        case 48, 115, 116, 119, 121, 123...126:
             commit(client)
             reset()
             return false
@@ -150,6 +203,10 @@ final class InputSession {
 
         let key = event.characters.flatMap { $0.utf8.count == 1 ? $0.first : nil }
         let startsNextWord = key?.isWhitespace == true
+        if inlineTyping, raw.isEmpty, context.literal || longToken, key?.isLetter == true,
+           client.selectedRange().location == 0 {
+            reset()
+        }
         if context.literal {
             macroBoundary = startsNextWord
             context.end("", rendered: "", before: key, mode: composer.mode)
@@ -164,13 +221,47 @@ final class InputSession {
 
         updatingClient = true
         defer { updatingClient = false }
+        var suggestion: NSRange?
         if !raw.isEmpty {
             // Chromium editors can still report the preceding range after a fast keystroke.
             // Check on edits, boundaries and pauses there, never on every letter.
             // A pause only triggers validation, never a timed commit.
             let editing = event.keyCode == 51 || event.keyCode == 53
             let continues = key.map { composer.layout.accepts($0, continuing: true) } ?? false
-            if ((self.guarded && !deferredRanges) || editing || !continues || event.timestamp - lastKeyTime > 0.25 || raw.utf8.count == Composer.limit),
+            if let active = inline {
+                let recent = deferredRanges && (0...0.08).contains(event.timestamp - active.time)
+                // A space dismisses the completion but still commits the
+                // typed word as a language cue (e.g. "we" before "chose").
+                if continues || event.keyCode == 51 || key == " " {
+                    suggestion = active.completion(in: client)
+                }
+                if active.awaitingHost && !active.matches(in: client) {
+                    reset()
+                    return false
+                }
+                if !inlineTyping || (suggestion == nil && !active.hasCaret(in: client, allowLag: recent)) {
+                    // Chromium can expose the cursor before the last letter
+                    // for an entire event. Let the host insert this key. If
+                    // the user actually moved, the next full match will fail.
+                    if inlineTyping, recent, !active.awaitingHost, !event.isARepeat,
+                       continues, let key, key.isLetter, raw.utf8.count < Composer.limit,
+                       active.isOneBehind(in: client) {
+                        raw.append(key)
+                        composer.append(key, to: &prefix)
+                        inline = active.awaiting(key, at: event.timestamp)
+                        lastKeyTime = event.timestamp
+                        return false
+                    }
+                    reset()
+                    // Safari may handle ⌘A without sending its key event to
+                    // IMK. The first letter replacing that selection starts a
+                    // fresh query. Do not reuse the previous word or context.
+                    guard inlineTyping, (completesSearch || searchPanel), !editing, continues else { return false }
+                    let selection = client.selectedRange()
+                    guard selection.location == 0, selection.length > 0, selection.length < NSNotFound,
+                          selection.length == client.length() else { return false }
+                }
+            } else if ((self.guarded && !deferredRanges) || editing || !continues || event.timestamp - lastKeyTime > 0.25 || raw.utf8.count == Composer.limit),
                !stillMarked(in: client) {
                 reset()
                 if editing || !continues { return false }
@@ -181,20 +272,43 @@ final class InputSession {
         case 51 where !raw.isEmpty:
             raw.removeLast()
             if raw.isEmpty {
-                finish("", in: client)
+                if let active = inline {
+                    reset()
+                    if (suggestion != nil || searchPanel),
+                       let range = active.verifiedRange(in: client, suggestion: suggestion) {
+                        // These fields discard empty insertions. Clear the
+                        // verified final character and completion in one key
+                        // event so no marked text survives this deletion.
+                        client.setMarkedText(active.text, selectionRange: NSRange(location: active.range.length, length: 0),
+                                             replacementRange: range)
+                        client.setMarkedText("", selectionRange: NSRange(location: 0, length: 0),
+                                             replacementRange: current)
+                        return true
+                    }
+                    return false // let the host delete its last character
+                }
+                // Spotlight and Safari can ignore an empty insert and leave
+                // the last marked letter in place. Clear only the active
+                // composition, without deleting anything before its start.
+                resetWord()
+                client.setMarkedText("", selectionRange: NSRange(location: 0, length: 0),
+                                     replacementRange: current)
                 return true
             }
             prefix = composer.parse(raw)
         case 53 where !raw.isEmpty:
             context = .init()
+            previous = nil
             macroBoundary = false
             finish(raw, in: client)
             return true
         case 49 where !raw.isEmpty && event.modifierFlags.contains(.shift) && composer.mode != .vietnamese:
             macroBoundary = true
+            previous = nil
             var force = composer
             force.mode = .vietnamese
             force.restore = false
+            force.toneSpelling = false
             let value = force.render(prefix, raw: raw, final: true)
             context.end(raw, rendered: value, before: " ", mode: composer.mode)
             if quickRecovery { rememberSpace(value, at: event.timestamp) }
@@ -210,22 +324,54 @@ final class InputSession {
             guard let key, composer.layout.accepts(key, continuing: !raw.isEmpty) else {
                 // Match only typed, standalone shortcuts, never a commit from
                 // focus changes, navigation or the host ending composition.
+                let preceding = previous
+                previous = nil
                 let canExpand = macroBoundary
                 macroBoundary = startsNextWord
                 if canExpand, !macros.isEmpty, event.keyCode == 49, key == " ",
                    !event.modifierFlags.contains(.shift), !raw.isEmpty,
                    let macro = macros[raw.lowercased()] {
                     context = .init()
-                    finish(macro.expanded(), in: client)
+                    finish(macro.expanded(), in: client, suggestion: suggestion)
                     return true
                 }
+                if let key, suggestion == nil,
+                   resolveEnglish(preceding, before: key, event: event, in: client, quickRecovery: quickRecovery) {
+                    return false
+                }
                 let value = composer.render(prefix, raw: raw, final: true, context: context, before: key)
-                context.end(raw, rendered: value, before: key, mode: composer.mode)
+                if let active = inline, key == " ", !event.isARepeat,
+                   let start = EnglishOpening(raw, rendered: value, in: context, composer: composer) {
+                    previous = InlineWord(start: active.start, text: value, time: event.timestamp, opening: start)
+                }
+                context.end(raw, rendered: value, before: key, mode: composer.mode, spelling: composer.toneSpelling,
+                            englishPhrases: composer.readsEnglishPhrases)
                 if !raw.isEmpty {
+                    if let active = inline, composer.toneSpelling, composer.mode != .developer, !event.isARepeat,
+                       !event.modifierFlags.contains(.shift), let key, " .,!?;:".contains(key),
+                       !composer.preferred.contains(raw.lowercased()), !composer.exceptions.contains(raw.lowercased()) {
+                        if let preceding, let pair = preceding.correction(with: active, next: value, at: event.timestamp) {
+                            guard pair.original.matches(in: client) else { reset(); return false }
+                            if quickRecovery && key == " " {
+                                remember(pair.replacement, original: pair.original.text, start: preceding.start, at: event.timestamp)
+                            }
+                            resetWord()
+                            client.insertText(pair.replacement, replacementRange: pair.original.range)
+                            return false
+                        }
+                        if previous == nil, key == " ", ToneSpelling.canStartPair(value) {
+                            previous = InlineWord(start: active.start, text: value, time: event.timestamp)
+                        }
+                    }
                     if quickRecovery, event.keyCode == 49, key == " ", !event.isARepeat {
                         rememberSpace(value, at: event.timestamp)
                     }
-                    finish(value, in: client)
+                    if key == " ", let active = inline {
+                        expectedWordStart = active.start + value.utf16.count + 1
+                    }
+                    finish(value, in: client, suggestion: suggestion)
+                } else {
+                    expectedWordStart = nil
                 }
                 return false
             }
@@ -243,20 +389,121 @@ final class InputSession {
             raw.append(key)
             composer.append(key, to: &prefix)
         }
-        let marked = composer.render(prefix, raw: raw, final: false, context: context)
+        if inlineTyping && raw.count == 1 && markedStart == nil && inline == nil && event.keyCode != 51 {
+            let entry = InlineWord.begin(in: client, at: event.timestamp, completesSearch: completesSearch,
+                                         nextWord: expectedWordStart)
+            inline = entry?.word
+            // Chromium may expose a collapsed range even when it is about
+            // to overwrite a selection. At a phrase boundary, check only
+            // whether the next position is occupied. Never cache its content.
+            let pendingPhrase = previous != nil || context.expectsEnglishWord
+            let editingAhead = deferredRanges && pendingPhrase && entry?.fresh == false &&
+                inline?.hasFollowingText(in: client) == true
+            if entry?.fresh == true || editingAhead {
+                context = .init()
+                previous = nil
+                macroBoundary = true
+            }
+            expectedWordStart = nil
+            markedStart = inline?.start
+        }
+        let marked: String
+        if prefix.modified, let first = previous, let opening = first.opening,
+           let active = inline, NSMaxRange(first.range) + 1 == active.start,
+           (0...4).contains(event.timestamp - first.time), opening.previews(raw, composer: composer) {
+            marked = raw
+        } else {
+            marked = composer.render(prefix, raw: raw, final: false, context: context)
+        }
         markedLength = marked.utf16.count
+        var replacement = current
+        if let active = inline {
+            let nativeDelete = deferredRanges && event.keyCode == 51
+            if !nativeDelete || active.text.dropLast() == marked {
+                let recent = deferredRanges && (0...0.08).contains(event.timestamp - active.time)
+                if !nativeDelete && !active.write(marked, in: client, suggestion: suggestion) {
+                    // Chrome may cache the previous spelling for this entire
+                    // event. Let it insert the real key. Keep parsing only if
+                    // the next event confirms the complete host text and caret.
+                    // No delayed writes, sleeps or replayed keystrokes.
+                    if recent, let key, key.isASCII, key.isLetter, !event.isARepeat,
+                       active.canDeferReplacement(in: client) {
+                        inline = active.awaiting(key, at: event.timestamp)
+                        lastKeyTime = event.timestamp
+                    } else {
+                        reset()
+                    }
+                    return false
+                }
+                // Only a same-length change (re → rê) can leave the caret
+                // correct while Chromium still reports the previous spelling.
+                let prior = deferredRanges && active.range.length == markedLength && active.text != marked ? active.text : nil
+                inline = InlineWord(start: active.start, text: marked, time: event.timestamp,
+                                    canComplete: active.canComplete, priorSpelling: prior)
+                lastKeyTime = event.timestamp
+                return !nativeDelete
+            }
+            // Chrome also executes deleteBackward after a plain replacement.
+            // For undoing a tone or shape, use a verified composition for
+            // this word only. A simple delete above belongs to the host.
+            guard active.matches(in: client) else { reset(); return false }
+            replacement = active.range
+            inline = nil
+            markedStart = nil
+        }
+        previous = nil
         if self.guarded {
             decomposedLength = marked.decomposedStringWithCanonicalMapping.utf16.count
         }
         lastKeyTime = event.timestamp
-        client.setMarkedText(marked, selectionRange: NSRange(location: markedLength, length: 0),
-                             replacementRange: current)
+        // Preserve the client's IME composition and zero-length caret. Only
+        // request a different presentation, never simulate deletes or selection.
+        let display: Any
+        if quietComposition {
+            display = NSAttributedString(string: marked, attributes: [
+                .markedClauseSegment: Int(kTSMHiliteConvertedText),
+                .underlineStyle: NSUnderlineStyle.single.rawValue, .underlineColor: NSColor.clear, .backgroundColor: NSColor.clear
+            ])
+        } else {
+            display = marked
+        }
+        client.setMarkedText(display, selectionRange: NSRange(location: markedLength, length: 0),
+                             replacementRange: replacement)
         return true
     }
 
-    private func finish(_ value: String, in client: IMKTextInput) {
+    // Resolve only the immediately preceding word, separated by one space.
+    // InlineWord.write verifies the full UTF-16 span and caret before making
+    // a single suffix replacement. Never replay a result after a failed read.
+    private func resolveEnglish(_ first: InlineWord?, before boundary: Character?, event: NSEvent,
+                                in client: IMKTextInput, quickRecovery: Bool = false) -> Bool {
+        guard let first, let candidate = first.opening, let active = inline,
+              !event.isARepeat, (boundary != nil || !event.modifierFlags.contains(.shift)),
+              (0...4).contains(event.timestamp - first.time),
+              NSMaxRange(first.range) + 1 == active.start,
+              let next = candidate.confirmation(raw, before: boundary, composer: composer) else { return false }
+        let original = InlineWord(start: first.start, text: first.text + " " + active.text, time: event.timestamp)
+        let replacement = candidate.raw + " " + next
+        guard original.write(replacement, in: client) else { return false }
+        if quickRecovery && boundary == " " {
+            remember(replacement, original: original.text, start: first.start, at: event.timestamp)
+        }
+        if boundary == " " {
+            expectedWordStart = first.start + replacement.utf16.count + 1
+        }
+        context.acceptEnglish(next, before: boundary, embedded: candidate.embedded)
         resetWord()
-        client.insertText(value, replacementRange: current)
+        return true
+    }
+
+    private func finish(_ value: String, in client: IMKTextInput, suggestion: NSRange? = nil) {
+        let active = inline
+        resetWord()
+        if let active {
+            if !active.write(value, in: client, suggestion: suggestion) { reset() }
+        } else {
+            client.insertText(value, replacementRange: current)
+        }
     }
 
     // setMarkedText and insertText can synchronously call back into IMK.
@@ -271,8 +518,137 @@ final class InputSession {
             macroBoundary = boundary
             updatingClient = false
         }
-        guard !raw.isEmpty, let client, stillMarked(in: client) else { return }
+        guard !raw.isEmpty, let client else { return }
+        if let active = inline {
+            guard !original, active.awaitingHost ? active.matches(in: client) : active.hasCaret(in: client) else { return }
+        } else if !stillMarked(in: client) { return }
         let value = original ? raw : composer.render(prefix, raw: raw, final: true, context: context)
         finish(value, in: client)
+    }
+}
+
+/// Use ordinary text insertion for unmodified letters. Before replacing any
+/// character, confirm the text and caret, including any selected completion.
+/// On a mismatch leave the edit to the application, without retrying a write.
+private struct InlineWord {
+    let start: Int
+    let text: String
+    let time: TimeInterval
+    private(set) var canComplete = false
+    private(set) var priorSpelling: String? = nil
+    private(set) var awaitingHost = false
+    private(set) var opening: EnglishOpening? = nil
+    var range: NSRange { NSRange(location: start, length: text.utf16.count) }
+
+    static func begin(in client: IMKTextInput, at time: TimeInterval, completesSearch: Bool,
+                      nextWord: Int?) -> (word: Self, fresh: Bool)? {
+        let caret = client.selectedRange()
+        guard caret.location >= 0, caret.location < NSNotFound - 2 * Composer.limit - 2,
+              caret.length >= 0, caret.length < NSNotFound - caret.location,
+              unmarked(client) else { return nil }
+        // A new search often starts with the previous query selected (⌘L,
+        // ⌘A). Let the host replace its own selection on the first insert.
+        // Continue only at the expected end of a whole-field search.
+        let search = completesSearch && (caret.location == 0 || caret.location == nextWord) &&
+            NSMaxRange(caret) == client.length()
+        // Replacing a selection can start exactly where the last space
+        // ended. Don't rewrite the word to its left. A search field's
+        // selected completion still belongs to the current query.
+        let fresh = caret.location == 0 || (nextWord != nil && nextWord != caret.location)
+            || (caret.length > 0 && !search)
+        return (InlineWord(start: caret.location, text: "", time: time, canComplete: search), fresh)
+    }
+
+    private static func unmarked(_ client: IMKTextInput) -> Bool {
+        let mark = client.markedRange()
+        return mark.length == 0 || (mark.location == NSNotFound && mark.length == NSNotFound)
+    }
+
+    func hasFollowingText(in client: IMKTextInput) -> Bool {
+        let next = NSRange(location: NSMaxRange(range), length: 1)
+        return (client.attributedSubstring(from: next)?.length ?? 0) > 0
+    }
+
+    func hasCaret(in client: IMKTextInput, allowLag: Bool = false) -> Bool {
+        let expected = NSRange(location: NSMaxRange(range), length: 0)
+        let reported = client.selectedRange()
+        if reported == expected { return true }
+        // Chromium sometimes returns the caret before the last insert. Only
+        // re-read a recent collapsed caret one position behind. Never retry
+        // a write, and require a fresh match of the entire word in this case.
+        guard allowLag, reported.length == 0, reported.location == expected.location - 1 else { return false }
+        return matches(in: client)
+    }
+
+    func awaiting(_ key: Character, at time: TimeInterval) -> Self {
+        Self(start: start, text: text + String(key), time: time, awaitingHost: true)
+    }
+
+    func isOneBehind(in client: IMKTextInput) -> Bool {
+        range.length > 1 && client.selectedRange() == NSRange(location: NSMaxRange(range) - 1, length: 0)
+            && Self.unmarked(client)
+    }
+
+    func canDeferReplacement(in client: IMKTextInput) -> Bool {
+        guard hasCaret(in: client), Self.unmarked(client),
+              let reported = client.attributedSubstring(from: range)?.string else { return false }
+        // The text snapshot can lag the caret by one appended letter,
+        // or still contain the spelling before a same-length replacement.
+        let stale = priorSpelling.map { reported.utf16.elementsEqual($0.utf16) }
+            ?? (!reported.isEmpty && reported.utf16.elementsEqual(text.utf16.dropLast()))
+        guard stale || reported.utf16.elementsEqual(text.utf16) else { return false }
+        return hasCaret(in: client)
+    }
+
+    func matches(in client: IMKTextInput) -> Bool {
+        guard hasCaret(in: client), Self.unmarked(client),
+              let existing = client.attributedSubstring(from: range)?.string,
+              existing.utf16.elementsEqual(text.utf16) else { return false }
+        return hasCaret(in: client)
+    }
+
+    // Safari selects a suggested suffix as soon as the first letter is
+    // typed. Only accept one following our entire query, never text that
+    // was already present after the original selection.
+    func completion(in client: IMKTextInput) -> NSRange? {
+        guard canComplete else { return nil }
+        let selected = client.selectedRange()
+        guard selected.location == NSMaxRange(range), selected.length > 0,
+              selected.length < NSNotFound - selected.location,
+              NSMaxRange(selected) == client.length() else { return nil }
+        return selected
+    }
+
+    func verifiedRange(in client: IMKTextInput, suggestion: NSRange?) -> NSRange? {
+        guard let suggestion else { return matches(in: client) ? range : nil }
+        guard completion(in: client) == suggestion, Self.unmarked(client),
+              let typed = client.attributedSubstring(from: range)?.string,
+              typed.utf16.elementsEqual(text.utf16), client.selectedRange() == suggestion else { return nil }
+        return NSRange(location: start, length: NSMaxRange(suggestion) - start)
+    }
+
+    func write(_ value: String, in client: IMKTextInput, suggestion: NSRange? = nil) -> Bool {
+        if text == value { return true }
+        if value.hasPrefix(text) {
+            client.insertText(String(value.dropFirst(text.count)), replacementRange: NSRange(location: NSNotFound, length: 0))
+        } else {
+            guard let target = verifiedRange(in: client, suggestion: suggestion) else { return false }
+            // Preserve the unchanged leading characters. Always include the
+            // end of the word so the caret stays at the end. A pure deletion
+            // must retain a character because some clients ignore empty inserts.
+            let shared = text.commonPrefix(with: value, options: .literal)
+            let kept = shared == value ? shared.dropLast() : shared[...]
+            let offset = kept.utf16.count
+            let changed = NSRange(location: target.location + offset, length: target.length - offset)
+            client.insertText(String(value.dropFirst(kept.count)), replacementRange: changed)
+        }
+        return true
+    }
+
+    func correction(with current: Self, next: String, at now: TimeInterval) -> (original: Self, replacement: String)? {
+        guard NSMaxRange(range) + 1 == current.start, (0...4).contains(now - time),
+              let corrected = ToneSpelling.first(text, before: next) else { return nil }
+        let pair = InlineWord(start: start, text: text + " " + current.text, time: now)
+        return (pair, corrected + " " + next)
     }
 }

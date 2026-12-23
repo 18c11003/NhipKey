@@ -2,7 +2,7 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.21.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.21.0/NhipKey-0.21.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.21.0/NhipKey-0.21.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.21.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.29.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.29.0/NhipKey-0.29.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.29.0/NhipKey-0.29.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.29.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
@@ -14,9 +14,17 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 Dùng `NhipKey().compose("chaof banj")` trong Swift hoặc `compose("chaof banj").result` trong JavaScript để nhận **chào bạn** ngay trên máy. Bản SDK 0.21.1 dùng engine của ứng dụng 0.21.0. Cài bằng `npm install nhipkey` từ [npm](https://www.npmjs.com/package/nhipkey), [tải gói từ GitHub](https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz) hoặc dùng trực tiếp tệp [typing.js](docs/typing.js).
 
-## Gõ song ngữ · 0.21.0
+## Gõ xen tiếng Việt và tiếng Anh · macOS 0.29.0
 
-Trong **Smart Bilingual** hoặc **Developer Mode**, thử gõ Telex `banj ddang fix bug gif` để viết **bạn đang fix bug gì**. Với `please save the gif` hay `we saw his car`, NhipKey giữ nguyên tiếng Anh. Bộ gõ dùng ngữ cảnh ngay trên máy để hạn chế đổi dấu tạm thời khi bạn đang gõ. [Cách xử lý khi đoán sai](docs/GUIDE.md#chọn-chế-độ-gõ)
+Bật **VI → Smart Bilingual → Telex**, gõ thử trong TextEdit rồi nhấn **Space** để chốt từ.
+
+| Phím gõ | Kết quả |
+| --- | --- |
+| `tra tuwf car vaf car nhaf` | tra từ car và cả nhà |
+| `queen nghiax laf gif` | queen nghĩa là gì |
+| `minhf ddang timf light theme vaf theme thoong tin` | mình đang tìm light theme và thêm thông tin |
+
+Khi đứng riêng, `car` vẫn thành **cả**. Để giữ nguyên một từ tiếng Anh, nhấn **⌥ ⇧ Space** trước khi gõ từ đó. [Xem tuỳ chọn gõ và hoàn tác](docs/GUIDE.md#smart-typing)
 
 ## English Mastery · 0.20.0
 

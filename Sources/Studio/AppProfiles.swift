@@ -11,6 +11,7 @@ final class AppProfile: ObservableObject, Identifiable {
     @Published var mode: TypingMode?
     @Published var macros: Bool
     @Published var guarded: Bool
+    @Published var inline: Bool
 
     init(_ id: String, _ prefs: TypingPreferences) {
         self.id = id
@@ -19,6 +20,7 @@ final class AppProfile: ObservableObject, Identifiable {
         mode = prefs.modeOverride(id)
         macros = prefs.allowsMacros(in: id)
         guarded = prefs.guardComposition(in: id)
+        inline = prefs.inlineChoice(id)
     }
 
     static func name(_ id: String) -> String {
@@ -33,7 +35,8 @@ final class AppProfile: ObservableObject, Identifiable {
 
 struct AppProfiles: View {
     @ObservedObject var model: StudioModel
-    private let common: Set<String> = ["com.google.Chrome","com.microsoft.Word","com.microsoft.VSCode","com.apple.TextEdit"]
+    private let common: Set<String> = ["com.google.Chrome", "com.microsoft.Word", "com.microsoft.VSCode",
+                                       "com.apple.TextEdit", "com.apple.Safari", TypingPreferences.spotlightID]
 
     var body: some View {
         let prefs = TypingPreferences(defaults: model.keyboard)
@@ -123,6 +126,11 @@ struct ProfileEditor: View {
             }.padding(.vertical, 6)
             Toggle("Cho phép gõ tắt khi bật VI", isOn: $profile.macros)
                 .disabled(TypingPreferences(defaults: model.keyboard).isTerminal(profile.id) || profile.id == KeyboardOptions.studioID)
+            if TypingPreferences.canUseInline(profile.id) {
+                Toggle("Gõ không gạch dưới", isOn: $profile.inline)
+                Text("Cần bật trong Smart Typing. Tắt riêng ở đây nếu ứng dụng tự hoàn tất từ hoặc xử lý sai khi sửa dấu.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             Toggle("Kiểm tra con trỏ khi đang gõ", isOn: $profile.guarded)
             Text("Bật nếu ứng dụng hay tự chốt từ hoặc đổi vùng chọn. Tắt nếu thấy trễ khi gõ nhanh.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -140,7 +148,7 @@ struct ProfileEditor: View {
         if reset { prefs.resetProfile(profile.id) }
         else {
             prefs.saveProfile(profile.id, english: profile.english, layout: profile.layout, mode: profile.mode,
-                              macros: profile.macros, guarded: profile.guarded)
+                              macros: profile.macros, guarded: profile.guarded, inline: profile.inline)
         }
         model.profile = nil
         model.refresh()

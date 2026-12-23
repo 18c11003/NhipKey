@@ -35,7 +35,9 @@ import SwiftUI
         let composer = Composer(modern: keyboard.bool(forKey: "modern"),
                                 toneOverrides: keyboard.dictionary(forKey: "toneOverrides") as? [String: Bool] ?? [:],
                                 exceptions: Lexicon.words(rules.string(forKey: Lexicon.personalKey) ?? ""),
-                                preferred: Lexicon.words(rules.string(forKey: Lexicon.preferredKey) ?? ""))
+                                preferred: Lexicon.words(rules.string(forKey: Lexicon.preferredKey) ?? ""),
+                                standaloneEnglish: keyboard.bool(forKey: KeyboardOptions.standaloneEnglish),
+                                englishPhrases: !keyboard.bool(forKey: KeyboardOptions.disableEnglishPhrases))
         preview = TextRescue(input, tool: tool, composer: composer)
     }
 
@@ -46,7 +48,9 @@ struct RescueView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Quên bật VI? Dán phím gốc để xem lại cả đoạn trước khi sao chép.")
+            Text(model.tool == .spelling
+                 ? "Dán văn bản để soát hỏi/ngã và lỗi chính tả. Duyệt từng gợi ý trước khi sao chép."
+                 : "Quên bật VI? Dán phím gốc để xem lại cả đoạn trước khi sao chép.")
                 .foregroundStyle(.secondary)
             Picker("Công cụ", selection: $model.tool) {
                 ForEach(TextRescue.Tool.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -122,7 +126,7 @@ struct RescueView: View {
     private func review(_ preview: TextRescue) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Bỏ chọn để giữ phím gốc").font(.headline)
+                Text("Bỏ chọn để giữ từ gốc").font(.headline)
                 Spacer()
                 Button("Xong") { model.reviewing = false }
             }

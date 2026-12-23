@@ -1,6 +1,6 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.21.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.21.0/NhipKey-0.21.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.29.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.29.0/NhipKey-0.29.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
@@ -8,9 +8,11 @@ A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKi
 
 Use [NhipKeyCore and the Web SDK](SDK.md) for offline Telex and VNI input. SDK 0.21.1 is based on the 0.21.0 app. [Find a first contribution](../CONTRIBUTING.md) or [report an SDK issue](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml).
 
-## Bilingual typing · 0.21.0 preview
+## Bilingual typing · macOS 0.29.0 preview
 
-With Telex in Smart Bilingual or Developer Mode, `banj ddang fix bug gif` becomes **bạn đang fix bug gì**. English phrases like `please save the gif` and `we saw his car` stay intact. Local context helps reduce temporary accent changes while you type. [Smart Typing](#smart-typing)
+In TextEdit, select **VI**, **Smart Bilingual** and **Telex**. Type `tra tuwf car vaf car nhaf` and press Space to get **tra từ car và cả nhà**. For a single English word, press **Option + Shift + Space** before typing it.
+
+Inline typing is enabled by default in Safari, Spotlight, Chrome and TextEdit. In Studio, open **Smart Typing** to adjust phrase recognition and spelling corrections, or **Ứng dụng** for per-app options. [More about Smart Typing](#smart-typing)
 
 ## English Mastery · 0.20.0 preview
 
@@ -69,8 +71,8 @@ In apps supporting macOS Services, select text and choose **Services → Cứu v
 ## Smart Typing
 
 - **Automatic VS Code terminal detection** is off by default. Turn off manual Terminal Mode, enable detection in Studio → Smart Typing and grant **NhipKey** Accessibility access if you choose. On macOS 27.3 and later, NhipKey requests access specifically to VS Code. To request access again or enable Insiders, open the NhipKey input menu in that app and choose **Cho phép NhipKey nhận diện terminal…**. The detector checks the focused control’s UI classes in the foreground Code or Insiders process. It never reads terminal commands. Check for `> EN` before entering commands. Switching back to the editor restores its previous mode. Manual mode takes priority if enabled.
-- **Smart English 2.0** keeps Telex language hints across up to two unknown words, names or common technical terms. For example, `banj ddang fix bug gif` becomes **bạn đang fix bug gì**, while `please save the gif` stays in English. After an English cue, `ser` can stay visible as you type `server`. Pressing Space after `ser` still produces **sẻ**. Press Escape before finishing a word to keep the original keys.
-- **Option + Escape** immediately after Space restores the original keys in compatible text fields. This feature holds one transformed word and its original keys in memory for up to four seconds. On request it checks the exact range, text and caret before replacing anything. It is disabled in VS Code, Spotlight and known terminals.
+- **Smart Bilingual** uses nearby words to distinguish Vietnamese syllables from English phrases and technical terms. For example, `banj ddang fix bug gif` becomes **bạn đang fix bug gì**, while `please save the gif` stays in English. After an English cue, `ser` can stay visible as you type `server`. Pressing Space after `ser` still produces **sẻ**. Press Escape before finishing a word to keep the original keys.
+- **Option + Escape** immediately after Space restores the original keys in compatible text fields. Undo keeps the last eligible word or phrase and its previous spelling in memory for up to four seconds. On request it checks the exact range, text and caret before replacing anything. It is disabled in VS Code, Spotlight and known terminals.
 - The **VI/EN indicator** appears near the caret or pointer for 0.65 seconds. Choose independent **oa, oe, uy** tone positions for Telex and VNI.
 
 ## Compatibility and manual Terminal Mode
@@ -165,7 +167,7 @@ On Apple Silicon, 162-key Telex and VNI runs produced the expected text in Chrom
 
 ## Privacy and limitations
 
-The input source keeps up to 32 keys in the active composition. Preferences store settings, custom words and text templates you explicitly enter and app IDs for per-app choices. The input source runs offline. Studio checks GitHub for releases and downloads updates. Neither app logs typed text or sends templates or typing data to GitHub. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
+The input source keeps up to 32 keys per word. Inline typing may retain the preceding word temporarily and check nearby text and caret positions before applying corrections. Preferences store settings, custom words and text templates you explicitly enter and app IDs for per-app choices. The input source runs offline. Studio checks GitHub for releases and downloads updates. Neither app logs typed text or sends templates or typing data to GitHub. Some editors underline marked text. The syllable filter can misclassify names and short English words. Only Unicode output is supported.
 
 Please [report a reproducible case](https://github.com/18c11003/NhipKey/issues/new/choose) using synthetic examples without personal information.
 

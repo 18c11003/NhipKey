@@ -141,16 +141,24 @@ Mở **NhipKey Studio → Smart Typing** để tuỳ chỉnh. Bạn có thể d�
 3. Chuyển từ editor sang terminal. Khi nhận diện được ô nhập xterm, menu hiện **> EN** và tắt mở rộng macro. Ctrl + Shift cho phép dùng **> VI** trong phiên đó. Trở về editor sẽ khôi phục ngôn ngữ cũ. Lần vào terminal kế tiếp bắt đầu ở EN.
 4. Kiểm tra chỉ báo trước khi nhập lệnh. Nếu VS Code chưa cung cấp thông tin tiêu điểm hoặc sau cập nhật macOS yêu cầu cấp lại quyền, dùng **Terminal Mode thủ công** hoặc chọn EN. Chế độ thủ công có ưu tiên cao hơn và áp dụng cho toàn bộ ứng dụng.
 
+### Gõ xen hai ngôn ngữ trên macOS
+
+Trong **Studio → Smart Typing**, bật **Nhận diện cụm tiếng Anh** và chọn **Smart Bilingual** với **Telex**. Khi VI đang bật, thử `tra tuwf car` → **tra từ car** và `car nhaf` → **cả nhà**. Với `queen nghiax`, bộ gõ có thể hiện “quên” trước rồi đổi thành “queen nghĩa” khi bạn nhấn Space sau từ thứ hai. Việc sửa từ trước cần hai từ cách nhau một dấu cách, trong vòng 4 giây và vùng chữ còn khớp.
+
+- **⌥ ⇧ Space** trước một từ giữ nguyên các phím chữ và số của từ đó. Khi ngắt từ hoặc dừng 4 giây, bộ gõ trở lại VI. Phím tắt này tắt trong terminal.
+- **Gõ không gạch dưới** bật mặc định cho Safari, Spotlight, Chrome và TextEdit. Bạn có thể thay đổi theo ứng dụng ở mục **Ứng dụng**. Nếu ứng dụng báo vị trí không khớp, bộ gõ có thể bỏ qua việc sửa.
+- **Sửa hỏi/ngã và lỗi chính tả** dùng quy tắc cục bộ cho các trường hợp như “trãi nghiệm” → “trải nghiệm”. Tính năng này tắt trong Developer Mode, terminal và Spotlight. Để duyệt từng đề xuất, vào **Cứu văn bản → Chính tả**.
+
 ### Khôi phục từ ngay sau Space
 
 Gõ `tieengs` rồi Space ở VI · Telex. Khi thấy “tiếng ”, nhấn **⌥ Esc** để lấy lại “tieengs ”. Phím này phải là thao tác gõ tiếp theo trong vòng 4 giây. Trước Space, dùng **Esc** như cũ.
 
-- NhipKey giữ tạm trong bộ nhớ đúng một từ đã chuyển, các phím gốc và vị trí. Khi nhận ⌥ Esc, bộ gõ đối chiếu con trỏ và đúng đoạn vừa chốt, gồm một dấu cách. Nếu khớp, bộ gõ thay một lần bằng InputMethodKit. Không dùng clipboard hoặc gửi phím Delete.
+- NhipKey giữ tạm trong bộ nhớ từ hoặc cụm vừa sửa, cách viết trước khi sửa và vị trí. Khi nhận ⌥ Esc, bộ gõ đối chiếu con trỏ và đúng đoạn vừa chốt, gồm một dấu cách. Nếu khớp, bộ gõ thay một lần bằng InputMethodKit. Không dùng clipboard hoặc gửi phím Delete.
 - Khi di chuyển con trỏ, đổi vùng nhập, gõ thêm hoặc nếu ứng dụng không xác nhận vùng chữ, NhipKey bỏ qua việc khôi phục. Phím có thể được ứng dụng xử lý. Không áp dụng cho macro, Spotlight, VS Code, Terminal, iTerm2 hoặc Ghostty.
 
 ### Song ngữ, chỉ báo và dấu thanh
 
-- **Smart English 2.0** hoạt động trong Smart Bilingual và Developer Mode. Khi gõ Telex, NhipKey giữ ngữ cảnh qua tối đa hai tên riêng, từ chưa biết hoặc thuật ngữ xen giữa câu. Ví dụ, `banj ddang fix bug gif` thành **bạn đang fix bug gì**, còn `please save the gif` giữ nguyên. Trong câu tiếng Anh, bộ gõ có thể tạm giữ nguyên `ser` trong lúc bạn gõ `server`. Nếu dừng ở `ser` và nhấn Space, bạn vẫn nhận được **sẻ**. Nếu bộ gõ đoán sai, nhấn Esc trước khi kết thúc từ để giữ phím gốc hoặc dùng từ điển cá nhân.
+- **Smart English 2.0** hoạt động trong Smart Bilingual và Developer Mode. Khi gõ Telex, NhipKey dùng các từ gần nhau để nhận diện ngôn ngữ ngay cả khi có thuật ngữ xen giữa câu. Ví dụ, `banj ddang fix bug gif` thành **bạn đang fix bug gì**, còn `please save the gif` giữ nguyên. Trong câu tiếng Anh, bộ gõ có thể tạm giữ nguyên `ser` trong lúc bạn gõ `server`. Nếu dừng ở `ser` và nhấn Space, bạn vẫn nhận được **sẻ**. Nếu bộ gõ đoán sai, nhấn Esc trước khi kết thúc từ để giữ phím gốc hoặc dùng từ điển cá nhân.
 - **Hiện VI/EN khi đổi ngôn ngữ** hiển thị trong 0,65 giây cạnh dấu nháy hoặc gần chuột khi không lấy được vị trí. Có thể tắt riêng.
 - **Vị trí dấu thanh** cho phép chọn độc lập hòa/hoà, khỏe/khoẻ, thủy/thuỷ. Chọn **Chung** để dùng thiết lập “Đặt dấu kiểu mới” hiện có. Áp dụng cho Telex và VNI khi cụm nguyên âm đứng cuối âm tiết. Các từ như “hoàng”, “quá” vẫn theo quy tắc âm tiết.
 
@@ -257,9 +265,9 @@ Nhấp **VI** hoặc **EN** ở góc trên bên phải để bật, tắt tiến
 
 ## Dữ liệu và giới hạn
 
-- [Bộ gõ](../Sources/InputMethod) dùng vùng soạn thảo tạm của macOS. Tối đa 32 phím mỗi lượt, không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn, mã định danh ứng dụng có thiết lập riêng cùng từ điển và macro do bạn tự nhập. Không lưu mật khẩu hoặc dữ liệu nhạy cảm trong mẫu.
+- [Bộ gõ](../Sources/InputMethod) xử lý tối đa 32 phím mỗi từ. Khi gõ không gạch dưới, bộ gõ có thể giữ tạm từ liền trước và kiểm tra vùng chữ gần con trỏ để xác định vị trí cần sửa. Bộ gõ không ghi nhật ký nội dung, không cài bộ nghe phím toàn hệ thống và không dùng mạng. UserDefaults lưu tuỳ chọn, mã định danh ứng dụng có thiết lập riêng cùng từ điển và macro do bạn tự nhập. Không lưu mật khẩu hoặc dữ liệu nhạy cảm trong mẫu.
 - [Studio](../Sources/Studio) xử lý nội dung ngay trong cửa sổ. Studio ghi clipboard khi bạn chủ động sao chép kết quả hoặc chọn một mục trong Tiện ích nhanh. Đọc lịch sử clipboard là tuỳ chọn riêng, tắt mặc định. Trình cập nhật kết nối GitHub để lấy danh sách phát hành, chữ ký và gói cài. Có thể tắt kiểm tra tự động. Studio không gửi văn bản, macro hay danh sách ứng dụng trong yêu cầu cập nhật.
-- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ song ngữ dùng [từ vựng chọn lọc và quy tắc cục bộ](../Sources/Core/Bilingual.swift). Bộ gõ dùng tín hiệu ngôn ngữ ngắn và trạng thái đường dẫn trong phiên nhập. Khôi phục sau Space có thể giữ một từ trong bộ nhớ tối đa 4 giây. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có chuyển mã văn bản cũ.
+- Một số ứng dụng có thể gạch chân từ đang soạn hoặc xử lý vùng soạn thảo khác TextEdit. Hai chế độ song ngữ dùng [từ vựng chọn lọc và quy tắc cục bộ](../Sources/Core/Bilingual.swift). Bộ gõ dùng tín hiệu ngôn ngữ ngắn và trạng thái đường dẫn trong phiên nhập. Khôi phục sau Space có thể giữ từ hoặc cụm vừa sửa trong bộ nhớ tối đa 4 giây. Từ ngắn, tên riêng hoặc phần đầu của địa chỉ trước dấu chấm có thể bị nhận sai. Developer Mode không đọc mã nguồn hay phân tích cú pháp IDE. Với lệnh cần giữ chính xác, chọn **EN**. Hiện chỉ xuất Unicode, chưa có chuyển mã văn bản cũ.
 
 ## Build tại máy
 

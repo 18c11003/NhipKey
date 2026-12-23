@@ -66,7 +66,7 @@ struct SettingsView: View {
                 switch model.page {
                 case .productivity: ProductivityView(studio: model, tools: model.productivity)
                 case .rescue: RescueView(model: model.rescue)
-                case .smartTyping: smartTyping
+                case .smartTyping: ScrollView { smartTyping.padding(.trailing, 8) }
                 case .setup: SetupView(model: model)
                 case .apps: AppProfiles(model: model)
                 case .compatibility: CompatibilityView(model: model)
@@ -203,6 +203,22 @@ struct SettingsView: View {
 
     private var smartTyping: some View {
         VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 0) {
+                option("Gõ một từ tiếng Anh · ⌥ ⇧ Space", "Trong VI, nhấn trước từ cần giữ nguyên rồi gõ ngay. Tự trở về VI khi ngắt từ hoặc dừng 4 giây. Tắt trong terminal.", key: KeyboardOptions.disableLiteralShortcut)
+                Divider()
+                option("Nhận diện cụm tiếng Anh", "Smart Bilingual với Telex phân biệt “light theme” và “thêm file”, nhận ra “tra từ car” và “queen nghĩa là gì”. Khi gõ không gạch dưới, nhấn Space để chốt cụm hoặc ⇧ Space để giữ tiếng Việt.", key: KeyboardOptions.disableEnglishPhrases)
+                Divider()
+                option("Ưu tiên từ tiếng Anh đứng riêng", "Mặc định VI ưu tiên cả, quên, ú. Bật để giữ car, queen, us ở đầu câu trong Smart Bilingual và Developer Mode với Telex. Dùng ⇧ Space để chốt tiếng Việt.", key: KeyboardOptions.standaloneEnglish, inverted: false)
+                Divider()
+                option("Gõ không gạch dưới", "Mặc định trong Safari, Spotlight, Chrome và TextEdit. Chọn từng ứng dụng ở mục Ứng dụng. Chỉ sửa khi xác nhận được chữ và con trỏ.", key: KeyboardOptions.disableInline)
+                Divider()
+                option("Giảm gạch dưới và tô nền", "Dùng khi gõ không gạch dưới bị tắt hoặc ứng dụng không hỗ trợ.", key: KeyboardOptions.systemComposition)
+                Divider()
+                option("Sửa hỏi/ngã và lỗi chính tả", "Sửa “trãi nghiệm”, “chia sẽ”, “sai xót” khi ngắt từ. Tắt trong Developer Mode, terminal và Spotlight.", key: KeyboardOptions.disableToneSpelling)
+                Text("Gõ không gạch dưới còn sửa cả cụm như “sữa lỗi”. Dùng ⌥ Esc ngay sau dấu cách để hoàn tác hoặc vào Cứu văn bản → Chính tả để duyệt từng từ.")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 10)
+            }.panel()
             VStack(spacing: 0) {
                 option("Tự nhận diện terminal VS Code", "Tắt Terminal Mode thủ công. Cho phép NhipKey truy cập VS Code khi được hỏi. Nếu thiếu quyền, mở menu VI/EN trong VS Code để yêu cầu lại.", key: "autoTerminal", inverted: false)
                 Divider()

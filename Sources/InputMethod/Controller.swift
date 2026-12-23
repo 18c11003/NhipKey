@@ -60,9 +60,13 @@ final class NhipKeyController: IMKInputController {
                                   macros: prefs.macros(in: appID), guarded: prefs.guardComposition(in: appID),
                                   deferredRanges: surface == .chromium, checkSelection: surface != .chromium,
                                   mixedNormalization: surface == .word,
-                                  quickRecovery: prefs.quickRecovery && surface != .spotlight &&
+                                  quietComposition: prefs.quietComposition, inlineTyping: prefs.inlineTyping(in: appID),
+                                  completesSearch: appID == "com.apple.Safari" || appID == "com.apple.SafariTechnologyPreview",
+                                  searchPanel: surface == .spotlight, quickRecovery: prefs.quickRecovery && surface != .spotlight &&
                                       !prefs.isTerminal(appID ?? "") &&
-                                      !TypingPreferences.codeApps.contains(appID ?? ""))
+                                      !TypingPreferences.codeApps.contains(appID ?? ""),
+                                  allowLiteralShortcut: prefs.literalShortcut && !prefs.isTerminal(appID ?? "") &&
+                                      !prefs.terminalMode(in: appID))
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             chord.cancel()
             finishWord()
