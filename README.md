@@ -12,7 +12,7 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 [**Swift Package và Web SDK**](docs/SDK.md) · [**Bắt đầu đóng góp**](CONTRIBUTING.md) · [Báo lỗi SDK](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml)
 
-Dùng `NhipKey().compose("chaof banj")` trong Swift hoặc `compose("chaof banj").result` trong JavaScript để nhận **chào bạn** ngay trên máy. Bản SDK 0.21.1 dùng engine của ứng dụng 0.21.0. Bạn có thể [cài gói npm từ GitHub](https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz) hoặc dùng trực tiếp tệp [typing.js](docs/typing.js).
+Dùng `NhipKey().compose("chaof banj")` trong Swift hoặc `compose("chaof banj").result` trong JavaScript để nhận **chào bạn** ngay trên máy. Bản SDK 0.21.1 dùng engine của ứng dụng 0.21.0. Cài bằng `npm install nhipkey` từ [npm](https://www.npmjs.com/package/nhipkey), [tải gói từ GitHub](https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz) hoặc dùng trực tiếp tệp [typing.js](docs/typing.js).
 
 ## Gõ song ngữ · 0.21.0
 
