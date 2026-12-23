@@ -51,10 +51,12 @@ If `deleteBackward()` returns false, let the editor delete in committed text and
 
 ## JavaScript and TypeScript
 
-Install the npm tarball attached to the [SDK release](https://github.com/18c11003/NhipKey/releases/tag/v0.21.1).
+Download the npm tarball from the [SDK release](https://github.com/18c11003/NhipKey/releases/tag/v0.21.1), verify its SHA-256 and install the local file. This also works when npm blocks direct URL installs with `EALLOWREMOTE`. Run these commands from your project directory on macOS.
 
 ```sh
-npm install https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz
+curl -fLO https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz &&
+echo '5c0331d22ba05684cdc46100febb9a4f49c756a44c5dc2a759bffb45825cca11  nhipkey-0.21.1.tgz' | shasum -a 256 -c - &&
+npm install ./nhipkey-0.21.1.tgz
 ```
 
 ```js
