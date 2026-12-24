@@ -1,0 +1,49 @@
+:root{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#153b36;background:#f6f6ef;--green:#006959;--line:#dce4df}
+*{box-sizing:border-box}
+body{max-width:940px;margin:auto;padding:0 24px 56px}
+header,nav,.brand,.tools,.tabs,.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.toolbar{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+a{color:var(--green);font-weight:600;text-underline-offset:4px}
+header a{text-decoration:none}
+.brand{font-size:21px;letter-spacing:-.8px;color:inherit;gap:9px}
+nav{gap:20px;font-size:14px}
+button,select,.star,input{border-radius:10px;border:1px solid #cedbd4;padding:10px 15px;background:white;font:inherit;color:inherit}
+button,select,.star{cursor:pointer;font-size:14px;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+button:hover:enabled,.star:hover,select:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid #df8947;outline-offset:3px}
+.primary,button[aria-pressed=true]{background:var(--green);color:white;border-color:transparent}
+.intro{padding:46px 0 24px;max-width:680px}
+small,label{font-size:12px;letter-spacing:.06em;font-weight:700;color:var(--green)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.15;letter-spacing:-.048em;margin:10px 0 15px}
+h2{font-size:22px;letter-spacing:-.04em}
+.intro p,.notes,#status{color:#4d6861}
+.demo,.panel{padding:28px;background:white;border:1px solid var(--line);border-radius:22px;margin-bottom:22px;box-shadow:0 6px 16px #18383005}
+.tabs{gap:6px;margin-bottom:18px}
+.tabs button{padding:8px 13px;border-radius:22px}
+input{width:100%;font:16px/1.6 ui-monospace,monospace;margin:6px 0 14px}
+.outputs,.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.outputs>div{background:#f4f5f2;padding:16px;border-radius:12px;overflow-wrap:anywhere;min-width:0}
+.outputs>div+div{background:#dff6eb}
+.outputs p{font-size:19px;font-weight:560;white-space:pre-wrap;margin-top:4px;min-height:1.5em}
+.stats{grid-template-columns:repeat(3,1fr);gap:6px}
+strong{display:block;font-size:clamp(20px,4.4vw,34px);letter-spacing:-.045em}
+progress{width:100%;height:9px;accent-color:var(--green);margin:22px 0 16px}
+table{width:100%;border-collapse:collapse;margin:18px 0 22px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:11px 3px;border-bottom:1px solid var(--line)}
+th{color:#4b605d;font-size:13px}
+td:last-child{font-weight:650;color:var(--green)}
+tr>:first-child{text-align:left}
+#status,.notes,details,#summary{font-size:14px}
+details,.notes p,#summary{margin:16px 0}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+#cases p{padding:10px 0;border-bottom:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+.notes{max-width:730px;margin:38px 0}
+@media(max-width:580px){
+ body{padding:0 14px 36px}.intro{padding:28px 0 19px}.demo,.panel{padding:16px;border-radius:16px}
+ .outputs{grid-template-columns:1fr}.outputs>div{padding:12px}.tools{gap:7px}
+ th,td{font-size:12px;padding:11px 1px}small{font-size:10px}nav{gap:9px}
+ .tabs button,.star{padding:8px 10px;font-size:13px}.brand{font-size:18px}
+}

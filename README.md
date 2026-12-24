@@ -2,11 +2,13 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.29.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.29.0/NhipKey-0.29.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.29.0/NhipKey-0.29.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.29.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.30.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.30.0/NhipKey-0.30.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.30.0/NhipKey-0.30.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.30.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
 > **Bản thử nghiệm** dùng chữ ký ad hoc. ZIP cập nhật có thêm chữ ký Ed25519 của dự án. Chưa có Developer ID hoặc công chứng Apple. Nếu macOS chặn bản tải về, bạn có thể [kiểm tra mã và build tại máy](docs/GUIDE.md#build-tại-máy). Hãy giữ nguyên các cơ chế bảo vệ của macOS.
+
+[**Đo Smart Flow trên 82.000 mẫu →**](https://18c11003.github.io/NhipKey/benchmark/) · [Hướng dẫn thiết lập](docs/GUIDE.md#smart-flow) · [Góp câu gõ sai](https://github.com/18c11003/NhipKey/issues/new/choose)
 
 ## Dùng NhipKey trong ứng dụng của bạn
 
@@ -14,17 +16,26 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 Dùng `NhipKey().compose("chaof banj")` trong Swift hoặc `compose("chaof banj").result` trong JavaScript để nhận **chào bạn** ngay trên máy. Bản SDK 0.21.1 dùng engine của ứng dụng 0.21.0. Cài bằng `npm install nhipkey` từ [npm](https://www.npmjs.com/package/nhipkey), [tải gói từ GitHub](https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz) hoặc dùng trực tiếp tệp [typing.js](docs/typing.js).
 
-## Gõ xen tiếng Việt và tiếng Anh · macOS 0.29.0
+## Smart Flow · macOS 0.30.0
 
 Bật **VI → Smart Bilingual → Telex**, gõ thử trong TextEdit rồi nhấn **Space** để chốt từ.
 
 | Phím gõ | Kết quả |
 | --- | --- |
+| `minhf muoons theme moojt theme mowis` | mình muốn thêm một theme mới |
+| `ddawtj giups minhf taxi` | đặt giúp mình taxi |
+| `minhf ddang uoongs beer` | mình đang uống beer |
 | `tra tuwf car vaf car nhaf` | tra từ car và cả nhà |
 | `queen nghiax laf gif` | queen nghĩa là gì |
 | `minhf ddang timf light theme vaf theme thoong tin` | mình đang tìm light theme và thêm thông tin |
 
 Khi đứng riêng, `car` vẫn thành **cả**. Để giữ nguyên một từ tiếng Anh, nhấn **⌥ ⇧ Space** trước khi gõ từ đó. [Xem tuỳ chọn gõ và hoàn tác](docs/GUIDE.md#smart-typing)
+
+**Developer Mode 2.0** giữ tên nhánh trong `git switch -c theme` và cho gõ tiếng Việt trong `git commit -m "sửa lỗi"`. **Smooth Typing** kiểm tra lại từ sau khoảng dừng và bỏ qua sự kiện đã xử lý khi ứng dụng gửi lại đúng sự kiện đó.
+
+**Từ điển cá nhân** cho phép giữ `car` trong Chrome và gõ **cả** trong TextEdit. Bạn có thể xuất và nhập JSON. Đề xuất sau ba lần hoàn tác mặc định tắt và cần xác nhận trước khi lưu.
+
+**Benchmark web** so sánh Smart Flow trên trình duyệt với Web SDK trên cùng bộ mẫu. Kết quả phản ánh các mẫu tổng hợp và từ đơn, không đo độ trễ bàn phím macOS. Nếu NhipKey giúp bạn gõ thuận tay hơn, hãy tặng dự án một ⭐ trên GitHub.
 
 ## English Mastery · 0.20.0
 

@@ -79,7 +79,7 @@ struct PersonalRules: View {
                 Text("\(Lexicon.words(value.wrappedValue).count) từ").foregroundStyle(.secondary)
             }
             TextEditor(text: value).font(.body.monospaced()).scrollContentBackground(.hidden)
-                .frame(height: 227).padding(.vertical, 8).panel()
+                .frame(height: 154).padding(.vertical, 8).panel()
         }
     }
 
@@ -87,6 +87,8 @@ struct PersonalRules: View {
         let words = Lexicon.words(model.draft)
         let force = Lexicon.words(model.vietnameseDraft)
         return VStack(alignment: .leading, spacing: 16) {
+            WordScopes(model: model).padding(14).panel()
+            Text("Danh sách chung").font(.headline)
             Text("Áp dụng cho Smart Bilingual và Developer Mode trên máy này. Nhập phím gốc bằng EN, phân cách bằng dấu phẩy hoặc xuống dòng.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 16) {

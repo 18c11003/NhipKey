@@ -11,7 +11,7 @@ const samples = [...document.querySelectorAll("[data-id]")];
 let vni = false, selected = "chat", revision = 0;
 function render() {
   revision++;
-  const {result: text,count} = NhipKey.compose(raw.value,{vni,smart:byId("smart").checked,modern:byId("modern").checked});
+  const {result: text,count} = SmartFlow.compose(raw.value,{vni,developer:true,smart:byId("smart").checked,modern:byId("modern").checked});
   result.textContent = text;
   byId("count").textContent = count ? "Đã đổi " + count + " từ" : text ? "Giữ nguyên" : "Kết quả sẽ hiện tại đây.";
   copy.disabled = !text;

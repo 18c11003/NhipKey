@@ -70,6 +70,8 @@ final class TypingPreferences {
     private var sharedMode: TypingMode
     private var exceptions = Set<String>()
     private var preferred = Set<String>()
+    private var localRules: [String: [String: Bool]] = [:]
+    private var resolved: [String: (Set<String>, Set<String>)] = [:]
     private var preferredSource = ""
     private var exceptionSource = ""
     private var modern: Bool
@@ -128,6 +130,7 @@ final class TypingPreferences {
         globalEnglish = defaults.bool(forKey: "globalEnglish")
         defaultLayout = Layout(rawValue: defaults.string(forKey: "layout") ?? "") ?? .telex
         globalLayout = Layout(rawValue: defaults.string(forKey: "sharedLayout") ?? "") ?? defaultLayout
+        localRules = defaults.dictionary(forKey: PersonalLexicon.key) as? [String: [String: Bool]] ?? [:]
         reloadExceptions()
     }
 
@@ -135,6 +138,7 @@ final class TypingPreferences {
         let source = studio?.string(forKey: Lexicon.personalKey) ?? ""
         let vietnamese = studio?.string(forKey: Lexicon.preferredKey) ?? ""
         guard source != exceptionSource || vietnamese != preferredSource else { return }
+        resolved.removeAll()
         preferredSource = vietnamese
         preferred = Lexicon.words(vietnamese)
         exceptionSource = source
@@ -292,11 +296,19 @@ final class TypingPreferences {
     func composer(in id: String?) -> Composer {
         let local = id.flatMap { layouts[$0] }.flatMap(Layout.init(rawValue:))
         let selected = mode(in: id)
+        var rules = (exceptions, preferred)
+        if let id, localRules[id] != nil {
+            if let cached = resolved[id] { rules = cached }
+            else {
+                rules = PersonalLexicon(literal: exceptions, vietnamese: preferred, apps: localRules).applying(id)
+                resolved[id] = rules
+            }
+        }
         let spelling = toneSpelling && selected != .developer && TextClient(id) != .spotlight &&
             AppContext.identify(id ?? "") != .terminal && !terminalMode(in: id)
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
                         modern: modern, toneOverrides: toneOverrides, restore: restore,
-                        mode: selected, exceptions: exceptions, preferred: preferred, toneSpelling: spelling,
+                        mode: selected, exceptions: rules.0, preferred: rules.1, toneSpelling: spelling,
                         standaloneEnglish: standaloneEnglish,
                         englishPhrases: englishPhrases && !terminalMode(in: id) &&
                             AppContext.identify(id ?? "") != .terminal)

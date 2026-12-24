@@ -269,6 +269,7 @@ struct EnglishOpening {
     let raw: String
     let rendered: String
     let embedded: Bool
+    private let design: Bool
 
     init?(_ raw: String, rendered: String, in context: WritingContext, composer: Composer) {
         guard composer.readsEnglishPhrases, raw != rendered,
@@ -279,6 +280,7 @@ struct EnglishOpening {
         // must not turn the kinship term into "car".
         guard !context.protectsKinship(lower), !composer.preferred.contains(lower),
               !composer.exceptions.contains(lower), EnglishWords.contains(lower) else { return nil }
+        design = lower == "theme" && context.expectsTheme
         embedded = context.inVietnamese
         self.raw = raw
         self.rendered = rendered
@@ -386,6 +388,9 @@ struct EnglishOpening {
         guard !composer.preferred.contains(first), !composer.exceptions.contains(first),
               !composer.preferred.contains(second), !composer.exceptions.contains(second) else { return nil }
         if accepts(first, second) { return next }
+        if design, ["cho","trong","cuar","mowis","toosi","sangs","ddepj","macos","wordpress","vscode"].contains(second) {
+            return composer.render(composer.parse(next), raw: next, final: true)
+        }
         // Leave the proper name Nghĩa alone. Accept different Telex tone orders.
         guard next.utf8.count == 6, next.hasPrefix("ngh") else { return nil }
         let value = composer.render(composer.parse(next), raw: next, final: true)
@@ -417,7 +422,9 @@ struct WritingContext {
     // Only these short cues survive a space. Never keep the user's words.
     private enum Lookup { case none, verb, meaning, pronunciation, headword }
     private var lookup = Lookup.none
-    var expectsEnglishWord: Bool { englishNext || lookup == .headword || pairTargets != nil }
+    private var flow = SmartFlow()
+    var expectsTheme: Bool { flow.expectsTheme }
+    var expectsEnglishWord: Bool { flow.active || englishNext || lookup == .headword || pairTargets != nil }
 
     private mutating func updateLookup(_ word: String) {
         switch (lookup, word) {
@@ -434,10 +441,14 @@ struct WritingContext {
         word == "car" && prompt.contains(.kinship)
     }
 
+    private func designResponse(_ word: String) -> Bool {
+        word.contains(where: { !$0.isASCII }) || word == "cho" || word == "trong"
+    }
+
     mutating func acceptEnglish(_ last: String, before boundary: Character?, embedded: Bool) {
         self = Self()
         if boundary == " " {
-            if embedded || last.lowercased() == "nghĩa" {
+            if embedded || designResponse(last) {
                 previous = .vietnamese
             } else {
                 previous = .english
@@ -458,9 +469,12 @@ struct WritingContext {
         if !composer.exceptions.isEmpty && composer.exceptions.contains(lower) { return true }
         if let boundary, "@_/\\".contains(boundary) { return true }
         if composer.mode == .developer {
-            if let boundary, "([=+$".contains(boundary) || boundary.isNumber { return true }
+            if let boundary, "([=+$-".contains(boundary) || boundary.isNumber ||
+                (boundary == "." && EnglishWords.contains(lower)) { return true }
         }
         if !composer.preferred.isEmpty && composer.preferred.contains(lower) { return false }
+        if composer.layout == .telex, (composer.readsEnglishPhrases || composer.mode == .developer),
+           flow.protects(lower, final: final, developer: composer.mode == .developer) { return true }
         let hints = Lexicon.hints(for: lower)
         if composer.mode == .developer {
             if hints.contains(.code) { return true }
@@ -515,19 +529,23 @@ struct WritingContext {
             spellingHints = [:]
         }
         guard mode != .vietnamese else { return }
+        let word = rendered.lowercased()
+        if mode == .developer || englishPhrases {
+            flow.advance(word, before: boundary, mode: mode, startsClause: startsClause)
+        }
         let completingLead = englishNext || lookup == .headword
         let targets = pairTargets
         pairTargets = nil
         englishNext = false
         if englishPhrases && boundary == " " && !literal {
-            updateLookup(rendered.lowercased())
+            updateLookup(word)
         } else {
             lookup = .none
         }
         if boundary == " " {
             if literal { self = Self(); previous = .english }
             else if !raw.isEmpty {
-                let lower = rendered.lowercased()
+                let lower = word
                 let asksAboutFile = prompt.contains(.asksAboutFile)
                 prompt = Lexicon.hints(for: lower)
                 // Preserve the image format in "upload file gif", but let

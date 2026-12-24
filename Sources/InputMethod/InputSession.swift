@@ -35,6 +35,8 @@ final class InputSession {
     }
     private var recovery: Recovery?
     private var expiry: DispatchWorkItem?
+    var recoveredWord: ((String) -> Void)?
+    private weak var consumed: NSEvent?
 
     private func forgetRecovery() {
         recovery = nil
@@ -73,6 +75,9 @@ final class InputSession {
               client.markedRange() == mark else { return false }
         reset()
         client.insertText(saved.original, replacementRange: saved.range)
+        if composer.mode == .smart && composer.layout == .telex {
+            recoveredWord?(String(saved.original.dropLast()).lowercased())
+        }
         return true
     }
 
@@ -120,6 +125,7 @@ final class InputSession {
     }
 
     func reset() {
+        consumed = nil
         literalStart = nil
         literalLength = 0
         expectedWordStart = nil
@@ -138,6 +144,10 @@ final class InputSession {
                 completesSearch: Bool = false, searchPanel: Bool = false, quickRecovery: Bool = false,
                 allowLiteralShortcut: Bool = false) -> Bool {
         guard !updatingClient else { return false }
+        // Some hosts deliver the same event twice. Only coalesce the exact
+        // event we consumed. Two real presses (including aa) stay distinct.
+        if event === consumed { return true }
+        consumed = nil
         if allowLiteralShortcut, !direct, raw.isEmpty, !longToken, !context.literal,
            event.keyCode == 49, event.modifierFlags.intersection(SwitchShortcut.relevant) == [.option, .shift] {
             if !event.isARepeat {
@@ -235,7 +245,11 @@ final class InputSession {
                 if continues || event.keyCode == 51 || key == " " {
                     suggestion = active.completion(in: client)
                 }
-                if active.awaitingHost && !active.matches(in: client) {
+                // A delayed host edit can leave the caret at exactly the same
+                // offset. Never resume an obsolete prefix after a pause.
+                let paused = event.timestamp - active.time > 0.35
+                if (active.awaitingHost || (paused && suggestion == nil && continues && active.hasCaret(in: client))) &&
+                    !active.matches(in: client) {
                     reset()
                     return false
                 }
@@ -441,6 +455,7 @@ final class InputSession {
                 inline = InlineWord(start: active.start, text: marked, time: event.timestamp,
                                     canComplete: active.canComplete, priorSpelling: prior)
                 lastKeyTime = event.timestamp
+                if !nativeDelete { consumed = event }
                 return !nativeDelete
             }
             // Chrome also executes deleteBackward after a plain replacement.
@@ -467,6 +482,7 @@ final class InputSession {
         } else {
             display = marked
         }
+        consumed = event
         client.setMarkedText(display, selectionRange: NSRange(location: markedLength, length: 0),
                              replacementRange: replacement)
         return true

@@ -114,3 +114,67 @@ struct TextMacro: Codable, Identifiable, Equatable {
         return text + (trailingSpace ? " " : "")
     }
 }
+
+/// A scoped override wins over either global list. True means Vietnamese.
+struct PersonalLexicon: Codable, Equatable {
+    static let key = "appWordRules"
+    static let learning = "suggestOnRecovery"
+    var version = 1
+    var literal: Set<String> = []
+    var vietnamese: Set<String> = []
+    var apps: [String: [String: Bool]] = [:]
+
+    static func valid(_ word: String) -> Bool {
+        (1...Composer.limit).contains(word.utf8.count) &&
+            word.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) }
+    }
+
+    func validate() throws {
+        guard version == 1, literal.isDisjoint(with: vietnamese), apps.count <= 256,
+              literal.count + vietnamese.count + apps.values.reduce(0, { $0 + $1.count }) <= 20000,
+              literal.allSatisfy(Self.valid), vietnamese.allSatisfy(Self.valid),
+              apps.allSatisfy({ id, rules in
+                  (1...255).contains(id.utf8.count) &&
+                  id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || ".-_".contains($0)) } &&
+                  rules.keys.allSatisfy(Self.valid)
+              }) else { throw CocoaError(.fileReadCorruptFile) }
+    }
+
+    static func decode(_ data: Data) throws -> Self {
+        guard data.count <= 1_048_576 else { throw CocoaError(.fileReadTooLarge) }
+        let value = try JSONDecoder().decode(Self.self, from: data)
+        try value.validate()
+        return value
+    }
+
+    func applying(_ id: String?) -> (Set<String>, Set<String>) {
+        guard let id, let local = apps[id] else { return (literal, vietnamese) }
+        var keep = literal, force = vietnamese
+        for (word, vi) in local {
+            if vi { force.insert(word); keep.remove(word) }
+            else { keep.insert(word); force.remove(word) }
+        }
+        return (keep, force)
+    }
+}
+
+/// A single opt-in counter in memory. Only explicit, verified recoveries
+/// of dictionary words qualify. Never record surrounding input.
+struct RuleSuggestions {
+    private var app = ""
+    private var word = ""
+    private var count = 0
+
+    mutating func record(_ candidate: String, in id: String) {
+        guard !id.isEmpty, candidate.count >= 3, PersonalLexicon.valid(candidate),
+              EnglishWords.contains(candidate) else { return }
+        if app != id || word != candidate {
+            app = id
+            word = candidate
+            count = 0
+        }
+        count = min(3, count + 1)
+    }
+
+    func candidate(in id: String) -> String? { id == app && count == 3 ? word : nil }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';img-src 'self';connect-src 'self';base-uri 'none';form-action 'none'">
+<meta name="description" content="Đo khả năng gõ xen kẽ Việt và Anh trên trình duyệt với 82.000 mẫu công khai. Tự thử NhipKey Smart Flow ngay trên máy của bạn.">
+<title>NhipKey · Đo Smart Flow</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="bench.css">
+<script defer src="../typing.js"></script>
+<script defer src="../flow.js"></script>
+<script defer src="corpus.js"></script>
+<script defer src="bench.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../"><img width="36" height="36" src="../mark.svg" alt="">NhipKey</a>
+<nav><a href="../">Playground</a><a class="star" href="https://github.com/18c11003/NhipKey">☆ Star</a></nav></header>
+<main>
+<div class="intro"><small>SMART FLOW &nbsp; / &nbsp; 0.30.0</small>
+<h1>Một câu, hai ngôn ngữ.</h1>
+<p>Gõ thử Telex rồi đo độ chính xác trên 82.000 mẫu. Mọi phép tính chạy trong trình duyệt của bạn.</p></div>
+<section class="demo" aria-label="Thử Telex">
+<div class="tabs"><button aria-pressed="true">Gõ xen kẽ</button><button aria-pressed="false">Lệnh Git</button><button aria-pressed="false">Chính tả</button></div>
+<label for="raw">Phím gõ</label><input id="raw" autocomplete="off" maxlength="500" spellcheck="false" value="minhf muoons theme moojt theme mowis">
+<div class="outputs"><div><small>WEB SDK</small><p id="plain"></p></div><div><small>SMART FLOW</small><p id="smart"></p></div></div>
+</section>
+<section class="panel" aria-labelledby="heading">
+<div class="toolbar"><h2 id="heading">Đo trên máy này</h2>
+<div class="tools"><select aria-label="Nhóm mẫu" id="group"><option value="all">Tất cả nhóm</option></select>
+<button class="primary" id="run">Chạy đo</button></div></div>
+<progress value="0" max="82000" aria-label="Số mẫu đã chạy"></progress>
+<div class="stats"><div><small>ĐÃ CHẠY</small><strong id="total">0</strong></div><div><small>KHỚP MẪU</small><strong id="score">—</strong></div><div><small>P95 · MS/MẪU</small><strong id="p95">—</strong></div></div>
+<table><thead><tr><th>Nhóm</th><th>Mẫu</th><th>Web SDK</th><th>Smart Flow</th></tr></thead><tbody></tbody></table>
+<div class="toolbar"><span id="status" role="status">Sẵn sàng đo hai phiên bản web.</span><button id="copy" disabled>Sao chép kết quả</button></div>
+<p hidden id="summary"></p>
+<details id="errors" hidden><summary>Xem các mẫu chưa khớp</summary><div id="cases"></div></details>
+</section>
+<section class="notes">
+<h2>Cách đọc kết quả</h2>
+<p>Mỗi cột là tỷ lệ khớp hoàn toàn với văn bản mẫu. Bản Smart Flow dùng Telex và bật xử lý mã trong nhóm lệnh. Web SDK là bộ chuyển đổi gốc của Playground. Cả hai đều chạy tại đây, độc lập với bộ gõ macOS.</p>
+<p>50.000 <a href="../learn/credits.txt">từ tiếng Anh</a> được gõ riêng lẻ. Các từ trùng phím Telex có thể được ưu tiên theo tiếng Việt. Những nhóm khác ghép theo <a href="corpus.js">mẫu cố định</a>, gồm năm dạng lệnh đổi số và thao tác xóa hai ký tự thừa trên chuỗi phím. Tỷ lệ này không đại diện cho mọi câu thực tế.</p>
+<p>P95 lấy phân vị 95 của thời gian trung bình từng lô 100 mẫu Smart Flow, không tính tải từ điển. Việc đo không kiểm tra màn hình, độ trễ bàn phím, con trỏ hay ứng dụng trên Mac. Nội dung ô thử không được gửi đi hoặc đưa vào kết quả chia sẻ.</p>
+<a href="https://github.com/18c11003/NhipKey/issues/new/choose">Góp một trường hợp gõ sai ↗</a>
+</section></main></body></html>

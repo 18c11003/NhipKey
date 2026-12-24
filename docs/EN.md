@@ -1,6 +1,6 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.29.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.29.0/NhipKey-0.29.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.30.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.30.0/NhipKey-0.30.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
@@ -8,7 +8,13 @@ A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKi
 
 Use [NhipKeyCore and the Web SDK](SDK.md) for offline Telex and VNI input. SDK 0.21.1 is based on the 0.21.0 app. [Find a first contribution](../CONTRIBUTING.md) or [report an SDK issue](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml).
 
-## Bilingual typing · macOS 0.29.0 preview
+## Smart Flow · macOS 0.30.0 preview
+
+Try `minhf muoons theme moojt theme mowis` → **mình muốn thêm một theme mới** in Smart Bilingual. Developer Mode protects commands such as `git switch -c theme`. Inline input rechecks the word after a pause and ignores repeated delivery of a consumed event.
+
+Open **Từ điển cá nhân** in Studio for app-specific word rules and JSON import/export. Optional suggestions use one in-memory counter and require explicit approval after three recoveries of the same English word in the same app.
+
+[Run 82,000 browser cases](https://18c11003.github.io/NhipKey/benchmark/) to compare the web preview with the Web SDK. The score covers templates and isolated words. It does not measure native keyboard latency or cursor behavior.
 
 In TextEdit, select **VI**, **Smart Bilingual** and **Telex**. Type `tra tuwf car vaf car nhaf` and press Space to get **tra từ car và cả nhà**. For a single English word, press **Option + Shift + Space** before typing it.
 

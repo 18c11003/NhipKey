@@ -6,7 +6,14 @@ import InputMethodKit
 
 @objc(NhipKeyController)
 final class NhipKeyController: IMKInputController {
-    private let session = InputSession()
+    private lazy var session: InputSession = {
+        let input = InputSession()
+        input.recoveredWord = { [weak self] word in
+            guard let self, let id = self.appID else { return }
+            self.bar.suggest(word, in: id)
+        }
+        return input
+    }()
     private var chord = ControlShift()
     private var bar: ModeBar { .shared }
     private var surface = TextClient.standard

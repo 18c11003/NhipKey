@@ -74,7 +74,7 @@ struct SettingsView: View {
                 case .general: general
                 case .shortcut: shortcuts
                 case .macros: MacroList(model: model)
-                case .dictionary: PersonalRules(model: model)
+                case .dictionary: ScrollView { PersonalRules(model: model).padding(.trailing, 8) }
                 case .preview: StudioView(model: model)
                 }
                 Spacer(minLength: 0)

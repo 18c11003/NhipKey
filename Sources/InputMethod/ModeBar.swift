@@ -15,6 +15,26 @@ final class ModeBar: NSObject, NSMenuDelegate {
     private var frontID: String?
     private var selected = false
     private var menuID: String?
+    private var suggestions = RuleSuggestions()
+
+    func suggest(_ word: String, in id: String) {
+        guard UserDefaults.standard.bool(forKey: PersonalLexicon.learning),
+              !IsSecureEventInputEnabled(), !preferences.terminalMode(in: id),
+              AppContext.identify(id) != .terminal, TextClient(id) != .spotlight else { return }
+        suggestions.record(word, in: id)
+    }
+
+    @objc private func acceptRule(_ item: NSMenuItem) {
+        guard let id = menuID, let word = item.representedObject as? String,
+              suggestions.candidate(in: id) == word, !IsSecureEventInputEnabled(),
+              UserDefaults.standard.bool(forKey: PersonalLexicon.learning) else { return }
+        let defaults = UserDefaults.standard
+        var apps = defaults.dictionary(forKey: PersonalLexicon.key) as? [String: [String: Bool]] ?? [:]
+        apps[id, default: [:]][word] = false
+        defaults.set(apps, forKey: PersonalLexicon.key)
+        suggestions = RuleSuggestions()
+        KeyboardOptions.notify(defaults)
+    }
 
     private override init() {
         super.init()
@@ -35,6 +55,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
 
     @objc private func reload(_ notification: Notification) {
         UserDefaults.standard.synchronize()
+        suggestions = RuleSuggestions()
         let wasAutomatic = preferences.autoTerminal
         preferences = TypingPreferences()
         if preferences.autoTerminal && !wasAutomatic {
@@ -130,6 +151,13 @@ final class ModeBar: NSObject, NSMenuDelegate {
             menu.addItem(.sectionHeader(title: header))
         } else {
             menu.addItem(withTitle: header, action: nil, keyEquivalent: "").isEnabled = false
+        }
+        if let id = menuID, let word = suggestions.candidate(in: id),
+           !IsSecureEventInputEnabled(), !preferences.terminalMode(in: id) {
+            let rule = menu.addItem(withTitle: "Luôn giữ “" + word + "” trong " + (app ?? id),
+                                    action: #selector(acceptRule(_:)), keyEquivalent: "")
+            rule.representedObject = word
+            rule.target = self
         }
         populate(menu, for: menuID, target: self)
     }

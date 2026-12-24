@@ -130,6 +130,16 @@ Trong Studio, nhấn **⇧⌘R** hoặc mở **Cứu văn bản**. Nhấn **Th�
 
 **Giới hạn** — Mỗi lần tối đa 16 KiB UTF-8, chỉ văn bản thuần. Telex và VNI dùng quy tắc song ngữ, từ điển cá nhân và cách đặt dấu của bạn. Công cụ bỏ qua các từ đã có dấu, nhiều dạng URL, email, tên chứa dấu gạch dưới và đoạn nằm giữa các dấu backtick. Quy tắc này có thể bỏ sót từ hoặc hiểu nhầm tiếng Anh. Kiểm tra trước khi dán. Công cụ không chạy macro, không lưu lịch sử chuyển đổi và không tự đọc bảng nhớ tạm chung.
 
+## Smart Flow
+
+1. Bật **VI → Smart Bilingual → Telex** và **Smart Typing → Nhận diện cụm tiếng Anh**. Gõ `minhf ddang chonj theme cho app` rồi nhấn Space để nhận **mình đang chọn theme cho app**. NhipKey có thể chờ từ sau để xác nhận. `chonj theme file` vẫn là **chọn thêm file**. Khi đứng riêng, `car` vẫn ưu tiên **cả** theo thiết lập mặc định.
+2. **Smooth Typing** đi kèm chế độ gõ trực tiếp. Sau khi tạm dừng, bộ gõ kiểm tra lại nội dung nếu con trỏ vẫn ở cuối từ. Nếu nội dung khác, bộ gõ bỏ trạng thái cũ để tránh ghi đè. Hai lần nhấn `a` riêng biệt vẫn tạo **â**. Cách hiển thị gợi ý và gạch dưới còn phụ thuộc ứng dụng.
+3. Trong **Developer Mode**, thử `git switch -c theme` hoặc `let car = new Car()`. Gõ `git commit -m "suwar looix"` để viết **git commit -m "sửa lỗi"**. Chỉ thử trong ô văn bản. Bộ gõ dùng quy tắc cho lệnh thông dụng ở đầu câu và tên sau từ khoá khai báo. Với đoạn mã dài hay cú pháp phức tạp, dùng **Ctrl + Shift** để chuyển EN.
+4. Mở **Từ điển cá nhân → Quy tắc theo ứng dụng**. Chọn Chrome, nhập `car`, chọn **Giữ nguyên** rồi nhấn **Áp dụng**. Quy tắc riêng được ưu tiên hơn danh sách chung trong chế độ song ngữ. Bấm dấu trừ để bỏ. **Xuất JSON** sao lưu hai danh sách chung và quy tắc theo ứng dụng. **Nhập JSON** thay thế các danh sách sau khi xác nhận. Tệp tối đa 1 MiB, 20.000 mục và 256 ứng dụng.
+5. Bật **Đề xuất giữ từ sau 3 lần hoàn tác** nếu muốn. Trong Smart Bilingual với Telex và khôi phục nhanh, nhấn **⌥ Esc** ngay sau Space để khôi phục phím gốc. Sau ba lần với cùng từ tiếng Anh từ ba ký tự trong cùng ứng dụng, mở **VI/EN** và chọn **Luôn giữ…** để lưu. Bộ đếm ở RAM chỉ theo dõi một cặp từ và ứng dụng, đặt lại khi đổi từ đủ điều kiện hoặc tải lại cấu hình. Tính năng mặc định tắt và bỏ qua Spotlight, terminal cùng chế độ nhập an toàn của macOS.
+
+[Thử bản web và đo 82.000 mẫu](https://18c11003.github.io/NhipKey/benchmark/). Trình duyệt dùng bản JavaScript rút gọn, có thể cho kết quả khác bộ gõ trên Mac. Nút sao chép chỉ lấy thống kê và đường dẫn.
+
 ## Smart Typing
 
 Mở **NhipKey Studio → Smart Typing** để tuỳ chỉnh. Bạn có thể dùng bộ gõ cơ bản mà không cấp quyền Trợ năng hoặc Theo dõi đầu vào.
