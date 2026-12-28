@@ -1,6 +1,6 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.30.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.30.0/NhipKey-0.30.0-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.30.1 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.30.1/NhipKey-0.30.1-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
@@ -8,7 +8,9 @@ A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKi
 
 Use [NhipKeyCore and the Web SDK](SDK.md) for offline Telex and VNI input. SDK 0.21.1 is based on the 0.21.0 app. [Find a first contribution](../CONTRIBUTING.md) or [report an SDK issue](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml).
 
-## Smart Flow · macOS 0.30.0 preview
+## Smart Flow · macOS 0.30.1 preview
+
+**Chrome address bar fix.** Press **⌘L** and type `ddawng nhaapj` in Vietnamese Telex mode. You should see **đăng nhập** even when Chrome suggests a URL after the first `d`.
 
 Try `minhf muoons theme moojt theme mowis` → **mình muốn thêm một theme mới** in Smart Bilingual. Developer Mode protects commands such as `git switch -c theme`. Inline input rechecks the word after a pause and ignores repeated delivery of a consumed event.
 

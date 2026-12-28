@@ -273,7 +273,7 @@ final class InputSession {
                     guard inlineTyping, (completesSearch || searchPanel), !editing, continues else { return false }
                     let selection = client.selectedRange()
                     guard selection.location == 0, selection.length > 0, selection.length < NSNotFound,
-                          selection.length == client.length() else { return false }
+                          InlineWord.endsField(selection, in: client, chrome: completesSearch && deferredRanges) else { return false }
                 }
             } else if ((self.guarded && !deferredRanges) || editing || !continues || event.timestamp - lastKeyTime > 0.25 || raw.utf8.count == Composer.limit),
                !stillMarked(in: client) {
@@ -405,7 +405,7 @@ final class InputSession {
         }
         if inlineTyping && raw.count == 1 && markedStart == nil && inline == nil && event.keyCode != 51 {
             let entry = InlineWord.begin(in: client, at: event.timestamp, completesSearch: completesSearch,
-                                         nextWord: expectedWordStart)
+                                         chrome: deferredRanges, nextWord: expectedWordStart)
             inline = entry?.word
             // Chromium may expose a collapsed range even when it is about
             // to overwrite a selection. At a phrase boundary, check only
@@ -453,7 +453,7 @@ final class InputSession {
                 // correct while Chromium still reports the previous spelling.
                 let prior = deferredRanges && active.range.length == markedLength && active.text != marked ? active.text : nil
                 inline = InlineWord(start: active.start, text: marked, time: event.timestamp,
-                                    canComplete: active.canComplete, priorSpelling: prior)
+                                    completionMode: active.completionMode, priorSpelling: prior)
                 lastKeyTime = event.timestamp
                 if !nativeDelete { consumed = event }
                 return !nativeDelete
@@ -550,14 +550,15 @@ private struct InlineWord {
     let start: Int
     let text: String
     let time: TimeInterval
-    private(set) var canComplete = false
+    enum CompletionMode { case none, standard, chrome }
+    private(set) var completionMode = CompletionMode.none
     private(set) var priorSpelling: String? = nil
     private(set) var awaitingHost = false
     private(set) var opening: EnglishOpening? = nil
     var range: NSRange { NSRange(location: start, length: text.utf16.count) }
 
     static func begin(in client: IMKTextInput, at time: TimeInterval, completesSearch: Bool,
-                      nextWord: Int?) -> (word: Self, fresh: Bool)? {
+                      chrome: Bool, nextWord: Int?) -> (word: Self, fresh: Bool)? {
         let caret = client.selectedRange()
         guard caret.location >= 0, caret.location < NSNotFound - 2 * Composer.limit - 2,
               caret.length >= 0, caret.length < NSNotFound - caret.location,
@@ -566,13 +567,29 @@ private struct InlineWord {
         // ⌘A). Let the host replace its own selection on the first insert.
         // Continue only at the expected end of a whole-field search.
         let search = completesSearch && (caret.location == 0 || caret.location == nextWord) &&
-            NSMaxRange(caret) == client.length()
+            endsField(caret, in: client, chrome: chrome)
         // Replacing a selection can start exactly where the last space
         // ended. Don't rewrite the word to its left. A search field's
         // selected completion still belongs to the current query.
         let fresh = caret.location == 0 || (nextWord != nil && nextWord != caret.location)
             || (caret.length > 0 && !search)
-        return (InlineWord(start: caret.location, text: "", time: time, canComplete: search), fresh)
+        let mode: CompletionMode = search ? (chrome ? .chrome : .standard) : .none
+        return (InlineWord(start: caret.location, text: "", time: time, completionMode: mode), fresh)
+    }
+
+    // Chrome's omnibox can report length zero even for a selected URL or
+    // suggestion. Check the last occupied position and the boundary separately.
+    // Never infer the word start from the suggestion or retain its contents.
+    static func endsField(_ selection: NSRange, in client: IMKTextInput, chrome: Bool) -> Bool {
+        let end = NSMaxRange(selection)
+        let length = client.length()
+        guard chrome, length == 0 else { return end == length }
+        if end > 0 {
+            let last = NSRange(location: end - 1, length: 1)
+            guard client.attributedSubstring(from: last)?.length == 1 else { return false }
+        }
+        let next = NSRange(location: end, length: 1)
+        return (client.attributedSubstring(from: next)?.length ?? 0) == 0
     }
 
     private static func unmarked(_ client: IMKTextInput) -> Bool {
@@ -597,7 +614,7 @@ private struct InlineWord {
     }
 
     func awaiting(_ key: Character, at time: TimeInterval) -> Self {
-        Self(start: start, text: text + String(key), time: time, awaitingHost: true)
+        Self(start: start, text: text + String(key), time: time, completionMode: completionMode, awaitingHost: true)
     }
 
     func isOneBehind(in client: IMKTextInput) -> Bool {
@@ -623,15 +640,15 @@ private struct InlineWord {
         return hasCaret(in: client)
     }
 
-    // Safari selects a suggested suffix as soon as the first letter is
+    // Safari and Chrome can select a suggested suffix as soon as the first letter is
     // typed. Only accept one following our entire query, never text that
     // was already present after the original selection.
     func completion(in client: IMKTextInput) -> NSRange? {
-        guard canComplete else { return nil }
+        guard completionMode != .none else { return nil }
         let selected = client.selectedRange()
         guard selected.location == NSMaxRange(range), selected.length > 0,
               selected.length < NSNotFound - selected.location,
-              NSMaxRange(selected) == client.length() else { return nil }
+              Self.endsField(selected, in: client, chrome: completionMode == .chrome) else { return nil }
         return selected
     }
 

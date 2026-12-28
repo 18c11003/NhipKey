@@ -2,7 +2,7 @@
 
 **Gõ tiếng Việt xen tiếng Anh trên Mac. Quên bật VI? Cứu cả đoạn Telex hoặc VNI mà không phải gõ lại.**
 
-[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.30.0 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.30.0/NhipKey-0.30.0-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.30.0/NhipKey-0.30.0-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.30.0) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
+[**Gõ thử ngay trên web**](https://18c11003.github.io/NhipKey/) · [**↓ Tải NhipKey 0.30.1 · DMG**](https://github.com/18c11003/NhipKey/releases/download/v0.30.1/NhipKey-0.30.1-macOS.dmg) · [ZIP](https://github.com/18c11003/NhipKey/releases/download/v0.30.1/NhipKey-0.30.1-macOS.zip) · [SHA-256 và ghi chú](https://github.com/18c11003/NhipKey/releases/tag/v0.30.1) · [English](docs/EN.md) · [Thảo luận](https://github.com/18c11003/NhipKey/discussions) · [GitHub Actions](https://github.com/18c11003/NhipKey/actions/workflows/build.yml)
 
 macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến · Chỉ tính năng tự nhận diện terminal cần Trợ năng
 
@@ -16,7 +16,9 @@ macOS 13+ · Apple Silicon và Intel · Bộ gõ hoạt động ngoại tuyến 
 
 Dùng `NhipKey().compose("chaof banj")` trong Swift hoặc `compose("chaof banj").result` trong JavaScript để nhận **chào bạn** ngay trên máy. Bản SDK 0.21.1 dùng engine của ứng dụng 0.21.0. Cài bằng `npm install nhipkey` từ [npm](https://www.npmjs.com/package/nhipkey), [tải gói từ GitHub](https://github.com/18c11003/NhipKey/releases/download/v0.21.1/nhipkey-0.21.1.tgz) hoặc dùng trực tiếp tệp [typing.js](docs/typing.js).
 
-## Smart Flow · macOS 0.30.0
+## Smart Flow · macOS 0.30.1
+
+**Sửa lỗi thanh địa chỉ Chrome.** Nhấn **⌘L** rồi gõ `ddawng nhaapj` bằng Telex. Bạn sẽ thấy **đăng nhập** ngay cả khi Chrome gợi ý địa chỉ sau phím `d` đầu tiên.
 
 Bật **VI → Smart Bilingual → Telex**, gõ thử trong TextEdit rồi nhấn **Space** để chốt từ.
 

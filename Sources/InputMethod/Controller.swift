@@ -68,7 +68,8 @@ final class NhipKeyController: IMKInputController {
                                   deferredRanges: surface == .chromium, checkSelection: surface != .chromium,
                                   mixedNormalization: surface == .word,
                                   quietComposition: prefs.quietComposition, inlineTyping: prefs.inlineTyping(in: appID),
-                                  completesSearch: appID == "com.apple.Safari" || appID == "com.apple.SafariTechnologyPreview",
+                                  completesSearch: appID == "com.apple.Safari" || appID == "com.apple.SafariTechnologyPreview" ||
+                                      appID == "com.google.Chrome" || appID == "com.google.Chrome.beta",
                                   searchPanel: surface == .spotlight, quickRecovery: prefs.quickRecovery && surface != .spotlight &&
                                       !prefs.isTerminal(appID ?? "") &&
                                       !TypingPreferences.codeApps.contains(appID ?? ""),
