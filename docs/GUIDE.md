@@ -130,15 +130,23 @@ Trong Studio, nhấn **⇧⌘R** hoặc mở **Cứu văn bản**. Nhấn **Th�
 
 **Giới hạn** — Mỗi lần tối đa 16 KiB UTF-8, chỉ văn bản thuần. Telex và VNI dùng quy tắc song ngữ, từ điển cá nhân và cách đặt dấu của bạn. Công cụ bỏ qua các từ đã có dấu, nhiều dạng URL, email, tên chứa dấu gạch dưới và đoạn nằm giữa các dấu backtick. Quy tắc này có thể bỏ sót từ hoặc hiểu nhầm tiếng Anh. Kiểm tra trước khi dán. Công cụ không chạy macro, không lưu lịch sử chuyển đổi và không tự đọc bảng nhớ tạm chung.
 
+## Native Flow
+
+- **Smart Bilingual 4.0** dùng quy tắc cục bộ và giữ ngữ cảnh ngắn. Trong VI với Telex và nhận diện cụm tiếng Anh, thử `nghe nhacj Queen`, `xem phim Cars` và `guiwr file theme.json`. Bạn sẽ thấy **nghe nhạc Queen**, **xem phim Cars** và **gửi file theme.json**. Khi thiếu ngữ cảnh, `queen` vẫn ưu tiên **quên** theo mặc định.
+- **Smooth Typing 3.0** kiểm tra vùng chữ trước khi sửa lại sau khoảng dừng trên 150 ms và trước khi mở rộng macro khi gõ trực tiếp. Nếu ứng dụng đã thay nội dung, bộ gõ có thể bỏ qua lần chuyển dấu đó.
+- **Developer Mode 3.0** giữ đoạn mã giữa hai dấu backtick trên một dòng. Trong **Smart Typing**, có thể bật **Nhận diện terminal Cursor và Windsurf** độc lập với VS Code. Mở menu VI/EN trong từng IDE để yêu cầu quyền nếu cần. Bật thêm **Nhận diện tìm kiếm và AI Chat** để dùng EN trong ô tìm kiếm và VI song ngữ trong ô chat. Trở về trình soạn thảo sẽ khôi phục cấu hình cũ. Tính năng thử nghiệm dùng tên lớp giao diện của ô đang nhập và tối đa sáu phần tử cha. Nếu nhận diện sai, chuyển thủ công hoặc tắt tùy chọn.
+- **Smart Typing → Sửa chính tả** có ba mức. **Thủ công** tắt tự sửa. **An toàn** sửa các lỗi thường gặp như “chắt chắn” → “chắc chắn”. **Cân bằng** thêm một số cặp dễ nhầm như “giành cho” → “dành cho”. Sửa từ trước cần chế độ gõ trực tiếp và hai từ liền nhau. Dùng **⌥ Esc** ngay sau Space nếu cần hoàn tác ở ứng dụng hỗ trợ.
+- **Studio → Typing Lab** có tám mẫu. Chọn nguồn nhập trên Mac và kiểm tra VI/EN của riêng Studio. Chọn nhãn tương ứng, gõ mẫu rồi bấm **Ghi kết quả**. Mỗi bài giữ lượt ghi cuối khi còn ở trang. [Battle 60 giây](https://18c11003.github.io/NhipKey/battle/) tính điểm theo ký tự đúng vị trí trên phần đã nhập. Điểm phụ thuộc người gõ. Chỉ chuyển ví dụ sang GitHub sau khi đã xem trước và loại bỏ thông tin riêng tư.
+
 ## Smart Flow
 
 1. Bật **VI → Smart Bilingual → Telex** và **Smart Typing → Nhận diện cụm tiếng Anh**. Gõ `minhf ddang chonj theme cho app` rồi nhấn Space để nhận **mình đang chọn theme cho app**. NhipKey có thể chờ từ sau để xác nhận. `chonj theme file` vẫn là **chọn thêm file**. Khi đứng riêng, `car` vẫn ưu tiên **cả** theo thiết lập mặc định.
 2. **Smooth Typing** đi kèm chế độ gõ trực tiếp. Sau khi tạm dừng, bộ gõ kiểm tra lại nội dung nếu con trỏ vẫn ở cuối từ. Nếu nội dung khác, bộ gõ bỏ trạng thái cũ để tránh ghi đè. Hai lần nhấn `a` riêng biệt vẫn tạo **â**. Cách hiển thị gợi ý và gạch dưới còn phụ thuộc ứng dụng.
 3. Trong **Developer Mode**, thử `git switch -c theme` hoặc `let car = new Car()`. Gõ `git commit -m "suwar looix"` để viết **git commit -m "sửa lỗi"**. Chỉ thử trong ô văn bản. Bộ gõ dùng quy tắc cho lệnh thông dụng ở đầu câu và tên sau từ khoá khai báo. Với đoạn mã dài hay cú pháp phức tạp, dùng **Ctrl + Shift** để chuyển EN.
 4. Mở **Từ điển cá nhân → Quy tắc theo ứng dụng**. Chọn Chrome, nhập `car`, chọn **Giữ nguyên** rồi nhấn **Áp dụng**. Quy tắc riêng được ưu tiên hơn danh sách chung trong chế độ song ngữ. Bấm dấu trừ để bỏ. **Xuất JSON** sao lưu hai danh sách chung và quy tắc theo ứng dụng. **Nhập JSON** thay thế các danh sách sau khi xác nhận. Tệp tối đa 1 MiB, 20.000 mục và 256 ứng dụng.
-5. Bật **Đề xuất giữ từ sau 3 lần hoàn tác** nếu muốn. Trong Smart Bilingual với Telex và khôi phục nhanh, nhấn **⌥ Esc** ngay sau Space để khôi phục phím gốc. Sau ba lần với cùng từ tiếng Anh từ ba ký tự trong cùng ứng dụng, mở **VI/EN** và chọn **Luôn giữ…** để lưu. Bộ đếm ở RAM chỉ theo dõi một cặp từ và ứng dụng, đặt lại khi đổi từ đủ điều kiện hoặc tải lại cấu hình. Tính năng mặc định tắt và bỏ qua Spotlight, terminal cùng chế độ nhập an toàn của macOS.
+5. Bật **Đề xuất giữ từ sau 3 lần hoàn tác** nếu muốn. Trong Smart Bilingual với Telex và khôi phục nhanh, nhấn **⌥ Esc** ngay sau Space để khôi phục phím gốc. Sau ba lần với cùng từ tiếng Anh từ ba ký tự trong cùng ứng dụng, mở **VI/EN** và chọn **Luôn giữ…** để lưu. Bộ đếm chỉ giữ tối đa 16 cặp từ và ứng dụng trong RAM. **Bỏ qua đề xuất** đếm lại từ đầu. **Tạm ngừng gợi ý từ này** có hiệu lực đến khi tải lại cấu hình hoặc cặp đó được thay thế. Tính năng mặc định tắt và bỏ qua Spotlight, terminal cùng chế độ nhập an toàn của macOS.
 
-[Thử bản web và đo 82.000 mẫu](https://18c11003.github.io/NhipKey/benchmark/). Trình duyệt dùng bản JavaScript rút gọn, có thể cho kết quả khác bộ gõ trên Mac. Nút sao chép chỉ lấy thống kê và đường dẫn.
+[Thử bản web và đo 152.000 mẫu](https://18c11003.github.io/NhipKey/benchmark/). Trình duyệt dùng bản JavaScript rút gọn, có thể cho kết quả khác bộ gõ trên Mac. Nút sao chép chỉ lấy thống kê và đường dẫn.
 
 ## Smart Typing
 
@@ -157,7 +165,7 @@ Trong **Studio → Smart Typing**, bật **Nhận diện cụm tiếng Anh** và
 
 - **⌥ ⇧ Space** trước một từ giữ nguyên các phím chữ và số của từ đó. Khi ngắt từ hoặc dừng 4 giây, bộ gõ trở lại VI. Phím tắt này tắt trong terminal.
 - **Gõ không gạch dưới** bật mặc định cho Safari, Spotlight, Chrome và TextEdit. Bạn có thể thay đổi theo ứng dụng ở mục **Ứng dụng**. Nếu ứng dụng báo vị trí không khớp, bộ gõ có thể bỏ qua việc sửa.
-- **Sửa hỏi/ngã và lỗi chính tả** dùng quy tắc cục bộ cho các trường hợp như “trãi nghiệm” → “trải nghiệm”. Tính năng này tắt trong Developer Mode, terminal và Spotlight. Để duyệt từng đề xuất, vào **Cứu văn bản → Chính tả**.
+- **Sửa chính tả** dùng quy tắc cục bộ cho các trường hợp như “trãi nghiệm” → “trải nghiệm”. Tính năng này tắt trong Developer Mode, terminal và Spotlight. Để duyệt từng đề xuất, vào **Cứu văn bản → Chính tả**.
 
 ### Khôi phục từ ngay sau Space
 

@@ -245,11 +245,14 @@ final class InputSession {
                 if continues || event.keyCode == 51 || key == " " {
                     suggestion = active.completion(in: client)
                 }
-                // A delayed host edit can leave the caret at exactly the same
-                // offset. Never resume an obsolete prefix after a pause.
-                let paused = event.timestamp - active.time > 0.35
-                if (active.awaitingHost || (paused && suggestion == nil && continues && active.hasCaret(in: client))) &&
-                    !active.matches(in: client) {
+                // External edits can leave the caret at the same offset.
+                // Recheck after short pauses and before undoing a tone.
+                let paused = event.timestamp - active.time > 0.15
+                // Revalidate a deferred insert even if the host has already
+                // appended a completion. A stale completion must not be adopted.
+                let verify = active.awaitingHost || (paused && (continues || editing) &&
+                    (suggestion != nil || active.hasCaret(in: client)))
+                if verify && active.verifiedRange(in: client, suggestion: suggestion) == nil {
                     reset()
                     return false
                 }
@@ -345,6 +348,12 @@ final class InputSession {
                 if canExpand, !macros.isEmpty, event.keyCode == 49, key == " ",
                    !event.modifierFlags.contains(.shift), !raw.isEmpty,
                    let macro = macros[raw.lowercased()] {
+                    // A host may replace a shortcut with equally long text
+                    // without moving the caret. Never expand an obsolete token.
+                    if let active = inline, active.verifiedRange(in: client, suggestion: suggestion) == nil {
+                        reset()
+                        return false
+                    }
                     context = .init()
                     finish(macro.expanded(), in: client, suggestion: suggestion)
                     return true
@@ -364,7 +373,7 @@ final class InputSession {
                     if let active = inline, composer.toneSpelling, composer.mode != .developer, !event.isARepeat,
                        !event.modifierFlags.contains(.shift), let key, " .,!?;:".contains(key),
                        !composer.preferred.contains(raw.lowercased()), !composer.exceptions.contains(raw.lowercased()) {
-                        if let preceding, let pair = preceding.correction(with: active, next: value, at: event.timestamp) {
+                        if let preceding, let pair = preceding.correction(with: active, next: value, at: event.timestamp, balanced: composer.balancedSpelling) {
                             guard pair.original.matches(in: client) else { reset(); return false }
                             if quickRecovery && key == " " {
                                 remember(pair.replacement, original: pair.original.text, start: preceding.start, at: event.timestamp)
@@ -373,7 +382,7 @@ final class InputSession {
                             client.insertText(pair.replacement, replacementRange: pair.original.range)
                             return false
                         }
-                        if previous == nil, key == " ", ToneSpelling.canStartPair(value) {
+                        if previous == nil, key == " ", ToneSpelling.canStartPair(value, balanced: composer.balancedSpelling) {
                             previous = InlineWord(start: active.start, text: value, time: event.timestamp)
                         }
                     }
@@ -663,6 +672,9 @@ private struct InlineWord {
     func write(_ value: String, in client: IMKTextInput, suggestion: NSRange? = nil) -> Bool {
         if text == value { return true }
         if value.hasPrefix(text) {
+            // A selected suffix may have changed during composition. Verify
+            // the typed prefix before handing the suffix back to the host.
+            if let suggestion, verifiedRange(in: client, suggestion: suggestion) == nil { return false }
             client.insertText(String(value.dropFirst(text.count)), replacementRange: NSRange(location: NSNotFound, length: 0))
         } else {
             guard let target = verifiedRange(in: client, suggestion: suggestion) else { return false }
@@ -678,9 +690,9 @@ private struct InlineWord {
         return true
     }
 
-    func correction(with current: Self, next: String, at now: TimeInterval) -> (original: Self, replacement: String)? {
+    func correction(with current: Self, next: String, at now: TimeInterval, balanced: Bool) -> (original: Self, replacement: String)? {
         guard NSMaxRange(range) + 1 == current.start, (0...4).contains(now - time),
-              let corrected = ToneSpelling.first(text, before: next) else { return nil }
+              let corrected = ToneSpelling.first(text, before: next, balanced: balanced) else { return nil }
         let pair = InlineWord(start: start, text: text + " " + current.text, time: now)
         return (pair, corrected + " " + next)
     }

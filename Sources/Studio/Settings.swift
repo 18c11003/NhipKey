@@ -14,6 +14,7 @@ enum SectionPage: String, CaseIterable {
     case shortcut = "Phím tắt"
     case macros = "Gõ tắt & macro"
     case dictionary = "Từ điển cá nhân"
+    case lab = "Typing Lab"
     case preview = "Gõ thử"
     case updates = "Cập nhật"
 
@@ -30,6 +31,7 @@ enum SectionPage: String, CaseIterable {
         case .shortcut: return ("command", .blue)
         case .macros: return ("text.badge.plus", .orange)
         case .dictionary: return ("book.closed.fill", .purple)
+        case .lab: return ("speedometer", .blue)
         case .preview: return ("keyboard", .teal)
         }
     }
@@ -75,6 +77,7 @@ struct SettingsView: View {
                 case .shortcut: shortcuts
                 case .macros: MacroList(model: model)
                 case .dictionary: ScrollView { PersonalRules(model: model).padding(.trailing, 8) }
+                case .lab: TypingLab()
                 case .preview: StudioView(model: model)
                 }
                 Spacer(minLength: 0)
@@ -102,7 +105,7 @@ struct SettingsView: View {
     }
 
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 9) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 45, height: 45)
                 VStack(alignment: .leading, spacing: 1) {
@@ -201,6 +204,21 @@ struct SettingsView: View {
         }.padding(.vertical, 8)
     }
 
+    private var correctionLevel: some View {
+        let key = KeyboardOptions.disableToneSpelling
+        let level = model.keyboard.bool(forKey: key) ? 0 : model.keyboard.bool(forKey: KeyboardOptions.balancedSpelling) ? 2 : 1
+        return Picker("Sửa chính tả", selection: Binding(get: { level }, set: { value in
+            model.keyboard.set(value == 0, forKey: key)
+            model.keyboard.set(value == 2, forKey: KeyboardOptions.balancedSpelling)
+            KeyboardOptions.notify(model.keyboard)
+            model.revision += 1
+        })) {
+            Text("Thủ công").tag(0)
+            Text("An toàn").tag(1)
+            Text("Cân bằng").tag(2)
+        }.pickerStyle(.segmented).padding(.vertical, 10)
+    }
+
     private var smartTyping: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(spacing: 0) {
@@ -214,15 +232,19 @@ struct SettingsView: View {
                 Divider()
                 option("Giảm gạch dưới và tô nền", "Dùng khi gõ không gạch dưới bị tắt hoặc ứng dụng không hỗ trợ.", key: KeyboardOptions.systemComposition)
                 Divider()
-                option("Sửa hỏi/ngã và lỗi chính tả", "Sửa “trãi nghiệm”, “chia sẽ”, “sai xót” khi ngắt từ. Tắt trong Developer Mode, terminal và Spotlight.", key: KeyboardOptions.disableToneSpelling)
-                Text("Gõ không gạch dưới còn sửa cả cụm như “sữa lỗi”. Dùng ⌥ Esc ngay sau dấu cách để hoàn tác hoặc vào Cứu văn bản → Chính tả để duyệt từng từ.")
+                correctionLevel
+                Text("An toàn sửa “trãi nghiệm”, “sữa lỗi”. Cân bằng còn sửa “giành cho” thành “dành cho” khi gõ trực tiếp. Dùng ⌥ Esc sau Space để hoàn tác. Chọn Thủ công để chỉ duyệt trong Cứu văn bản → Chính tả.")
                     .font(.callout).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 10)
             }.panel()
             VStack(spacing: 0) {
                 option("Tự nhận diện terminal VS Code", "Tắt Terminal Mode thủ công. Cho phép NhipKey truy cập VS Code khi được hỏi. Nếu thiếu quyền, mở menu VI/EN trong VS Code để yêu cầu lại.", key: "autoTerminal", inverted: false)
                 Divider()
-                option("Khôi phục sau Space · ⌥ Esc", "Nhấn ngay sau dấu cách trong vòng 4 giây. Chỉ thay từ khi ứng dụng xác nhận vùng chữ. Tắt trong terminal, VS Code và Spotlight.", key: "disableQuickRecovery")
+                option("Nhận diện terminal Cursor và Windsurf", "Thử nghiệm. Dùng menu VI/EN trong từng IDE để yêu cầu quyền. Bật Terminal Mode thủ công nếu nhận diện sai.", key: "additionalEditorFocus", inverted: false)
+                Divider()
+                option("Nhận diện tìm kiếm và AI Chat", "Cần bật nhận diện terminal của IDE. Khi nhận ra ô tìm kiếm, dùng EN. Ô chat dùng VI song ngữ. Trở về editor để khôi phục cấu hình cũ.", key: "editorZones", inverted: false)
+                Divider()
+                option("Khôi phục sau Space · ⌥ Esc", "Nhấn ngay sau dấu cách trong vòng 4 giây. Chỉ thay từ khi ứng dụng xác nhận vùng chữ. Tắt trong terminal, VS Code, Cursor, Windsurf và Spotlight.", key: "disableQuickRecovery")
                 Divider()
                 option("Hiện VI/EN khi đổi ngôn ngữ", "Hiện cạnh dấu nháy trong 0,65 giây. Nếu thiếu vị trí, hiện gần chuột.", key: "hideModeIndicator")
             }.panel()

@@ -26,7 +26,20 @@
     if (words.size !== 50000) throw Error("Số mục từ đã thay đổi. Cần kiểm tra lại bộ mẫu.");
     return [...words].sort();
   }
+  const native = [
+    ["artists","Âm nhạc","nghe nhacj|nghe nhạc","Queen Muse Kiss Rush Ghost Rose Coldplay Genesis Oasis Adele"],
+    ["films","Tên phim","xem phim|xem phim","Cars Frozen Coco Soul Dune Saw Avatar Titanic Rush Moon"],
+    ["animation","Phim hoạt hình","xem phim hoatj hinhf|xem phim hoạt hình","Cars Up Frozen Coco Soul Shrek Rio Brave Bolt Sing"],
+    ["devices","Tên hãng","dungf laptop|dùng laptop","Apple Asus Acer Dell Sony Huawei Samsung Lenovo Razer Honor"],
+    ["files","Tên tệp","guiwr file|gửi file","theme.json car.md user.service.ts queen.txt main.swift theme.css server.js styles.css core.ts index.html"],
+    ["technical","Thuật ngữ","hojc framework|học framework","React Vue Spring Flask Rails Express Swift Rust Node Next"],
+    ["albums","Ngữ cảnh xa","nghe nhacj cuar ban|nghe nhạc của ban","Queen Muse Kiss Rush Ghost Rose Coldplay Genesis Oasis Wings"]
+  ].map(([id,label,verb,names])=>{
+    const items=names.split(" ").map(name=>verb.split("|").map(part=>part+" "+name));
+    return [id,label,10000,i=>sentence(i,items)];
+  });
   const groups = [
+    ...native,
     ["mixed","Gõ xen kẽ",10000,i=>sentence(i,mixed)],
     ["vi","Tiếng Việt",10000,i=>sentence(i,vi)],
     ["en","Tiếng Anh",50000,(i,words)=>[words[i],words[i]]],

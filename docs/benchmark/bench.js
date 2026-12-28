@@ -86,15 +86,15 @@
         }
         for (const [input,want,got] of errors) {
           const p=document.createElement("p");
-          p.textContent=label+" · "+input+"\nMẫu → "+want+"\nSmart Flow → "+got;
+          p.textContent=label+" · "+input+"\nMẫu → "+want+"\nNative Flow → "+got;
           get("cases").append(p); get("errors").hidden=false;
         }
       }
       times.sort((a,b)=>a-b);
       const p95=times[Math.ceil(times.length*0.95)-1].toFixed(3);
       get("p95").textContent=p95;
-      get("status").textContent=fmt(hits)+" / "+fmt(progress.max)+" mẫu khớp với Smart Flow.";
-      report="NhipKey 0.30.0 · Web · "+group.selectedOptions[0].text+" · "+fmt(progress.max)+" mẫu · Smart Flow "+percent(hits,progress.max)+" · Web SDK "+percent(base,progress.max)+" · P95 "+p95+" ms/mẫu theo lô · https://18c11003.github.io/NhipKey/benchmark/";
+      get("status").textContent=fmt(hits)+" / "+fmt(progress.max)+" mẫu khớp với Native Flow.";
+      report="NhipKey 0.31.0 · Web · "+group.selectedOptions[0].text+" · "+fmt(progress.max)+" mẫu · Native Flow "+percent(hits,progress.max)+" · Web SDK "+percent(base,progress.max)+" · P95 "+p95+" ms/mẫu theo lô · https://18c11003.github.io/NhipKey/benchmark/";
       copy.disabled=false;
     } catch (error) {
       get("status").textContent="Chưa đo xong. "+error.message;

@@ -10,8 +10,9 @@ enum TextClient {
 
     init(_ id: String?) {
         switch id {
-        case "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.VSCode",
-             "com.microsoft.VSCodeInsiders": self = .chromium
+        case "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.edgemac", "com.brave.Browser",
+             "com.tinyspeck.slackmacgap", "com.microsoft.VSCode",
+             "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92", "com.exafunction.windsurf": self = .chromium
         case "com.microsoft.Word": self = .word
         case "com.apple.Spotlight", "com.apple.campo": self = .spotlight
         default: self = .standard
@@ -45,7 +46,37 @@ enum AppContext: String, CaseIterable {
 
 final class TypingPreferences {
     private let defaults: UserDefaults
-    static let codeApps: Set<String> = ["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
+    static let additionalEditors: Set<String> = ["com.todesktop.230313mzl4w4u92", "com.exafunction.windsurf"]
+    static let codeApps = additionalEditors.union(["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"])
+
+    enum Focus: Equatable {
+        case editor, terminal, search, chat
+        static func classify(_ classes: [String]) -> Self {
+            if classes.contains("xterm-helper-textarea") { return .terminal }
+            if classes.contains(where: { ["search-input", "find-input", "replace-input", "search-widget", "monaco-findInput", "find-widget", "quick-input-widget"].contains($0) }) { return .search }
+            if classes.contains(where: { ["interactive-input-part", "chat-input-container", "chat-input-part", "chat-input-editor", "aichat-input"].contains($0) }) { return .chat }
+            return .editor
+        }
+    }
+    private let additionalFocus: Bool
+    private let zones: Bool
+    private let balancedSpelling: Bool
+    private(set) var focusApp: String?
+    private(set) var focus = Focus.editor
+
+    func observes(_ id: String?) -> Bool {
+        guard let id, Self.codeApps.contains(id) else { return false }
+        return Self.additionalEditors.contains(id) ? additionalFocus : autoTerminal
+    }
+    func detectFocus(_ zone: Focus, in id: String?) {
+        let app = observes(id) && !manualTerminal(in: id) ? id : nil
+        let next: Focus = app == nil || (!zones && zone != .terminal) ? .editor : zone
+        let target = next == .editor ? nil : app
+        if focus != next || focusApp != target { detectedEnglish = next != .chat }
+        focus = next
+        focusApp = target
+        detectedTerminal = next == .terminal ? target : nil
+    }
     static var spotlightID: String {
         if #available(macOS 27.0, *) { return "com.apple.campo" }
         return "com.apple.Spotlight"
@@ -86,9 +117,9 @@ final class TypingPreferences {
     private var layouts: [String: String]
     private(set) var remember: Bool
     private(set) var shortcutEnabled: Bool
-    static let guardedApps: Set<String> = ["com.apple.Spotlight", "com.apple.campo", "com.apple.Terminal",
+    static let guardedApps: Set<String> = Set(["com.apple.Spotlight", "com.apple.campo", "com.apple.Terminal",
                                            "com.google.Chrome", "com.google.Chrome.beta", "com.microsoft.Word",
-                                           "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]
+                                           "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"]).union(additionalEditors)
     private var guardedOverrides: [String: Bool]
     private var macroExclusions: Set<String>
     private var globalEnglish: Bool
@@ -103,6 +134,9 @@ final class TypingPreferences {
         smartContext = defaults.bool(forKey: "smartContext")
         browserMode = TypingMode(rawValue: defaults.string(forKey: "browserMode") ?? "") ?? .smart
         editorMode = TypingMode(rawValue: defaults.string(forKey: "editorMode") ?? "") ?? .developer
+        additionalFocus = defaults.bool(forKey: "additionalEditorFocus")
+        zones = defaults.bool(forKey: "editorZones")
+        balancedSpelling = defaults.bool(forKey: KeyboardOptions.balancedSpelling)
         autoTerminal = defaults.bool(forKey: "autoTerminal")
         showIndicator = !defaults.bool(forKey: "hideModeIndicator")
         inlineEnabled = !defaults.bool(forKey: KeyboardOptions.disableInline)
@@ -146,6 +180,7 @@ final class TypingPreferences {
     }
 
     func mode(in id: String?) -> TypingMode {
+        if let id, focusApp == id, focus == .chat, !manualTerminal(in: id) { return .smart }
         guard remember, let id else { return sharedMode }
         return modes[id].flatMap(TypingMode.init(rawValue:)) ?? automaticMode(in: id)
     }
@@ -181,9 +216,7 @@ final class TypingPreferences {
 
     // Automatic focus is transient. Never write it to the editor profile.
     func detectTerminal(_ id: String?) {
-        let next = id.flatMap { autoTerminal && Self.codeApps.contains($0) ? $0 : nil }
-        if detectedTerminal != next { detectedEnglish = true }
-        detectedTerminal = next
+        detectFocus(id == nil ? .editor : .terminal, in: id)
     }
 
     func manualTerminal(in id: String?) -> Bool {
@@ -204,7 +237,7 @@ final class TypingPreferences {
 
     func english(in id: String?) -> Bool {
         if let id, let override = terminalEnglish[id] { return override }
-        if let id, id == detectedTerminal { return detectedEnglish }
+        if let id, id == focusApp { return detectedEnglish }
         return baseEnglish(in: id)
     }
 
@@ -215,7 +248,7 @@ final class TypingPreferences {
     }
 
     func macros(in id: String?) -> [String: TextMacro] {
-        guard !macros.isEmpty, let id, !terminalMode(in: id), allowsMacros(in: id) else { return [:] }
+        guard !macros.isEmpty, let id, !terminalMode(in: id), !(id == focusApp && focus == .search), allowsMacros(in: id) else { return [:] }
         return macros
     }
 
@@ -308,7 +341,7 @@ final class TypingPreferences {
             AppContext.identify(id ?? "") != .terminal && !terminalMode(in: id)
         return Composer(layout: remember && id != nil ? (local ?? defaultLayout) : globalLayout,
                         modern: modern, toneOverrides: toneOverrides, restore: restore,
-                        mode: selected, exceptions: rules.0, preferred: rules.1, toneSpelling: spelling,
+                        mode: selected, exceptions: rules.0, preferred: rules.1, toneSpelling: spelling, balancedSpelling: balancedSpelling,
                         standaloneEnglish: standaloneEnglish,
                         englishPhrases: englishPhrases && !terminalMode(in: id) &&
                             AppContext.identify(id ?? "") != .terminal)
@@ -320,7 +353,7 @@ final class TypingPreferences {
             defaults.set(terminalEnglish, forKey: "terminalEnglish")
             return
         }
-        if let id, id == detectedTerminal { detectedEnglish = value; return }
+        if let id, id == focusApp { detectedEnglish = value; return }
         if remember, let id {
             if !value, isTerminal(id), modes[id] == nil {
                 modes[id] = TypingMode.developer.rawValue

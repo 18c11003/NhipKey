@@ -1,6 +1,6 @@
 # NhipKey for macOS
 
-[Tiếng Việt](../README.md) · [Download 0.30.1 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.30.1/NhipKey-0.30.1-macOS.dmg)
+[Tiếng Việt](../README.md) · [Download 0.31.0 for Apple Silicon and Intel](https://github.com/18c11003/NhipKey/releases/download/v0.31.0/NhipKey-0.31.0-macOS.dmg)
 
 A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKit. It supports Telex and VNI, two tone placement conventions, undo by keystroke and per-app pass-through. Normal typing requires neither Accessibility nor Input Monitoring.
 
@@ -8,15 +8,19 @@ A native Vietnamese input source for macOS 13+ built in Swift with InputMethodKi
 
 Use [NhipKeyCore and the Web SDK](SDK.md) for offline Telex and VNI input. SDK 0.21.1 is based on the 0.21.0 app. [Find a first contribution](../CONTRIBUTING.md) or [report an SDK issue](https://github.com/18c11003/NhipKey/issues/new?template=sdk.yml).
 
-## Smart Flow · macOS 0.30.1 preview
+## Native Flow · macOS 0.31.0 preview
 
 **Chrome address bar fix.** Press **⌘L** and type `ddawng nhaapj` in Vietnamese Telex mode. You should see **đăng nhập** even when Chrome suggests a URL after the first `d`.
 
-Try `minhf muoons theme moojt theme mowis` → **mình muốn thêm một theme mới** in Smart Bilingual. Developer Mode protects commands such as `git switch -c theme`. Inline input rechecks the word after a pause and ignores repeated delivery of a consumed event.
+**Smart Bilingual 4.0** uses local context rules. Try `nghe nhacj Queen` → **nghe nhạc Queen**, `queen maatj khaaur` → **quên mật khẩu** and `guiwr file theme.json` → **gửi file theme.json**. **Smooth Typing 3.0** rechecks inline text after pauses and before expanding macros to avoid overwriting changes.
 
-Open **Từ điển cá nhân** in Studio for app-specific word rules and JSON import/export. Optional suggestions use one in-memory counter and require explicit approval after three recoveries of the same English word in the same app.
+**Developer Mode 3.0** protects Markdown code spans and commands such as `git switch -c theme`. Experimental focus detection for Cursor and Windsurf has a separate opt-in from VS Code. With focus detection enabled, you can also opt into English for search and bilingual Vietnamese for chat. These features require Accessibility and rely on UI classes exposed by each app. Check the indicator before typing a command.
 
-[Run 82,000 browser cases](https://18c11003.github.io/NhipKey/benchmark/) to compare the web preview with the Web SDK. The score covers templates and isolated words. It does not measure native keyboard latency or cursor behavior.
+**Smart Typing** offers manual, safe and balanced spelling correction. Optional dictionary suggestions track up to 16 word and app pairs in memory. After three explicit recoveries, choose to save, skip or mute the suggestion. Only confirmed rules persist.
+
+**Studio → Typing Lab** lets you compare eight prompts. Switch input methods yourself and select the matching label. Try [Battle in your browser](https://18c11003.github.io/NhipKey/battle/) for a one-minute round with a downloadable score card. Scores include human typing time.
+
+[Run 152,000 browser cases](https://18c11003.github.io/NhipKey/benchmark/) to compare the web preview with the Web SDK. The score covers templates and isolated words. It does not measure native keyboard latency or cursor behavior.
 
 In TextEdit, select **VI**, **Smart Bilingual** and **Telex**. Type `tra tuwf car vaf car nhaf` and press Space to get **tra từ car và cả nhà**. For a single English word, press **Option + Shift + Space** before typing it.
 
@@ -66,7 +70,7 @@ Inline typing is enabled by default in Safari, Spotlight, Chrome and TextEdit. I
 
 [Try NhipKey in your browser](https://18c11003.github.io/NhipKey/). Switch between Telex and VNI, test bilingual examples or compare tone placement. JavaScript runs locally without sending your input to a server. The preview uses a smaller vocabulary and can differ from the native Swift engine.
 
-In Studio, press **Shift + Command + P** for **Tiện ích nhanh**. Search 79 emoji and symbols in Vietnamese, save custom text or code snippets, and click a result to copy it. Smart Context lets you set browser and IDE defaults while keeping app-specific overrides. It identifies apps by bundle ID. The separate VS Code focus feature still needs Accessibility.
+In Studio, press **Shift + Command + P** for **Tiện ích nhanh**. Search 79 emoji and symbols in Vietnamese, save custom text or code snippets, and click a result to copy it. Smart Context lets you set browser and IDE defaults while keeping app-specific overrides. It identifies apps by bundle ID. The optional IDE focus feature still needs Accessibility.
 
 **Clipboard history is off by default.** If you enable it for the current Studio session, it polls the system clipboard once a second, including while in the background, and keeps up to 20 new plain-text entries of at most 4 KiB each in memory for 15 minutes. Turn it off or quit Studio to clear history. Unmarked secrets can be captured, so disable it before copying sensitive data.
 

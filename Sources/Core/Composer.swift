@@ -27,6 +27,7 @@ struct Composer {
     var exceptions = Set<String>()
     var preferred = Set<String>()
     var toneSpelling = false
+    var balancedSpelling = false
     var standaloneEnglish = false
     var englishPhrases = true
     var readsEnglishPhrases: Bool { englishPhrases && layout == .telex && mode == .smart }
@@ -362,11 +363,11 @@ struct Composer {
             let eligible = toneSpelling && mode != .developer && !pending.isEmpty &&
                 !preferred.contains(pending.lowercased()) && !exceptions.contains(pending.lowercased())
             if eligible, let previous, " .,!?;:".contains(boundary ?? " "),
-               let first = ToneSpelling.first(previous, before: value) {
+               let first = ToneSpelling.first(previous, before: value, balanced: balancedSpelling) {
                 result.removeLast(previous.count + 1)
                 result += first + " "
             }
-            previous = eligible && boundary == " " && ToneSpelling.canStartPair(value) ? value : nil
+            previous = eligible && boundary == " " && ToneSpelling.canStartPair(value, balanced: balancedSpelling) ? value : nil
             opening = boundary == " " ? EnglishOpening(pending, rendered: value, in: context, composer: self) : nil
             result += value
             context.end(pending, rendered: value, before: boundary, mode: mode, spelling: toneSpelling,

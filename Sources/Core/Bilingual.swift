@@ -18,7 +18,7 @@ enum TypingMode: String, CaseIterable, Identifiable {
 
     static let editors: Set<String> = [
         "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92",
-        "com.apple.dt.Xcode", "dev.zed.Zed", "com.sublimetext.4"
+        "com.exafunction.windsurf", "com.apple.dt.Xcode", "dev.zed.Zed", "com.sublimetext.4"
     ]
 
     static func suggested(for app: String?) -> Self {
@@ -423,6 +423,7 @@ struct WritingContext {
     private enum Lookup { case none, verb, meaning, pronunciation, headword }
     private var lookup = Lookup.none
     private var flow = SmartFlow()
+    private var inlineCode = false
     var expectsTheme: Bool { flow.expectsTheme }
     var expectsEnglishWord: Bool { flow.active || englishNext || lookup == .headword || pairTargets != nil }
 
@@ -474,7 +475,8 @@ struct WritingContext {
         }
         if !composer.preferred.isEmpty && composer.preferred.contains(lower) { return false }
         if composer.layout == .telex, (composer.readsEnglishPhrases || composer.mode == .developer),
-           flow.protects(lower, final: final, developer: composer.mode == .developer) { return true }
+           (flow.filename(lower, at: boundary, preview: !final) ||
+            flow.protects(lower, final: final, developer: composer.mode == .developer)) { return true }
         let hints = Lexicon.hints(for: lower)
         if composer.mode == .developer {
             if hints.contains(.code) { return true }
@@ -522,6 +524,16 @@ struct WritingContext {
                       englishPhrases: Bool = false) {
         guard let boundary, boundary.isASCII, !boundary.isNewline,
               boundary.asciiValue != 127 else { self = Self(); return }
+        if mode == .developer, inlineCode || boundary == "`" {
+            // A Markdown code span ends at its closing delimiter or a line break.
+            if boundary == "`" {
+                let enter = !inlineCode
+                self = Self()
+                inlineCode = enter
+                literal = enter
+            }
+            return
+        }
         if mode == .vietnamese { self = Self() }
         if spelling && boundary == " " && !literal && !raw.isEmpty {
             spellingHints = ToneSpelling.following(rendered)

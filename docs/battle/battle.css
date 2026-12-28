@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.intro{max-width:none;padding:34px 0 24px}
+h1 em{color:var(--green);font-style:normal}
+.panel .tabs{margin:0}
+.board{margin-top:20px;background:#103e39;border-radius:16px;padding:24px;color:#fcfff8}
+.stats{font-variant-numeric:tabular-nums;text-align:center}
+.stats small{color:#9cddc9}
+.stats strong{font-weight:600}
+.stats div+div{border-left:1px solid #3a5d56}
+progress{accent-color:#8af8bc;margin:16px 0 12px}
+#sample,textarea{font:500 clamp(17px,2.2vw,21px)/1.65 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+#sample{height:4.95em;overflow:auto;scrollbar-width:none}
+.ok{color:#89ecb6}.bad{color:#ffcdab;background:#983e2e;border-radius:3px}
+#caret{border-left:2px solid #ffe291}
+textarea{color:inherit;width:100%;resize:vertical;padding:14px 20px;margin:16px 0;border-radius:16px;border:1px solid #bfd2cc;background:#f9fbf9}
+textarea:focus{outline:2px solid #168572}
+p,pre{margin:12px 0;color:#4d6861}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#actions{margin-top:12px}
+#actions button{margin:4px 0}
+#issue{margin-top:18px;background:#eff8ef;padding:12px 18px;border-radius:14px}
+@media(max-width:580px){.board{padding:15px}textarea{padding:12px}.panel .tabs button{font-size:12px;padding:7px 10px}.toolbar{gap:10px}}

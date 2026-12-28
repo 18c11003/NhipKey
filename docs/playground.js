@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const examples = {
+  native: ["Nghe nhacj Queen, xem phim Cars, guiwr file theme.json.", "Nghe nha5c Queen, xem phim Cars."],
   chat: ["Minhf ddax fix bug, banj review giups nhes!", "Mi2nh d9a4 fix bug, ba5n review giu1p nhe1!"],
   code: ["user_id // chaof banj\nGitHub // suwar looxi", "user_id // cha2o ba5n\nGitHub // su7a3 lo64i"],
   tones: ["hoaf, khoer, thuyr, tieengs Vieetj", "hoa2, khoe3, thuy3, tie61ng Vie65t"],

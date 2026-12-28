@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';img-src 'self';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>NhipKey Battle · 60 giây gõ song ngữ</title>
+<meta name="description" content="Thử thách 60 giây gõ tiếng Việt, tiếng Anh và code. So sánh các bộ gõ trên cùng bài và chia sẻ điểm.">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="../benchmark/bench.css">
+<link rel="stylesheet" href="battle.css">
+<script defer src="battle.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../"><img src="../mark.svg" width="36" height="36" alt="">NhipKey</a>
+<nav><a href="../benchmark/">Benchmark</a><a class="star" href="https://github.com/18c11003/NhipKey">☆ Star trên GitHub</a></nav></header>
+<main>
+<div class="intro"><small>NATIVE FLOW　 /　 BATTLE 01</small>
+<h1>60 giây, <em>hai ngôn ngữ.</em></h1>
+<p>Gõ theo mẫu bằng bộ gõ đang bật trên máy. Đồng hồ bắt đầu khi bạn nhập ký tự đầu tiên.</p></div>
+<section class="panel" aria-label="Thử tốc độ">
+<div class="toolbar">
+<div class="tabs" id="modes" role="group" aria-label="Bài thi">
+<button aria-pressed="true">Song ngữ</button><button aria-pressed="false">Tiếng Việt</button><button aria-pressed="false">English</button><button aria-pressed="false">Code</button><button aria-pressed="false">Câu khó</button>
+</div>
+<label>BỘ GÕ <select id="method"><option>NhipKey</option><option>OpenKey</option><option>EVKey</option><option>macOS</option><option>Khác</option></select></label>
+</div>
+<div class="board">
+<div class="stats"><div><small>CÒN LẠI</small><strong id="clock">60 s</strong></div><div><small>WPM</small><strong id="speed">0</strong></div><div><small>CHÍNH XÁC</small><strong id="rate">—</strong></div></div>
+<progress id="timer" max="60" value="60" aria-label="Giây còn lại"></progress>
+<div id="sample" aria-label="Văn bản mẫu"></div>
+</div>
+<textarea id="entry" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="1600" aria-label="Gõ theo mẫu" placeholder="Gõ theo mẫu ở đây…"></textarea>
+<div class="toolbar"><span id="status" role="status">Chọn đúng nhãn bộ gõ để so sánh. Trang không tự đổi VI/EN.</span><button id="reset">Thử lại ↻</button></div>
+<div id="actions" hidden><button id="copy" class="primary">Sao chép huy hiệu GitHub</button> <button id="image">Lưu ảnh kết quả</button> <span id="copied" role="status"></span></div>
+</section>
+<section class="panel" aria-labelledby="lab">
+<div class="toolbar"><h2 id="lab">So sánh cùng bài</h2><button id="clear">Xóa bảng</button></div>
+<p id="empty">Hoàn thành một lượt, đổi bộ gõ trên máy rồi chọn nhãn mới để so sánh.</p>
+<table hidden><thead><tr><th>Bộ gõ</th><th>Lượt</th><th>WPM</th><th>Khớp</th></tr></thead><tbody></tbody></table>
+<details><summary>Cách tính và giới hạn</summary>
+<p>Điểm mỗi bộ gõ là lượt gần nhất trong bài đang chọn. Đếm ký tự Unicode sau chuẩn hóa NFC. WPM là số ký tự đúng vị trí chia 5 mỗi phút, tính cả dấu cách. Tỷ lệ khớp tính trên phần đã nhập, bỏ qua lỗi đã sửa. Gõ thừa hoặc thiếu có thể làm lệch phần sau.</p>
+<p>Điểm phản ánh cả người gõ lẫn bộ gõ, không đo độ trễ hệ thống. Không dán văn bản. Bảng chỉ giữ số liệu trong thẻ này. Để đối chiếu trên Mac, mở NhipKey Studio → Typing Lab.</p></details>
+</section>
+<section class="panel" aria-label="Góp câu gõ sai">
+<h2>Góp một câu gõ sai</h2>
+<p>Chỉ dùng ví dụ đã loại bỏ thông tin riêng tư. Bạn sẽ xem lại nội dung trước khi mở GitHub.</p>
+<label>PHÍM GÕ<input id="raw" maxlength="140" placeholder="nghe nhacj Queen"></label>
+<label>KẾT QUẢ NHẬN ĐƯỢC<input id="got" maxlength="140" placeholder="nghe nhạc Quên"></label>
+<label>KẾT QUẢ MONG MUỐN<input id="want" maxlength="140" placeholder="nghe nhạc Queen"></label>
+<button id="preview" disabled>Xem trước báo lỗi</button>
+<div id="issue" hidden><pre id="body"></pre>
+<button id="report" class="primary">Chuyển bản nháp sang GitHub ↗</button>
+<p>GitHub sẽ nhận nội dung trên khi bạn bấm chuyển. Chỉ bạn mới gửi báo lỗi.</p></div>
+</section></main></body></html>

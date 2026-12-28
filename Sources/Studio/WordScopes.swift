@@ -69,7 +69,7 @@ struct WordScopes: View {
                 model.keyboard.set(value, forKey: PersonalLexicon.learning)
                 KeyboardOptions.notify(model.keyboard)
             })).toggleStyle(.switch)
-            Text("Trong Smart Bilingual với Telex, dùng ⌥ Esc ngay sau Space. Sau 3 lần khôi phục cùng từ tiếng Anh, mở menu VI/EN để xác nhận. Bộ đếm chỉ ở bộ nhớ, không lưu câu đã gõ.")
+            Text("Trong Smart Bilingual với Telex, dùng ⌥ Esc ngay sau Space. Sau 3 lần khôi phục cùng từ tiếng Anh, mở menu VI/EN để xác nhận. Giữ tối đa 16 bộ đếm theo từ và ứng dụng trong RAM. Có thể bỏ qua hay tạm ngừng đề xuất ở menu VI/EN.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { draft.learning = model.keyboard.bool(forKey: PersonalLexicon.learning) }

@@ -24,6 +24,11 @@ final class ModeBar: NSObject, NSMenuDelegate {
         suggestions.record(word, in: id)
     }
 
+    @objc private func dismissRule(_ item: NSMenuItem) {
+        guard let id = menuID, let word = item.representedObject as? String else { return }
+        suggestions.dismiss(word, in: id, mute: item.tag == 1)
+    }
+
     @objc private func acceptRule(_ item: NSMenuItem) {
         guard let id = menuID, let word = item.representedObject as? String,
               suggestions.candidate(in: id) == word, !IsSecureEventInputEnabled(),
@@ -96,11 +101,11 @@ final class ModeBar: NSObject, NSMenuDelegate {
         if active === controller { active = nil }
     }
 
-    private func updateTerminal(_ detected: Bool) {
-        let id = detected ? frontID : nil
-        guard preferences.detectedTerminal != id else { return }
+    private func updateTerminal(_ detected: TypingPreferences.Focus) {
+        let oldApp = preferences.focusApp, oldZone = preferences.focus
         let wasEnglish = preferences.english(in: frontID)
-        preferences.detectTerminal(id)
+        preferences.detectFocus(detected, in: frontID)
+        guard oldApp != preferences.focusApp || oldZone != preferences.focus else { return }
         if !preferences.manualTerminal(in: frontID), active?.appID == frontID {
             active?.discardContext()
             if wasEnglish != preferences.english(in: frontID) { showMode(in: frontID) }
@@ -116,7 +121,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
 
     private func refresh() {
         let app = NSWorkspace.shared.frontmostApplication
-        let watch = selected && preferences.autoTerminal && app?.bundleIdentifier == frontID &&
+        let watch = selected && preferences.observes(frontID) && app?.bundleIdentifier == frontID &&
             TypingPreferences.codeApps.contains(frontID ?? "") && !preferences.manualTerminal(in: frontID)
         detector.follow(watch ? app?.processIdentifier : nil)
         refreshLabel()
@@ -126,7 +131,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
         let english = preferences.english(in: frontID)
         let label = selected ? (english ? "EN" : "VI") : "–"
         let terminal = selected && preferences.terminalMode(in: frontID)
-        item.button?.title = terminal ? "> " + label : label
+        item.button?.title = terminal ? "> " + label : (preferences.focus == .search ? "⌕ " : preferences.focus == .chat ? "✳ " : "") + label
         item.button?.font = .monospacedSystemFont(ofSize: 13, weight: .semibold)
         item.button?.setAccessibilityLabel((terminal ? "NhipKey Terminal " : "NhipKey ") + label)
         let layout = preferences.composer(in: frontID).layout.rawValue + " · " + preferences.mode(in: frontID).title
@@ -158,6 +163,12 @@ final class ModeBar: NSObject, NSMenuDelegate {
                                     action: #selector(acceptRule(_:)), keyEquivalent: "")
             rule.representedObject = word
             rule.target = self
+            for (index, title) in ["Bỏ qua đề xuất", "Tạm ngừng gợi ý từ này"].enumerated() {
+                let action = menu.addItem(withTitle: title, action: #selector(dismissRule(_:)), keyEquivalent: "")
+                action.target = self
+                action.representedObject = word
+                action.tag = index
+            }
         }
         populate(menu, for: menuID, target: self)
     }
@@ -174,9 +185,9 @@ final class ModeBar: NSObject, NSMenuDelegate {
         add((english ? "Bật tiếng Việt" : "Tắt tiếng Việt") + hint, #selector(language(_:)))
         menu.addItem(.separator())
         if let id, TypingPreferences.codeApps.contains(id) {
-            add("Terminal Mode thủ công · toàn bộ VS Code", #selector(terminal(_:)),
+            add("Terminal Mode thủ công · toàn bộ ứng dụng", #selector(terminal(_:)),
                 checked: preferences.manualTerminal(in: id))
-            if preferences.autoTerminal && !preferences.manualTerminal(in: id) {
+            if preferences.observes(id) && !preferences.manualTerminal(in: id) {
                 if TerminalFocus.authorized(for: id) {
                     menu.addItem(withTitle: "Tự nhận diện terminal đang bật", action: nil, keyEquivalent: "").isEnabled = false
                 } else {
@@ -257,7 +268,7 @@ final class ModeBar: NSObject, NSMenuDelegate {
     }
 
     func requestAccess(in id: String?) {
-        guard preferences.autoTerminal, let id, TypingPreferences.codeApps.contains(id) else { return }
+        guard preferences.observes(id), let id, TypingPreferences.codeApps.contains(id) else { return }
         _ = TerminalFocus.authorized(for: id, prompt: true)
         refresh()
     }

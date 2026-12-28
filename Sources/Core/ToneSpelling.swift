@@ -31,6 +31,9 @@ enum ToneSpelling {
         "hình": ["ãnh": "ảnh"], "sạch": ["sẻ": "sẽ"], "chẩn": ["đoáng": "đoán"], "xinh": ["sắn": "xắn"],
         "tất": ["cã": "cả"], "bắt": ["buột": "buộc"], "trì": ["hoản": "hoãn"], "đề": ["suất": "xuất"],
         "bền": ["bĩ": "bỉ"], "xem": ["sét": "xét"], "câu": ["hõi": "hỏi"], "giúp": ["đở": "đỡ"],
+        "sẵn": ["sàn": "sàng"], "kế": ["hoặt": "hoạch"],
+        "trách": ["nhiêm": "nhiệm"], "kinh": ["nghiêm": "nghiệm"], "trường": ["hơp": "hợp"],
+        "dữ": ["liêu": "liệu"], "điều": ["kiên": "kiện"],
         "kiên": ["nhẩn": "nhẫn"], "khán": ["giã": "giả"],
         "tác": ["giã": "giả"], "độc": ["giã": "giả"],
         "rảnh": ["rổi": "rỗi"], "tranh": ["cải": "cãi"],
@@ -48,6 +51,8 @@ enum ToneSpelling {
         "rỏ": ["ràng": "rõ"], "vẩn": ["còn": "vẫn"], "củng": ["vậy": "cũng"], "đả": ["được": "đã"],
         "xử": ["dụng": "sử"], "xắp": ["xếp": "sắp"], "chỉnh": ["chu": "chỉn"], "chuẩn": ["đoán": "chẩn"],
         "giã": ["sử": "giả"], "rãnh": ["rỗi": "rảnh"], "dữ": ["gìn": "giữ"],
+        "chắt": ["chắn": "chắc"], "suất": ["hiện": "xuất", "khẩu": "xuất"],
+        "kiễm": ["tra": "kiểm"],
         "chử": ["viết": "chữ", "ký": "chữ", "cái": "chữ"], "hổn": ["hợp": "hỗn", "loạn": "hỗn"]
     ]
 
@@ -62,10 +67,16 @@ enum ToneSpelling {
         after[word.lowercased()] ?? [:]
     }
 
-    static func canStartPair(_ word: String) -> Bool { before[word.lowercased()] != nil }
+    // Optional extra corrections. The other ambiguous pairs stay review-only.
+    private static let balancedPairs = ["giành": ["cho": "dành"], "giữ": ["liệu": "dữ"],
+                                        "dành": ["chiến": "giành"], "trân": ["thành": "chân"]]
+    static func canStartPair(_ word: String, balanced: Bool = false) -> Bool {
+        before[word.lowercased()] != nil || (balanced && balancedPairs[word.lowercased()] != nil)
+    }
 
-    static func first(_ word: String, before next: String) -> String? {
-        guard let corrected = before[word.lowercased()]?[next.lowercased()] else { return nil }
+    static func first(_ word: String, before next: String, balanced: Bool = false) -> String? {
+        let lead = word.lowercased(), following = next.lowercased()
+        guard let corrected = before[lead]?[following] ?? (balanced ? balancedPairs[lead]?[following] : nil) else { return nil }
         return matchingCase(word, corrected)
     }
 

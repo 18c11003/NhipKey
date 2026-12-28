@@ -9,6 +9,7 @@ enum KeyboardOptions {
     static let changed = Notification.Name(studioID + ".settingsChanged")
     static let shortcut = "switchShortcut"
     static let macros = "textMacros"
+    static let balancedSpelling = "balancedSpelling"
     static let disableToneSpelling = "disableToneSpelling"
     static let disableLiteralShortcut = "disableLiteralShortcut"
     static let disableEnglishPhrases = "disableEnglishPhrases"
@@ -158,23 +159,30 @@ struct PersonalLexicon: Codable, Equatable {
     }
 }
 
-/// A single opt-in counter in memory. Only explicit, verified recoveries
-/// of dictionary words qualify. Never record surrounding input.
+/// Bounded session-only counters for explicit recoveries, never surrounding text.
 struct RuleSuggestions {
-    private var app = ""
-    private var word = ""
-    private var count = 0
+    private struct Key: Hashable { let id: String; let word: String }
+    private var counts: [Key: Int] = [:]
+    private var recent: [Key] = []
 
     mutating func record(_ candidate: String, in id: String) {
         guard !id.isEmpty, candidate.count >= 3, PersonalLexicon.valid(candidate),
               EnglishWords.contains(candidate) else { return }
-        if app != id || word != candidate {
-            app = id
-            word = candidate
-            count = 0
-        }
-        count = min(3, count + 1)
+        let key = Key(id: id, word: candidate)
+        if counts[key] == -1 { return }
+        recent.removeAll { $0 == key }
+        if recent.count == 16 { counts.removeValue(forKey: recent.removeFirst()) }
+        recent.append(key)
+        counts[key] = min(3, counts[key, default: 0] + 1)
     }
 
-    func candidate(in id: String) -> String? { id == app && count == 3 ? word : nil }
+    func candidate(in id: String) -> String? {
+        recent.last { $0.id == id && counts[$0] == 3 }?.word
+    }
+
+    mutating func dismiss(_ word: String, in id: String, mute: Bool) {
+        let key = Key(id: id, word: word)
+        guard counts[key] == 3 else { return }
+        counts[key] = mute ? -1 : 0
+    }
 }

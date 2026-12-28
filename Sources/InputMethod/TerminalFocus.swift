@@ -17,12 +17,12 @@ final class TerminalFocus {
     private var pending = false
     private var requested = false
     private let queue = DispatchQueue(label: "NhipKey.terminalFocus", qos: .userInitiated)
-    var changed: ((Bool) -> Void)?
+    var changed: ((TypingPreferences.Focus) -> Void)?
 
     // Swift builds on older SDKs must also request the narrow scope when
     // running on 27.3+. The option key is kAXTrustedCheckOptionTargetBundleIdentifier.
     static func authorized(for target: String, prompt: Bool = false) -> Bool {
-        guard target == "com.microsoft.VSCode" || target == "com.microsoft.VSCodeInsiders" else { return false }
+        guard TypingPreferences.codeApps.contains(target) else { return false }
         var options: [String: Any] = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: prompt]
         if #available(macOS 27.3, *) {
             options["AXTrustedCheckOptionTargetBundleIdentifier"] = target
@@ -43,7 +43,7 @@ final class TerminalFocus {
         process = pid
         pending = false
         requested = false
-        changed?(false)
+        changed?(.editor)
         guard let pid, let target = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,
               Self.authorized(for: target) else { process = nil; return }
         // Electron may be frontmost before its accessibility tree is ready.
@@ -146,7 +146,7 @@ final class TerminalFocus {
         pending = true
         let ticket = generation
         queue.async { [weak self] in
-            let match = Self.isTerminal(pid)
+            let match = Self.focus(pid)
             DispatchQueue.main.async { [weak self] in
                 guard let self, ticket == self.generation else { return }
                 self.pending = false
@@ -161,21 +161,31 @@ final class TerminalFocus {
     }
 
     // A timeout during fast input is not evidence that focus moved to the editor.
-    private static func isTerminal(_ pid: pid_t) -> Bool? {
+    private static func focus(_ pid: pid_t) -> TypingPreferences.Focus? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.05)
         var focused: CFTypeRef?
         let focusResult = AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused)
         guard focusResult != .cannotComplete else { return nil }
         guard focusResult == .success,
-              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return false }
-        let field = focused as! AXUIElement
-        AXUIElementSetMessagingTimeout(field, 0.05)
-        var classes: CFTypeRef?
-        let result = AXUIElementCopyAttributeValue(field, "AXDOMClassList" as CFString, &classes)
-        guard result != .cannotComplete else { return nil }
-        guard result == .success,
-              let list = classes as? [String] else { return false }
-        return list.contains("xterm-helper-textarea")
+              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return .editor }
+        var field = focused as! AXUIElement
+        // Monaco often puts the identifying class on a container.
+        for _ in 0..<7 {
+            AXUIElementSetMessagingTimeout(field, 0.05)
+            var classes: CFTypeRef?
+            let result = AXUIElementCopyAttributeValue(field, "AXDOMClassList" as CFString, &classes)
+            guard result != .cannotComplete else { return nil }
+            if let list = classes as? [String] {
+                let match = TypingPreferences.Focus.classify(list)
+                if match != .editor { return match }
+            }
+            var parent: CFTypeRef?
+            let status = AXUIElementCopyAttributeValue(field, kAXParentAttribute as CFString, &parent)
+            guard status != .cannotComplete else { return nil }
+            guard status == .success, let parent, CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
+            field = parent as! AXUIElement
+        }
+        return .editor
     }
 }
